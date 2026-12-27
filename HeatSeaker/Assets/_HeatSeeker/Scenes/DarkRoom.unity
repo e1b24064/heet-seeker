@@ -2037,6 +2037,7 @@ GameObject:
   - component: {fileID: 437575707}
   - component: {fileID: 437575708}
   - component: {fileID: 437575709}
+  - component: {fileID: 437575710}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2160,7 +2161,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d783c54535e91c499f9439ccd3f2005, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _recoverPerMinute: 40
+  _recoverPerSecond: 2
 --- !u!114 &437575707
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2218,6 +2219,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _eyes: {fileID: 963194228}
   _reach: 2
+--- !u!114 &437575710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 437575698}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6070fe220ed1574eb4087bc1f34d1d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _drinkSeconds: 2
+  _recoverPercent: 100
 --- !u!1001 &456876363
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2445,6 +2460,7 @@ MonoBehaviour:
   _light: {fileID: 1501337435}
   _flicker: {fileID: 1501337434}
   _flame: {fileID: 626356555}
+  _heatSeconds: 5
   _burnSeconds: 30
   _safeRadiusAtStart: 1.8
   _safeRadiusAtEnd: 1.1
@@ -3248,6 +3264,8 @@ MonoBehaviour:
   _lighter: {fileID: 728966788}
   _moveSeconds: 0.18
   _dropDistance: 0.35
+  _drinkOffset: {x: -0.14, y: 0.1, z: -0.15}
+  _drinkAngles: {x: -60, y: 0, z: 0}
   _reachOffset: {x: -0.09, y: 0.05, z: 0.14}
 --- !u!1 &626356554
 GameObject:

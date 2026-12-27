@@ -15,5 +15,6 @@ MonoBehaviour:
   _kind: 4
   _model: {fileID: 5369916316688964941, guid: b2edfd2866dc2834eab2c45ac3121669, type: 3}
   _placed: {fileID: 3643414031123584077, guid: d06e25a5b385403418e0bd1fa19cc733, type: 3}
+  _heated: {fileID: 11400000, guid: 4f46158e0de7e774c9b493925de633ee, type: 2}
   _holdPosition: {x: 0.16, y: -0.21, z: 0.4}
   _holdAngles: {x: 6, y: 0, z: 8}

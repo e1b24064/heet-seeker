@@ -15,6 +15,10 @@ namespace HeatSeeker.Items
         private float _moveSeconds = 0.18f;
         [SerializeField, Min(0f), Tooltip("画面の外まで下げる距離（m）")]
         private float _dropDistance = 0.35f;
+        [SerializeField, Tooltip("口元へ運ぶ向きと距離（m）")]
+        private Vector3 _drinkOffset = new Vector3(-0.14f, 0.1f, -0.15f);
+        [SerializeField, Tooltip("飲む時に傾ける角度（度）")]
+        private Vector3 _drinkAngles = new Vector3(-60f, 0f, 0f);
         [SerializeField, Tooltip("氷に火を当てる時などに、手を伸ばす向きと距離（m）")]
         private Vector3 _reachOffset = new Vector3(-0.09f, 0.05f, 0.14f);
 
@@ -23,15 +27,23 @@ namespace HeatSeeker.Items
         private GameObject _model;
         private float _raised;
         private float _reached;
+        private float _drunk;
 
         /// <summary>trueの間は、手を画面の外に下げておく。</summary>
         public bool IsHidden { get; set; }
 
-        /// <summary>trueの間は、手を前へ伸ばす。</summary>
-        public bool IsReaching { get; set; }
+        /// <summary>手の動き。</summary>
+        public HandMotion Motion { get; set; }
 
         /// <summary>この物に持ち替える。nullなら手ぶらになる。</summary>
         public void Show(ItemData item) => _wanted = item;
+
+        /// <summary>手の中で、別の物に変わる。持ち替える動きはしない。</summary>
+        public void ChangeInto(ItemData item)
+        {
+            _wanted = item;
+            ReplaceModel(item);
+        }
 
         /// <summary>手から物が離れた。下げる動きをせずに、すぐ消す。</summary>
         public void Release()
@@ -46,9 +58,13 @@ namespace HeatSeeker.Items
 
             bool isUp = _shown != null && _shown == _wanted && !IsHidden;
             _raised = Mathf.MoveTowards(_raised, isUp ? 1f : 0f, Time.deltaTime / _moveSeconds);
-            _reached = Mathf.MoveTowards(_reached, IsReaching ? 1f : 0f, Time.deltaTime / _moveSeconds);
+            _reached = MoveTo(_reached, HandMotion.Reach);
+            _drunk = MoveTo(_drunk, HandMotion.Drink);
             Pose();
         }
+
+        private float MoveTo(float current, HandMotion motion) =>
+            Mathf.MoveTowards(current, Motion == motion ? 1f : 0f, Time.deltaTime / _moveSeconds);
 
         private void ReplaceModel(ItemData item)
         {
@@ -71,10 +87,11 @@ namespace HeatSeeker.Items
         {
             if (_model == null) return;
             float lowered = 1f - Mathf.SmoothStep(0f, 1f, _raised);
+            float drunk = Mathf.SmoothStep(0f, 1f, _drunk);
             _model.transform.localPosition = _shown.HoldPosition + Vector3.down * (_dropDistance * lowered)
-                + _reachOffset * Mathf.SmoothStep(0f, 1f, _reached);
+                + _reachOffset * Mathf.SmoothStep(0f, 1f, _reached) + _drinkOffset * drunk;
             _model.transform.localRotation =
-                Quaternion.Euler(30f * lowered, 0f, 0f) * Quaternion.Euler(_shown.HoldAngles);
+                Quaternion.Euler(30f * lowered, 0f, 0f) * Quaternion.Euler(_drinkAngles * drunk) * Quaternion.Euler(_shown.HoldAngles);
         }
     }
 }

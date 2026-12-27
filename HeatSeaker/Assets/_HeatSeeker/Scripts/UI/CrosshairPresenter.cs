@@ -32,7 +32,8 @@ namespace HeatSeeker.UI
         private void Show(InteractionFocus focus)
         {
             _shown = focus;
-            _view.IsFocused = focus.CanInteract;
+            // 点は「見ている物に使えるか」だけを表す
+            _view.IsFocused = focus.CanInteract && !focus.IsInHand;
             _view.SetText(ToText(focus));
         }
 

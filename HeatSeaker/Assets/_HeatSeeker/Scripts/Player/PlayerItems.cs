@@ -25,12 +25,7 @@ namespace HeatSeeker.Player
 
         public Inventory Inventory { get; } = new Inventory();
 
-        /// <summary>trueの間は、持っている物を前へ伸ばす。</summary>
-        public bool IsReaching
-        {
-            get => _hand.IsReaching;
-            set => _hand.IsReaching = value;
-        }
+        public ItemData Held => Inventory.Selected;
 
         public Vector3 Position => transform.position;
 
@@ -66,7 +61,10 @@ namespace HeatSeeker.Player
             RefreshHand();
         }
 
-        /// <summary>手に持っている物そのものを使う。</summary>
+        /// <summary>手の動きを変える。</summary>
+        public void SetMotion(HandMotion motion) => _hand.Motion = motion;
+
+        /// <summary>手に持っている物を、1回押すだけで使う。</summary>
         public void UseInHand()
         {
             if (IsHoldingLighter) _lighter.Toggle();
@@ -90,6 +88,12 @@ namespace HeatSeeker.Player
             Inventory.RemoveSelected();
             _hand.Release();
             RefreshHand();
+        }
+
+        public void Replace(ItemData item)
+        {
+            Inventory.ReplaceSelected(item);
+            _hand.ChangeInto(item);
         }
 
         private void Place()

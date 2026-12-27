@@ -40,6 +40,9 @@ namespace HeatSeeker.Items
             return released;
         }
 
+        /// <summary>手に持っている物を、同じ枠のまま別の物に変える。</summary>
+        public void ReplaceSelected(ItemData item) => _slots[SelectedIndex] = item;
+
         /// <summary>手に持っている物をなくす。置いた時と、使い切った時に呼ぶ。</summary>
         /// <returns>なくした物。手ぶらならnull</returns>
         public ItemData RemoveSelected()

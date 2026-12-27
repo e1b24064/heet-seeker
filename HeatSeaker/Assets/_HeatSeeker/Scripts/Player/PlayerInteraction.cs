@@ -1,4 +1,6 @@
+using HeatSeeker.Core;
 using HeatSeeker.Interaction;
+using HeatSeeker.Items;
 using UnityEngine;
 
 namespace HeatSeeker.Player
@@ -6,7 +8,7 @@ namespace HeatSeeker.Player
     /// <summary>
     /// 「使う」キーの行き先を決める。見ている物に何かできればそれを使い、なければ手に持っている物を使う。
     /// </summary>
-    [RequireComponent(typeof(PlayerInputReader), typeof(PlayerItems))]
+    [RequireComponent(typeof(PlayerInputReader), typeof(PlayerItems), typeof(PlayerDrinking))]
     public sealed class PlayerInteraction : MonoBehaviour
     {
         [SerializeField, Tooltip("Playerの子にしたMain Cameraを入れる")] private Transform _eyes;
@@ -14,37 +16,62 @@ namespace HeatSeeker.Player
 
         private PlayerInputReader _input;
         private PlayerItems _items;
+        private PlayerDrinking _drinking;
+        private bool _isUsingHand;
 
-        /// <summary>今見ている物。画面の表示で使う。</summary>
+        /// <summary>今、使うキーでできること。画面の表示で使う。</summary>
         public InteractionFocus Focus { get; private set; }
 
         private void Awake()
         {
             _input = GetComponent<PlayerInputReader>();
             _items = GetComponent<PlayerItems>();
+            _drinking = GetComponent<PlayerDrinking>();
         }
 
         private void Update()
         {
             IInteractable target = FindTarget();
             bool canInteract = target != null && target.CanInteract(_items);
-            Focus = target == null
-                ? default
-                : new InteractionFocus(target.GetTextKey(_items), canInteract, target.IsHold);
+            Focus = FindFocus(target, canInteract);
 
-            _items.IsReaching = false;
-            if (!_input.IsUseHeld) return;
+            // 缶を温め終わった時に、押したままのキーで続けて飲み始めないようにする
+            if (!_input.IsUseHeld || canInteract) _isUsingHand = false;
+            else if (_input.WasUsePressed) _isUsingHand = true;
 
-            if (canInteract && target.IsHold)
+            HandMotion motion = HandMotion.Hold;
+            if (_input.IsUseHeld)
             {
-                target.Interact(_items, Time.deltaTime);
-                _items.IsReaching = true;
+                if (canInteract) motion = UseTarget(target);
+                else if (_isUsingHand) motion = UseHand();
             }
-            else if (_input.WasUsePressed)
+            if (motion != HandMotion.Drink) _drinking.Stop();
+            _items.SetMotion(motion);
+        }
+
+        private InteractionFocus FindFocus(IInteractable target, bool canInteract)
+        {
+            if (!canInteract && _drinking.CanDrink)
+                return new InteractionFocus(TextKeys.Drink, canInteract: true, isHold: true, isInHand: true);
+            return target == null ? default : new InteractionFocus(target.GetTextKey(_items), canInteract, target.IsHold);
+        }
+
+        private HandMotion UseTarget(IInteractable target)
+        {
+            bool isHold = target.IsHold;
+            if (isHold || _input.WasUsePressed) target.Interact(_items, Time.deltaTime);
+            return isHold ? HandMotion.Reach : HandMotion.Hold;
+        }
+
+        private HandMotion UseHand()
+        {
+            if (_drinking.CanDrink)
             {
-                if (canInteract) target.Interact(_items, Time.deltaTime);
-                else _items.UseInHand();
+                _drinking.Drink(Time.deltaTime);
+                return HandMotion.Drink;
             }
+            if (_input.WasUsePressed) _items.UseInHand();
+            return HandMotion.Hold;
         }
 
         private IInteractable FindTarget()

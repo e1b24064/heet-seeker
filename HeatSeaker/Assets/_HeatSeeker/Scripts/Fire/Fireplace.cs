@@ -7,7 +7,7 @@ using UnityEngine;
 namespace HeatSeeker.Fire
 {
     /// <summary>
-    /// 暖炉。薪を手に持って使うと燃え、近くにいるPlayerを暖める。前（青い矢印）が部屋の内側を向くように置く。
+    /// 暖炉。薪を手に持って使うと燃え、近くにいるPlayerを暖める。燃えている間は、凍った缶も温められる。前（青い矢印）が部屋の内側を向くように置く。
     /// </summary>
     public sealed class Fireplace : MonoBehaviour, IInteractable
     {
@@ -17,6 +17,9 @@ namespace HeatSeeker.Fire
         [SerializeField] private FlickeringLight _flicker;
         [SerializeField, Tooltip("炎の見た目。燃えている間だけ出し、弱まると小さくなる")]
         private Transform _flame;
+
+        [SerializeField, Min(0.1f), Tooltip("缶を1つ温めるのに、かざし続ける秒数")]
+        private float _heatSeconds = 5f;
 
         [Header("燃え方")]
         [SerializeField, Min(1f), Tooltip("薪1つで燃える秒数")]
@@ -29,6 +32,7 @@ namespace HeatSeeker.Fire
         private float _brightnessAtEnd = 0.3f;
 
         private HearthFire _fire;
+        private Thaw _heating;
         private Vector3 _flameScale;
 
         /// <summary>今シーンにある暖炉の全部。</summary>
@@ -42,6 +46,7 @@ namespace HeatSeeker.Fire
         private void Awake()
         {
             _fire = new HearthFire(_burnSeconds, _safeRadiusAtStart, _safeRadiusAtEnd);
+            _heating = new Thaw(_heatSeconds);
             _flameScale = _flame.localScale;
             Show();
         }
@@ -56,20 +61,38 @@ namespace HeatSeeker.Fire
             Show();
         }
 
-        public bool IsHold => false;
+        // 薪をくべるのは1回押すだけ、温めるのは押し続ける
+        public bool IsHold => IsBurning;
 
-        public bool CanInteract(IHand hand) => !IsBurning && hand.IsHolding(ItemKind.Firewood);
+        public bool CanInteract(IHand hand) =>
+            IsBurning ? hand.Held != null && hand.Held.Heated != null : hand.IsHolding(ItemKind.Firewood);
 
         public string GetTextKey(IHand hand)
         {
-            if (IsBurning) return null;
+            if (IsBurning) return CanInteract(hand) ? TextKeys.HeatItem : null;
             return CanInteract(hand) ? TextKeys.AddFirewood : TextKeys.NeedsFirewood;
         }
 
         public void Interact(IHand hand, float deltaTime)
         {
+            if (IsBurning) Heat(hand, deltaTime);
+            else AddWood(hand);
+        }
+
+        private void AddWood(IHand hand)
+        {
             hand.Consume();
             _fire.AddWood();
+        }
+
+        // 途中で火が消えても、温めた分は残る
+        private void Heat(IHand hand, float deltaTime)
+        {
+            _heating.Heat(deltaTime);
+            if (!_heating.IsDone) return;
+
+            _heating = new Thaw(_heatSeconds);
+            hand.Replace(hand.Held.Heated);
         }
 
         /// <summary>この場所が、燃えている暖炉の安全な範囲の中か。</summary>

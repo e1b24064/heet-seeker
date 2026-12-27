@@ -9,10 +9,8 @@ namespace HeatSeeker.Temperature
     [RequireComponent(typeof(PlayerTemperature))]
     public sealed class FireplaceWarmth : MonoBehaviour
     {
-        private const float SecondsPerMinute = 60f;
-
-        [SerializeField, Min(0f), Tooltip("暖炉のそばに1分いた時に戻る量（%）")]
-        private float _recoverPerMinute = 40f;
+        [SerializeField, Min(0f), Tooltip("暖炉のそばにいる間、1秒で戻る量（%）")]
+        private float _recoverPerSecond = 2f;
 
         private PlayerTemperature _temperature;
 
@@ -24,7 +22,7 @@ namespace HeatSeeker.Temperature
             {
                 if (!fireplace.IsSafeAt(transform.position)) continue;
 
-                _temperature.Change(_recoverPerMinute / SecondsPerMinute * Time.deltaTime);
+                _temperature.Change(_recoverPerSecond * Time.deltaTime);
                 return;
             }
         }

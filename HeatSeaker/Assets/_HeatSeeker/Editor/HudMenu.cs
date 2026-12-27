@@ -28,6 +28,8 @@ namespace HeatSeeker.Editor
             { TextKeys.ItemPrefix + ItemKind.WarmCan, "Hot Coffee" },
             { TextKeys.AddFirewood, "Add Firewood" },
             { TextKeys.NeedsFirewood, "Needs Firewood" },
+            { TextKeys.HeatItem, "Heat" },
+            { TextKeys.Drink, "Drink" },
             { TextKeys.OpenDoor, "Open" },
             { TextKeys.CloseDoor, "Close" },
             { TextKeys.Frozen, "Frozen" },
@@ -108,7 +110,7 @@ namespace HeatSeeker.Editor
         }
 
         // 書き換えた文章は残し、足りない分だけを足す
-        private static TextTable LoadOrCreateTexts()
+        internal static TextTable LoadOrCreateTexts()
         {
             var table = AssetDatabase.LoadAssetAtPath<TextTable>(TextPath);
             if (table == null)

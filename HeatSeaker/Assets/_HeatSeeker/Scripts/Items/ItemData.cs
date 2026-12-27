@@ -15,6 +15,9 @@ namespace HeatSeeker.Items
         [SerializeField, Tooltip("部屋に置いた時のプレハブ")]
         private WorldItem _placed;
 
+        [SerializeField, Tooltip("暖炉で温めると変わる物。温められない物は空のままにする")]
+        private ItemData _heated;
+
         [Header("手に持った時（カメラから見た位置と向き）")]
         [SerializeField, Tooltip("xが右、yが上、zが奥（m）")]
         private Vector3 _holdPosition = new Vector3(0.2f, -0.2f, 0.45f);
@@ -27,6 +30,10 @@ namespace HeatSeeker.Items
 
         public GameObject Model => _model;
         public WorldItem Placed => _placed;
+
+        /// <summary>暖炉で温めると変わる物。温められなければnull。</summary>
+        public ItemData Heated => _heated;
+
         public Vector3 HoldPosition => _holdPosition;
         public Vector3 HoldAngles => _holdAngles;
 

@@ -41,3 +41,7 @@ MonoBehaviour:
     Text: Frozen
   - Key: ice.melt
     Text: Melt
+  - Key: fireplace.heat
+    Text: Heat
+  - Key: can.drink
+    Text: Drink

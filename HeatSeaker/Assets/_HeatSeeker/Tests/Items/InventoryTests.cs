@@ -93,6 +93,18 @@ namespace HeatSeeker.Tests.Items
             Assert.That(_inventory.RemoveSelected() == null, Is.True);
         }
 
+        [Test]
+        public void 手の物が別の物に変わっても枠は変わらない()
+        {
+            Fill();
+            _inventory.Select(2);
+            _inventory.ReplaceSelected(_can);
+
+            Assert.That(_inventory[2] == _can, Is.True);
+            Assert.That(_inventory[1] == _wood, Is.True);
+            Assert.That(_inventory.SelectedIndex, Is.EqualTo(2));
+        }
+
         private void Fill()
         {
             _inventory.PickUp(_lighter);

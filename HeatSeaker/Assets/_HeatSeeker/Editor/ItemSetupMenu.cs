@@ -39,6 +39,7 @@ namespace HeatSeeker.Editor
 
             if (!AssetDatabase.IsValidFolder(DataFolder)) AssetDatabase.CreateFolder("Assets/_HeatSeeker/Data", "Items");
             Dictionary<ItemKind, ItemData> items = CreateItems();
+            SetHeated(items[ItemKind.FrozenCan], items[ItemKind.WarmCan]);
             // 温かい物ほど赤く、冷たい物は青い
             AddGlow(items[ItemKind.Lighter], new Color(1f, 0.55f, 0.15f));
             AddGlow(items[ItemKind.Firewood], new Color(1f, 0.38f, 0.1f));
@@ -48,6 +49,8 @@ namespace HeatSeeker.Editor
             AddGlow(items[ItemKind.Part], new Color(0.3f, 1f, 0.45f));
             AssetDatabase.SaveAssets();
 
+            // 増えた文章を、画面に出す文章の一覧に足す
+            HudMenu.LoadOrCreateTexts();
             SetUpPlayer(movement.gameObject, lighter, items[ItemKind.Lighter]);
             PlaceTestItems(items);
             EditorSceneManager.MarkSceneDirty(movement.gameObject.scene);
@@ -107,6 +110,12 @@ namespace HeatSeeker.Editor
                 Part(root, "Can", PrimitiveType.Cylinder, body, new Vector3(0f, 0.052f, 0f), new Vector3(0.054f, 0.05f, 0.054f));
                 Part(root, "Lid", PrimitiveType.Cylinder, lid, new Vector3(0f, 0.104f, 0f), new Vector3(0.048f, 0.002f, 0.048f));
             }, new Vector3(0.054f, 0.106f, 0.054f));
+        }
+
+        // 温めると何に変わるかを、前に作ったデータにも書き足す
+        private static void SetHeated(ItemData from, ItemData to)
+        {
+            if (from.Heated == null) Assign(from, "_heated", to);
         }
 
         // 見た目 → データ → 置いた時のプレハブ、の順に作る。後の2つは互いを指すので、最後につなぐ
@@ -215,6 +224,7 @@ namespace HeatSeeker.Editor
         /// <summary>Playerに、「使う」キーで物を調べる部品を付ける。</summary>
         internal static void SetUpInteraction(GameObject player, Transform eyes)
         {
+            if (player.GetComponent<PlayerDrinking>() == null) Undo.AddComponent<PlayerDrinking>(player);
             var interaction = player.GetComponent<PlayerInteraction>();
             if (interaction == null) interaction = Undo.AddComponent<PlayerInteraction>(player);
             Assign(interaction, "_eyes", eyes);
