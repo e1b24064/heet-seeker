@@ -27,7 +27,7 @@ namespace HeatSeeker.Guest
 
             foreach (Door door in Door.All)
             {
-                if (door.IsOpen || door.IsFrozen || !IsAhead(door, heading)) continue;
+                if (door.IsOpen || door.IsBlocked || !IsAhead(door, heading)) continue;
                 door.Open(transform.position, heading.magnitude > _slamSpeed ? _slamSeconds : _openSeconds);
             }
         }

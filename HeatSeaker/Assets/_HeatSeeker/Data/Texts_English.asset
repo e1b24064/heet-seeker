@@ -45,3 +45,25 @@ MonoBehaviour:
     Text: Heat
   - Key: can.drink
     Text: Drink
+  - Key: item.Battery
+    Text: Battery
+  - Key: item.GlowPlug
+    Text: Glow Plug
+  - Key: item.Antifreeze
+    Text: Antifreeze
+  - Key: item.DriveBelt
+    Text: Drive Belt
+  - Key: door.locked
+    Text: Locked
+  - Key: door.unlock
+    Text: Unlock
+  - Key: snowcat.install
+    Text: Install
+  - Key: snowcat.needsParts
+    Text: Needs Parts
+  - Key: snowcat.warmingUp
+    Text: Warming Up
+  - Key: snowcat.board
+    Text: Get In
+  - Key: snowcat.escaped
+    Text: You Escaped

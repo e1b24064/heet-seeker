@@ -9,7 +9,7 @@ using UnityEngine;
 namespace HeatSeeker.Editor
 {
     /// <summary>
-    /// アイテム6種の仮の形とデータを作り、Playerに持ち物を付けて、確認用の部屋に並べる。
+    /// アイテムの仮の形とデータを作り、Playerに持ち物を付けて、確認用の部屋に並べる。
     /// すでにあるプレハブとデータは作り直さないので、調整した値は消えない。
     /// </summary>
     public static class ItemSetupMenu
@@ -37,6 +37,17 @@ namespace HeatSeeker.Editor
                 return;
             }
 
+            Dictionary<ItemKind, ItemData> items = EnsureItems();
+            SetUpPlayer(movement.gameObject, lighter, items[ItemKind.Lighter]);
+            PlaceTestItems(items);
+            EditorSceneManager.MarkSceneDirty(movement.gameObject.scene);
+            Selection.activeGameObject = movement.gameObject;
+        }
+
+        /// <summary>アイテムのプレハブとデータと名前を、足りない分だけ作る。</summary>
+        internal static Dictionary<ItemKind, ItemData> EnsureItems()
+        {
+            RenamePartToBattery();
             if (!AssetDatabase.IsValidFolder(DataFolder)) AssetDatabase.CreateFolder("Assets/_HeatSeeker/Data", "Items");
             Dictionary<ItemKind, ItemData> items = CreateItems();
             SetHeated(items[ItemKind.FrozenCan], items[ItemKind.WarmCan]);
@@ -46,15 +57,30 @@ namespace HeatSeeker.Editor
             AddGlow(items[ItemKind.WarmCan], new Color(1f, 0.16f, 0.1f));
             AddGlow(items[ItemKind.FrozenCan], new Color(0.25f, 0.65f, 1f));
             AddGlow(items[ItemKind.Key], new Color(1f, 0.85f, 0.25f));
-            AddGlow(items[ItemKind.Part], new Color(0.3f, 1f, 0.45f));
+            // 部品は4つとも同じ緑にして、除雪車に使う物だと分かるようにする
+            var part = new Color(0.3f, 1f, 0.45f);
+            AddGlow(items[ItemKind.Battery], part);
+            AddGlow(items[ItemKind.GlowPlug], part);
+            AddGlow(items[ItemKind.Antifreeze], part);
+            AddGlow(items[ItemKind.DriveBelt], part);
             AssetDatabase.SaveAssets();
 
             // 増えた文章を、画面に出す文章の一覧に足す
             HudMenu.LoadOrCreateTexts();
-            SetUpPlayer(movement.gameObject, lighter, items[ItemKind.Lighter]);
-            PlaceTestItems(items);
-            EditorSceneManager.MarkSceneDirty(movement.gameObject.scene);
-            Selection.activeGameObject = movement.gameObject;
+            return items;
+        }
+
+        // 前は部品が1種類だけだった。置いてある物とのつながりを残すため、作り直さずに名前を変える
+        private static void RenamePartToBattery()
+        {
+            Rename($"{DataFolder}/Part.asset", "Battery");
+            Rename($"{PrefabFolder}/Part_Model.prefab", "Battery_Model");
+            Rename($"{PrefabFolder}/Part_Placed.prefab", "Battery_Placed");
+        }
+
+        private static void Rename(string path, string newName)
+        {
+            if (AssetDatabase.LoadAssetAtPath<Object>(path) != null) AssetDatabase.RenameAsset(path, newName);
         }
 
         private static Dictionary<ItemKind, ItemData> CreateItems()
@@ -63,6 +89,7 @@ namespace HeatSeeker.Editor
             Material bark = LoadOrCreate("M_TempWood", new Color(0.3f, 0.19f, 0.11f), Color.clear);
             Material brass = LoadOrCreate("M_TempBrass", new Color(0.6f, 0.44f, 0.17f), Color.clear);
             Material black = LoadOrCreate("M_TempBlack", new Color(0.12f, 0.12f, 0.13f), Color.clear);
+            Material coolant = LoadOrCreate("M_TempCoolant", new Color(0.15f, 0.42f, 0.3f), Color.clear);
             Material ice = LoadOrCreate("M_TempIce", new Color(0.62f, 0.76f, 0.85f), Color.clear);
             Material can = LoadOrCreate("M_TempCan", new Color(0.42f, 0.15f, 0.08f), Color.clear);
             Material fire = LoadOrCreate("M_TempLighterFlame", Color.black, new Color(1f, 0.6f, 0.2f, 1f));
@@ -90,13 +117,43 @@ namespace HeatSeeker.Editor
                 Part(root, "Bow", PrimitiveType.Cube, brass, new Vector3(0f, 0.004f, -0.025f), new Vector3(0.032f, 0.008f, 0.022f));
                 Part(root, "Tag", PrimitiveType.Cube, black, new Vector3(0f, 0.004f, -0.068f), new Vector3(0.034f, 0.006f, 0.055f));
             }, new Vector3(0.04f, 0.01f, 0.15f));
-            items[ItemKind.Part] = Create(ItemKind.Part, new Vector3(0.2f, -0.34f, 0.55f), new Vector3(8f, -25f, 0f), root =>
+            items[ItemKind.Battery] = Create(ItemKind.Battery, new Vector3(0.2f, -0.34f, 0.55f), new Vector3(8f, -25f, 0f), root =>
             {
                 Part(root, "Case", PrimitiveType.Cube, black, new Vector3(0f, 0.075f, 0f), new Vector3(0.22f, 0.15f, 0.14f));
                 Part(root, "Lid", PrimitiveType.Cube, steel, new Vector3(0f, 0.156f, 0f), new Vector3(0.23f, 0.012f, 0.15f));
                 Part(root, "Plus", PrimitiveType.Cube, brass, new Vector3(-0.07f, 0.172f, 0.03f), new Vector3(0.022f, 0.02f, 0.022f));
                 Part(root, "Minus", PrimitiveType.Cube, brass, new Vector3(0.07f, 0.172f, 0.03f), new Vector3(0.022f, 0.02f, 0.022f));
             }, new Vector3(0.23f, 0.18f, 0.15f));
+            items[ItemKind.GlowPlug] = Create(ItemKind.GlowPlug, new Vector3(0.14f, -0.15f, 0.36f), new Vector3(-65f, 0f, 15f), root =>
+            {
+                Part(root, "Body", PrimitiveType.Cube, steel, new Vector3(0f, 0.012f, 0f), new Vector3(0.016f, 0.016f, 0.07f));
+                Part(root, "Nut", PrimitiveType.Cube, brass, new Vector3(0f, 0.012f, -0.02f), new Vector3(0.026f, 0.024f, 0.02f));
+                Part(root, "Tip", PrimitiveType.Cube, black, new Vector3(0f, 0.012f, 0.06f), new Vector3(0.008f, 0.008f, 0.05f));
+                Part(root, "Terminal", PrimitiveType.Cube, brass, new Vector3(0f, 0.012f, -0.045f), new Vector3(0.008f, 0.008f, 0.02f));
+            }, new Vector3(0.03f, 0.025f, 0.15f));
+            items[ItemKind.Antifreeze] = Create(ItemKind.Antifreeze, new Vector3(0.2f, -0.33f, 0.5f), new Vector3(0f, -20f, 0f), root =>
+            {
+                Part(root, "Jug", PrimitiveType.Cube, coolant, new Vector3(0f, 0.11f, 0f), new Vector3(0.16f, 0.22f, 0.1f));
+                Part(root, "Label", PrimitiveType.Cube, steel, new Vector3(0f, 0.1f, 0f), new Vector3(0.11f, 0.1f, 0.104f));
+                Part(root, "Neck", PrimitiveType.Cube, coolant, new Vector3(0.04f, 0.235f, 0f), new Vector3(0.05f, 0.03f, 0.05f));
+                Part(root, "Cap", PrimitiveType.Cube, black, new Vector3(0.04f, 0.262f, 0f), new Vector3(0.056f, 0.026f, 0.056f));
+                Part(root, "Handle", PrimitiveType.Cube, coolant, new Vector3(-0.035f, 0.262f, 0f), new Vector3(0.1f, 0.018f, 0.026f));
+                Part(root, "HandlePost", PrimitiveType.Cube, coolant, new Vector3(-0.076f, 0.236f, 0f), new Vector3(0.018f, 0.04f, 0.026f));
+            }, new Vector3(0.17f, 0.28f, 0.11f));
+            items[ItemKind.DriveBelt] = Create(ItemKind.DriveBelt, new Vector3(0.18f, -0.19f, 0.5f), new Vector3(-70f, 0f, 0f), root =>
+            {
+                // 短い板を並べて、輪にする
+                const int Segments = 14;
+                const float Radius = 0.11f;
+                for (int i = 0; i < Segments; i++)
+                {
+                    float angle = 360f / Segments * i;
+                    Quaternion turn = Quaternion.Euler(0f, angle, 0f);
+                    GameObject link = Part(root, "Link", PrimitiveType.Cube, black,
+                        turn * new Vector3(0f, 0.013f, Radius), new Vector3(0.054f, 0.026f, 0.012f));
+                    link.transform.localRotation = turn;
+                }
+            }, new Vector3(0.24f, 0.03f, 0.24f));
             items[ItemKind.FrozenCan] = CreateCan(ItemKind.FrozenCan, ice, steel);
             items[ItemKind.WarmCan] = CreateCan(ItemKind.WarmCan, can, steel);
             return items;
@@ -248,11 +305,11 @@ namespace HeatSeeker.Editor
             Put(group, items[ItemKind.Firewood], new Vector3(-0.9f, 0f, 0.6f), 20f);
             Put(group, items[ItemKind.Firewood], new Vector3(-0.9f, 0f, 1.1f), -10f);
             // 奥の、暖炉がある部屋
-            Put(group, items[ItemKind.Part], new Vector3(-1.6f, 0.75f, 12f), 15f);
+            Put(group, items[ItemKind.Battery], new Vector3(-1.6f, 0.75f, 12f), 15f);
             Put(group, items[ItemKind.Firewood], new Vector3(1.3f, 0f, 14.6f), 80f);
         }
 
-        private static void Put(GameObject group, ItemData data, Vector3 position, float angle)
+        internal static void Put(GameObject group, ItemData data, Vector3 position, float angle)
         {
             var item = (GameObject)PrefabUtility.InstantiatePrefab(data.Placed.gameObject, group.transform);
             item.transform.localPosition = position;

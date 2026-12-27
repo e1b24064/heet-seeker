@@ -1,6 +1,7 @@
 using HeatSeeker.Fire;
 using HeatSeeker.Guest;
 using HeatSeeker.Interaction;
+using HeatSeeker.Items;
 using HeatSeeker.Mansion;
 using HeatSeeker.Player;
 using UnityEditor;
@@ -48,21 +49,25 @@ namespace HeatSeeker.Editor
             group.transform.SetParent(room.transform, false);
 
             // 最初の部屋の出口と、奥の部屋の入口。壁の厚みの真ん中に置く
-            Build(group, "FrozenDoor", 3.1f, isFrozen: true);
-            Build(group, "Door", 9.3f, isFrozen: false);
+            Build(group.transform, "FrozenDoor", new Vector3(0f, 0f, 3.1f), 0f, isFrozen: true);
+            Build(group.transform, "Door", new Vector3(0f, 0f, 9.3f), 0f, isFrozen: false);
 
             EditorSceneManager.MarkSceneDirty(room.scene);
             Selection.activeGameObject = group;
         }
 
-        private static void Build(GameObject group, string name, float z, bool isFrozen)
+        /// <param name="angle">向き（度）。0で、南北に通り抜ける扉になる</param>
+        /// <param name="key">開けるのに要る鍵。なければ、鍵のかかっていない扉になる</param>
+        internal static void Build(Transform parent, string name, Vector3 position, float angle, bool isFrozen,
+            ItemData key = null)
         {
             Material wood = LoadOrCreate("M_TempDoor", new Color(0.2f, 0.12f, 0.07f));
             Material metal = LoadOrCreate("M_TempKnob", new Color(0.55f, 0.42f, 0.2f));
 
             var root = new GameObject(name);
-            root.transform.SetParent(group.transform, false);
-            root.transform.localPosition = new Vector3(0f, 0f, z);
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = position;
+            root.transform.localRotation = Quaternion.Euler(0f, angle, 0f);
 
             Transform hinge = new GameObject("Hinge").transform;
             hinge.SetParent(root.transform, false);
@@ -90,6 +95,7 @@ namespace HeatSeeker.Editor
             serialized.FindProperty("_hinge").objectReferenceValue = hinge;
             serialized.FindProperty("_panel").objectReferenceValue = panel.GetComponent<Collider>();
             serialized.FindProperty("_blocker").objectReferenceValue = blocker;
+            serialized.FindProperty("_key").objectReferenceValue = key;
             if (isFrozen) serialized.FindProperty("_ice").objectReferenceValue = BuildIce(hinge);
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }

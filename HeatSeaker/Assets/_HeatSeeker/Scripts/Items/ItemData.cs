@@ -1,3 +1,4 @@
+using System;
 using HeatSeeker.Core;
 using UnityEngine;
 
@@ -23,10 +24,20 @@ namespace HeatSeeker.Items
         private Vector3 _holdPosition = new Vector3(0.2f, -0.2f, 0.45f);
         [SerializeField] private Vector3 _holdAngles;
 
+        [NonSerialized] private string _nameKey;
+
         public ItemKind Kind => _kind;
 
-        /// <summary>名前の文章を探すための名前。</summary>
-        public string NameKey { get; private set; }
+        /// <summary>名前の文章を探すための名前。ファイル名から決まるので、鍵ごとに別の名前を付けられる。</summary>
+        public string NameKey
+        {
+            get
+            {
+                // 毎フレーム読まれるので、文字のつなぎ合わせは1回で済ませる
+                if (_nameKey == null) _nameKey = TextKeys.ItemPrefix + name;
+                return _nameKey;
+            }
+        }
 
         public GameObject Model => _model;
         public WorldItem Placed => _placed;
@@ -36,10 +47,5 @@ namespace HeatSeeker.Items
 
         public Vector3 HoldPosition => _holdPosition;
         public Vector3 HoldAngles => _holdAngles;
-
-        // 毎フレーム読まれるので、文字のつなぎ合わせは最初に済ませておく
-        private void OnEnable() => NameKey = TextKeys.ItemPrefix + _kind;
-
-        private void OnValidate() => NameKey = TextKeys.ItemPrefix + _kind;
     }
 }

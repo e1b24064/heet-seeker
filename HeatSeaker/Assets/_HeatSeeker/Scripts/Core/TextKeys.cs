@@ -16,6 +16,13 @@ namespace HeatSeeker.Core
         public const string Drink = "can.drink";
         public const string OpenDoor = "door.open";
         public const string CloseDoor = "door.close";
+        public const string Locked = "door.locked";
+        public const string Unlock = "door.unlock";
+        public const string InstallPart = "snowcat.install";
+        public const string NeedsParts = "snowcat.needsParts";
+        public const string WarmingUp = "snowcat.warmingUp";
+        public const string Board = "snowcat.board";
+        public const string Escaped = "snowcat.escaped";
         public const string Frozen = "ice.frozen";
         public const string Melt = "ice.melt";
     }

@@ -10,9 +10,13 @@ namespace HeatSeeker.Guest
     /// </summary>
     public sealed class ChaseBehaviour : IBehaviour
     {
+        // PlayerもGuestもこれより除雪車に近い時は、周りを回る追い方に変える（m）
+        private const float CirclingDistance = 5f;
+
         private readonly GuestBody _body;
         private readonly GuestMemory _memory;
         private readonly GuestTuning _tuning;
+        private readonly CirclingHunt _hunt;
         private float _revealSeconds;
         private bool _isRising;
         private float _secondsToHit;
@@ -23,6 +27,7 @@ namespace HeatSeeker.Guest
             _body = body;
             _memory = memory;
             _tuning = tuning;
+            _hunt = new CirclingHunt(tuning);
         }
 
         public void Enter()
@@ -75,9 +80,27 @@ namespace HeatSeeker.Guest
                 return NodeStatus.Success;
             }
 
-            _body.Mover.MoveTo(_memory.LastKnownPosition, _tuning.ChaseSpeed);
+            Run(deltaTime);
             _body.Animation.Play(GuestPose.Chase);
             return NodeStatus.Running;
+        }
+
+        private void Run(float deltaTime)
+        {
+            Vector3 self = _body.Mover.transform.position;
+            Vector3 prey = _memory.LastKnownPosition;
+            bool isCircling = _memory.IsObsessed
+                && Vector3.Distance(self, _memory.EnginePosition) <= CirclingDistance
+                && Vector3.Distance(prey, _memory.EnginePosition) <= CirclingDistance;
+            if (!isCircling)
+            {
+                _hunt.Reset();
+                _body.Mover.MoveTo(prey, _tuning.ChaseSpeed);
+                return;
+            }
+
+            Vector3 destination = _hunt.Tick(deltaTime, self, prey, _memory.EnginePosition);
+            _body.Mover.MoveTo(destination, _hunt.Speed);
         }
 
         private void UpdateHit(float deltaTime)

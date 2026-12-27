@@ -1,3 +1,4 @@
+using HeatSeeker.Escape;
 using HeatSeeker.Fire;
 using UnityEngine;
 
@@ -62,6 +63,7 @@ namespace HeatSeeker.Guest
         {
             // 安全圏にいるかで気の取られ方が変わるので、暖炉を先に調べる
             SenseFireplace();
+            SenseEngine();
             _senses.Update(Observe(), Memory);
         }
 
@@ -82,6 +84,20 @@ namespace HeatSeeker.Guest
 
             if (nearest == null) Memory.IsFireplaceBurning = false;
             else Memory.WriteFireplace(nearest.transform.position, nearest.transform.forward, nearest.SafeRadius);
+        }
+
+        // 動いているエンジンは、館のどこにいても分かるほど熱い。
+        // 逃げる最後の機会なので、乗って出発するまで、暖炉にも気をそらされず追い続ける
+        private void SenseEngine()
+        {
+            Memory.CalmDown();
+            foreach (Snowcat snowcat in Snowcat.All)
+            {
+                if (!snowcat.IsRunning) continue;
+
+                Memory.Obsess(snowcat.transform.position);
+                Memory.IsFireplaceBurning = false;
+            }
         }
 
         private PlayerObservation Observe()

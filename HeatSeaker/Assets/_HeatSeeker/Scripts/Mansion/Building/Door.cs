@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using HeatSeeker.Core;
 using HeatSeeker.Interaction;
+using HeatSeeker.Items;
 using UnityEngine;
 using UnityEngine.AI;
 
 namespace HeatSeeker.Mansion
 {
     /// <summary>
-    /// 扉。Eで開け閉めする。氷が付いている間は、PlayerもGuestも開けられない。
+    /// 扉。Eで開け閉めする。凍っている間と、鍵がかかっている間は、PlayerもGuestも開けられない。
     /// </summary>
     public sealed class Door : MonoBehaviour, IInteractable
     {
@@ -16,10 +17,12 @@ namespace HeatSeeker.Mansion
         [SerializeField, Tooltip("蝶番。扉の板とノブは、この子にする")] private Transform _hinge;
         [SerializeField, Tooltip("扉の板の当たり判定")] private Collider _panel;
         [SerializeField, Tooltip("ノブの氷。凍っていない扉では空のままにする")] private Ice _ice;
-        [SerializeField, Tooltip("凍っている間、Guestの道を塞ぐ")] private NavMeshObstacle _blocker;
+        [SerializeField, Tooltip("この扉を開ける鍵。鍵のかかっていない扉では空のままにする")] private ItemData _key;
+        [SerializeField, Tooltip("開けられない間、Guestの道を塞ぐ")] private NavMeshObstacle _blocker;
         [SerializeField, Range(10f, 120f)] private float _openAngle = 95f;
         [SerializeField, Min(0.05f), Tooltip("開け閉めにかかる秒数")] private float _swingSeconds = 0.7f;
 
+        private bool _isUnlocked;
         private float _angle;
         private float _targetAngle;
         private float _degreesPerSecond;
@@ -32,6 +35,12 @@ namespace HeatSeeker.Mansion
         /// <summary>凍っていて開かないか。</summary>
         public bool IsFrozen => _ice != null && !_ice.IsMelted;
 
+        /// <summary>鍵がかかっているか。</summary>
+        public bool IsLocked => _key != null && !_isUnlocked;
+
+        /// <summary>凍っているか鍵がかかっていて、開かないか。</summary>
+        public bool IsBlocked => IsFrozen || IsLocked;
+
         /// <summary>扉の真ん中の場所。</summary>
         public Vector3 Center => transform.position;
 
@@ -41,16 +50,24 @@ namespace HeatSeeker.Mansion
 
         private void OnDisable() => Active.Remove(this);
 
-        public bool CanInteract(IHand hand) => !IsFrozen;
+        public bool CanInteract(IHand hand) => !IsFrozen && (!IsLocked || hand.Held == _key);
 
         public string GetTextKey(IHand hand)
         {
             if (IsFrozen) return TextKeys.Frozen;
+            if (IsLocked) return CanInteract(hand) ? TextKeys.Unlock : TextKeys.Locked;
             return IsOpen ? TextKeys.CloseDoor : TextKeys.OpenDoor;
         }
 
         public void Interact(IHand hand, float deltaTime)
         {
+            if (IsLocked)
+            {
+                // 鍵は使うとなくなり、枠が空く
+                hand.Consume();
+                _isUnlocked = true;
+            }
+
             if (IsOpen) Swing(0f, _swingSeconds);
             else Open(hand.Position, _swingSeconds);
         }
@@ -60,7 +77,7 @@ namespace HeatSeeker.Mansion
         /// <param name="seconds">開ききるまでの秒数</param>
         public void Open(Vector3 opener, float seconds)
         {
-            if (IsFrozen || IsOpen) return;
+            if (IsBlocked || IsOpen) return;
 
             bool isInFront = Vector3.Dot(opener - transform.position, transform.forward) > 0f;
             Swing(isInFront ? _openAngle : -_openAngle, seconds);
@@ -74,7 +91,7 @@ namespace HeatSeeker.Mansion
 
         private void Update()
         {
-            _blocker.enabled = IsFrozen;
+            _blocker.enabled = IsBlocked;
 
             _angle = Mathf.MoveTowards(_angle, _targetAngle, _degreesPerSecond * Time.deltaTime);
             _hinge.localRotation = Quaternion.Euler(0f, _angle, 0f);

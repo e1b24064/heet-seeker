@@ -16,8 +16,14 @@ namespace HeatSeeker.Guest
         /// <summary>火の点いたライターが見えているか。</summary>
         public bool CanSeeFlame { get; private set; }
 
+        /// <summary>動いているエンジンの熱に取り憑かれているか。trueの間は、どこにいてもPlayerの場所が分かる。</summary>
+        public bool IsObsessed { get; private set; }
+
+        /// <summary>取り憑かれているエンジンの場所。IsObsessedがtrueの時だけ意味がある。</summary>
+        public Vector3 EnginePosition { get; private set; }
+
         /// <summary>見えているか、熱を感じていて、今どこにいるか分かっている。</summary>
-        public bool KnowsWherePlayerIs => CanSeePlayer || FeelsHeat;
+        public bool KnowsWherePlayerIs => CanSeePlayer || FeelsHeat || IsObsessed;
 
         /// <summary>最後にいた場所を覚えているか。</summary>
         public bool HasLastKnownPosition { get; private set; }
@@ -81,6 +87,16 @@ namespace HeatSeeker.Guest
             FireplaceForward = forward;
             FireplaceSafeRadius = safeRadius;
         }
+
+        /// <summary>エンジンの熱に取り憑かれる。やめるまで、Playerを見失わない。</summary>
+        public void Obsess(Vector3 enginePosition)
+        {
+            IsObsessed = true;
+            EnginePosition = enginePosition;
+        }
+
+        /// <summary>取り憑かれた状態を終わらせる。</summary>
+        public void CalmDown() => IsObsessed = false;
 
         /// <summary>最後にいた場所を忘れる。探し終えて、いなかった時に使う。</summary>
         public void ForgetLastKnownPosition() => HasLastKnownPosition = false;

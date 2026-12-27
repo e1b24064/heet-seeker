@@ -20,6 +20,14 @@ namespace HeatSeeker.Guest
         [Min(0f), Tooltip("見つけてから、衝撃の音が鳴るまでの秒数。走り出すより前に鳴る")] public float ShockDelay = 0.15f;
         [Min(0f), Tooltip("捕まえられる距離（m）")] public float ReachDistance = 1f;
 
+        [Header("除雪車の周りで追う（Playerは歩き2、走り4）")]
+        [Min(0f), Tooltip("ゆっくり詰める速さ（m/秒）")] public float CircleSpeed = 2.4f;
+        [Min(0f), Tooltip("急に速くなった時の速さ（m/秒）")] public float CircleRushSpeed = 4.6f;
+        [Min(0f), Tooltip("速くなっている秒数")] public float CircleRushSeconds = 1f;
+        [Min(0f), Tooltip("ゆっくり詰める、一番短い秒数")] public float CircleStalkMin = 2.5f;
+        [Min(0f), Tooltip("ゆっくり詰める、一番長い秒数")] public float CircleStalkMax = 5f;
+        [Range(0f, 1f), Tooltip("逆回りして待ち伏せる割合")] public float CircleFeintChance = 0.35f;
+
         [Header("捕まえる")]
         [Min(0.05f), Tooltip("顔が飛んでくる秒数")] public float LungeSeconds = 0.4f;
         [Min(0.1f), Tooltip("顔のドアップで、目を合わせている秒数")] public float StareSeconds = 1.5f;

@@ -10,10 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cf169904fb38cad4f8f71a2c0bc034c5, type: 3}
-  m_Name: Part
+  m_Name: Antifreeze
   m_EditorClassIdentifier: 
-  _kind: 3
-  _model: {fileID: 620537846080446694, guid: 62b07c12179e17c4388cec723b1927ce, type: 3}
-  _placed: {fileID: 4357180003696120287, guid: 4356ed8dbe3a656419dee2081c47bb59, type: 3}
-  _holdPosition: {x: 0.2, y: -0.34, z: 0.55}
-  _holdAngles: {x: 8, y: -25, z: 0}
+  _kind: 7
+  _model: {fileID: 1253350313226028064, guid: 1fc2a92ea09b4ca46b9ba29cab3d7fa7, type: 3}
+  _placed: {fileID: 6435676631916533272, guid: 3f93a5056ffc0314097e0bdccc368a91, type: 3}
+  _heated: {fileID: 0}
+  _holdPosition: {x: 0.2, y: -0.33, z: 0.5}
+  _holdAngles: {x: 0, y: -20, z: 0}

@@ -46,6 +46,18 @@ namespace HeatSeeker.Tests.Guest
         }
 
         [Test]
+        public void エンジンに取り憑かれている間は見えなくても追い続ける()
+        {
+            _memory.Obsess(Vector3.zero);
+            PlayerIs(visible: false);
+            Assert.That(Decide(), Is.EqualTo(GuestDecision.Chase));
+
+            _memory.CalmDown();
+            PlayerIs(visible: false);
+            Assert.That(Decide(), Is.EqualTo(GuestDecision.Search));
+        }
+
+        [Test]
         public void 見つけたら追い見失ったら探し忘れたら彷徨う()
         {
             PlayerIs(visible: true);
