@@ -5,7 +5,8 @@ namespace HeatSeeker.Guest
 {
     /// <summary>
     /// 見つかった時の衝撃と、追われている間の音。Guestの場所からではなく、頭の中で鳴るように聞かせる。
-    /// 追われている間は3つの音を重ね、近いほど歯の音と金切り声を大きくする。
+    /// 追われている間は4つの音を重ね、近いほど大きくする。
+    /// 不協和音は、捕まっている間と怯ませた後も続け、逃げ切るまで終わっていないことを伝える。
     /// </summary>
     public sealed class GuestTension : MonoBehaviour
     {
@@ -24,6 +25,8 @@ namespace HeatSeeker.Guest
         [SerializeField, Tooltip("速い鼓動")] private Layer _low = new Layer(0.62f, 0.85f);
         [SerializeField, Tooltip("歯がガチガチ鳴る音")] private Layer _jaw = new Layer(0.55f, 0.95f);
         [SerializeField, Tooltip("濁った金切り声")] private Layer _high = new Layer(0.28f, 0.6f);
+        [SerializeField, Tooltip("弦の不協和音。逃げ切るまで続き、見失われると途切れる")]
+        private Layer _dissonance = new Layer(0.34f, 0.5f);
         [SerializeField, Min(0f), Tooltip("これより近いと、一番大きい（m）")] private float _nearDistance = 1.5f;
         [SerializeField, Min(0.1f), Tooltip("これより遠いと、一番小さい（m）")] private float _farDistance = 8f;
 
@@ -38,6 +41,7 @@ namespace HeatSeeker.Guest
         private Layer[] _layers;
         private string _action;
         private bool _hasHit;
+        private bool _isStruggling;
         private bool _isPlaying;
         private float _level;
         private float _lastHitTime = float.NegativeInfinity;
@@ -47,7 +51,7 @@ namespace HeatSeeker.Guest
             _brain = GetComponent<GuestBrain>();
             _riseSource = CreateSource(null, isLoop: false);
             _hitSource = CreateSource(null, isLoop: false);
-            _layers = new[] { _low, _jaw, _high };
+            _layers = new[] { _low, _jaw, _high, _dissonance };
             foreach (Layer layer in _layers) layer.Source = CreateSource(layer.Clip, isLoop: true);
         }
 
@@ -78,6 +82,22 @@ namespace HeatSeeker.Guest
             if (!_isPlaying) StartLayers();
         }
 
+        /// <summary>捕まえて、吸い始めた。止めていた不協和音を、また鳴らす。</summary>
+        public void StartStruggle()
+        {
+            _isStruggling = true;
+            if (!_isPlaying) StartLayers();
+        }
+
+        /// <summary>全部の音を、急に止める。</summary>
+        public void Silence()
+        {
+            _isStruggling = false;
+            _riseSource.Stop();
+            _hitSource.Stop();
+            StopLayers();
+        }
+
         // Guestの行動が決まった後に読む
         private void LateUpdate()
         {
@@ -86,7 +106,7 @@ namespace HeatSeeker.Guest
                 _action = _brain.CurrentAction;
                 if (_action != GuestDecision.Chase) _riseSource.Stop();
                 // 目が合った瞬間に、全部の音を切る。急な静けさが一番怖い
-                if (_action == GuestDecision.Grab) StopAll();
+                if (_action == GuestDecision.Grab) Silence();
             }
             if (_isPlaying) UpdateLayers();
         }
@@ -100,15 +120,25 @@ namespace HeatSeeker.Guest
             float near = Mathf.InverseLerp(_farDistance, _nearDistance, _brain.PlayerDistance);
             foreach (Layer layer in _layers)
             {
-                float volume = Mathf.Lerp(layer.Volume.x, layer.Volume.y, near) * _level;
+                float volume = IsHeard(layer) ? Mathf.Lerp(layer.Volume.x, layer.Volume.y, near) * _level : 0f;
                 // 距離が急に変わっても、音が段にならないようにする
                 layer.Source.volume = Mathf.MoveTowards(layer.Source.volume, volume, Time.deltaTime * 2f);
             }
             if (_level <= 0f && target <= 0f) StopLayers();
         }
 
+        private bool IsHeard(Layer layer)
+        {
+            // 捕まえている間と怯んでいる間は、吸う音や顎の音が別に鳴るので、不協和音だけにする
+            bool isHolding = _action == GuestDecision.Grab || _action == GuestDecision.Stunned;
+            if (layer == _dissonance) return isHolding || _action == GuestDecision.Chase;
+            return !isHolding;
+        }
+
         private float TargetLevel()
         {
+            if (_action == GuestDecision.Grab) return _isStruggling ? 1f : 0f;
+            if (_action == GuestDecision.Stunned) return 1f;
             if (_action == GuestDecision.Chase && _hasHit) return 1f;
             return _action == GuestDecision.Search ? _searchLevel : 0f;
         }
@@ -131,13 +161,6 @@ namespace HeatSeeker.Guest
             _isPlaying = false;
             _level = 0f;
             foreach (Layer layer in _layers) layer.Source.Stop();
-        }
-
-        private void StopAll()
-        {
-            _riseSource.Stop();
-            _hitSource.Stop();
-            StopLayers();
         }
 
         private AudioSource CreateSource(AudioClip clip, bool isLoop)

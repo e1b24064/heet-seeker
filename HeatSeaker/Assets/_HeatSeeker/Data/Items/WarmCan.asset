@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf169904fb38cad4f8f71a2c0bc034c5, type: 3}
+  m_Name: WarmCan
+  m_EditorClassIdentifier: 
+  _kind: 5
+  _model: {fileID: 1759836471321968866, guid: 86c1f3b9c6b5b5e4eb9b9bc313b89394, type: 3}
+  _placed: {fileID: 3748340011733236951, guid: 45ed5a56df6257148b4c9364217cbe00, type: 3}
+  _holdPosition: {x: 0.16, y: -0.21, z: 0.4}
+  _holdAngles: {x: 6, y: 0, z: 8}

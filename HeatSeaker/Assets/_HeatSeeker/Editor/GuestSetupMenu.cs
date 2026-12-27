@@ -86,6 +86,7 @@ namespace HeatSeeker.Editor
             AssignTension(tension, "_low.Clip", "Low");
             AssignTension(tension, "_jaw.Clip", "Jaw");
             AssignTension(tension, "_high.Clip", "High");
+            AssignTension(tension, "_dissonance.Clip", "Dissonance");
         }
 
         private static void AssignTension(GuestTension tension, string field, string file) =>

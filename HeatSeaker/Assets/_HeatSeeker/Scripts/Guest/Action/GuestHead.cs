@@ -56,6 +56,12 @@ namespace HeatSeeker.Guest
         [SerializeField, Range(0f, 20f), Tooltip("首がゆらゆら揺れる角度（度）")]
         private float _swayDegrees = 5f;
 
+        [Header("顔の前で、首をぶるぶる振る")]
+        [SerializeField, Tooltip("振る角度（度）。xが縦、yが横、zが傾き")]
+        private Vector3 _wobbleDegrees = new Vector3(3.5f, 4.5f, 3f);
+        [SerializeField, Range(0f, 15f), Tooltip("1秒に振る回数")]
+        private float _wobbleFrequency = 7f;
+
         private Transform _headBone;
         private Renderer[] _tornRenderers;
         private ShadowCastingMode[] _shadowModes;
@@ -68,6 +74,7 @@ namespace HeatSeeker.Guest
         private Quaternion _facing;
         private bool _isPressing;
         private bool _isHeld;
+        private float _wobblePhase;
         private float _roll;
         private float _targetRoll;
         private float _nextSnapTime;
@@ -186,6 +193,29 @@ namespace HeatSeeker.Guest
             float blend = PressAmount * PressAmount;
             position = Vector3.Lerp(position, _heldPosition, blend);
             rotation = Quaternion.Slerp(rotation, _heldRotation, blend);
+            // 付いてくる動きに混ぜると、ならされて見えなくなるので、最後に足す
+            Wobble(ref position, ref rotation, blend);
+        }
+
+        // 赤べこのように、首の付け根を支点にして頭を振る。縦と横をずらして、円を描かせる
+        private void Wobble(ref Vector3 position, ref Quaternion rotation, float blend)
+        {
+            // 速さと大きさを不規則に変えて、機械の振動に見えないようにする
+            _wobblePhase += Time.deltaTime * 2f * Mathf.PI * _wobbleFrequency
+                * Mathf.Lerp(0.75f, 1.25f, Mathf.PerlinNoise(15.3f, Time.time * 2f));
+            float size = blend * Mathf.Lerp(0.45f, 1.2f, Mathf.PerlinNoise(17.3f, Time.time * 1.7f))
+                // 飲み込まれる時は顔が近すぎて、振ると中が見えてしまう
+                * Mathf.InverseLerp(0.06f, 0.16f, _hold.Distance);
+
+            Vector3 degrees = _wobbleDegrees * size;
+            Quaternion shaken = rotation * Quaternion.Euler(
+                degrees.x * Mathf.Sin(_wobblePhase),
+                degrees.y * Mathf.Cos(_wobblePhase),
+                degrees.z * Mathf.Sin(_wobblePhase * 0.5f));
+
+            Vector3 neck = -_offset;
+            position += rotation * neck - shaken * neck;
+            rotation = shaken;
         }
 
         private static float Sway(float seed) => Mathf.PerlinNoise(seed, Time.time * 1.1f) * 2f - 1f;

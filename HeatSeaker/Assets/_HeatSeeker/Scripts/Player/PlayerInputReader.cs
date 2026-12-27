@@ -19,6 +19,8 @@ namespace HeatSeeker.Player
         private InputAction _look;
         private InputAction _run;
         private InputAction _use;
+        private InputAction _place;
+        private InputAction[] _slots;
         private InputAction _struggle;
 
         /// <summary>trueの間は、もがく以外の操作を受け付けない。</summary>
@@ -36,6 +38,9 @@ namespace HeatSeeker.Player
         /// <summary>このフレームで使うキーを押したか。押し続けても1回だけ。</summary>
         public bool WasUsePressed => !IsLocked && _use.WasPressedThisFrame();
 
+        /// <summary>このフレームで置くキーを押したか。</summary>
+        public bool WasPlacePressed => !IsLocked && _place.WasPressedThisFrame();
+
         /// <summary>このフレームでマウスが動いた量。IsLockedの間も読める。</summary>
         public Vector2 StruggleLook => _look.ReadValue<Vector2>();
 
@@ -49,7 +54,25 @@ namespace HeatSeeker.Player
             _look = _map.FindAction("Look", throwIfNotFound: true);
             _run = _map.FindAction("Run", throwIfNotFound: true);
             _use = _map.FindAction("Use", throwIfNotFound: true);
+            _place = _map.FindAction("Place", throwIfNotFound: true);
+            _slots = new[]
+            {
+                _map.FindAction("Slot1", throwIfNotFound: true),
+                _map.FindAction("Slot2", throwIfNotFound: true),
+                _map.FindAction("Slot3", throwIfNotFound: true),
+            };
             _struggle = _map.FindAction("Struggle", throwIfNotFound: true);
+        }
+
+        /// <summary>このフレームで枠の番号キーを押したか。</summary>
+        /// <param name="index">押した枠。0〜2</param>
+        public bool TryGetSelectedSlot(out int index)
+        {
+            for (index = 0; index < _slots.Length; index++)
+            {
+                if (!IsLocked && _slots[index].WasPressedThisFrame()) return true;
+            }
+            return false;
         }
 
         private void OnEnable() => _map.Enable();

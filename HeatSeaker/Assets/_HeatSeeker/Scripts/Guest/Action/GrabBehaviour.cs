@@ -96,6 +96,7 @@ namespace HeatSeeker.Guest
             {
                 _isSucking = true;
                 _body.GrabSound.StartSuction();
+                _body.Tension.StartStruggle();
             }
 
             if (_captive.HasPushed) Swat();
@@ -197,7 +198,11 @@ namespace HeatSeeker.Guest
             _body.Head.HoldBefore(_captive.HeadPosition, _captive.HeadRotation,
                 new FaceHold(distance, _lastFocus * (1f - amount), Sideways, Vector2.zero));
             _captive.SetPressure(1f - amount);
-            if (_swallowed >= 1f) _body.GrabSound.StopSuction();
+            if (_swallowed < 1f) return;
+
+            // 真っ暗になった瞬間に、全部の音がなくなる
+            _body.GrabSound.StopSuction();
+            _body.Tension.Silence();
         }
 
         private void HoldBody(float deltaTime)
