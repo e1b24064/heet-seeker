@@ -44,6 +44,23 @@ namespace HeatSeeker.Tests.Flow
         }
 
         [Test]
+        public void 遊んでいる途中でタイトルに戻れる()
+        {
+            var flow = new GameFlow(GamePhase.Playing);
+            flow.Quit();
+            Assert.That(flow.Phase == GamePhase.Title, Is.True);
+        }
+
+        [Test]
+        public void 凍死した後にやめても何も起きない()
+        {
+            var flow = new GameFlow(GamePhase.Playing);
+            flow.Freeze();
+            flow.Quit();
+            Assert.That(flow.Phase == GamePhase.Frozen, Is.True);
+        }
+
+        [Test]
         public void 脱出した後に凍死はしない()
         {
             var flow = new GameFlow(GamePhase.Playing);

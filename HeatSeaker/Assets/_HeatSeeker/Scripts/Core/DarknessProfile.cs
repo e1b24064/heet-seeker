@@ -28,10 +28,11 @@ namespace HeatSeeker.Core
         /// <summary>今開いているシーンに、この暗さを反映する。</summary>
         public void Apply()
         {
+            float brightness = _brightness * GameSettings.Brightness;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = _up * _brightness;
-            RenderSettings.ambientEquatorColor = _side * _brightness;
-            RenderSettings.ambientGroundColor = _down * _brightness;
+            RenderSettings.ambientSkyColor = _up * brightness;
+            RenderSettings.ambientEquatorColor = _side * brightness;
+            RenderSettings.ambientGroundColor = _down * brightness;
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;

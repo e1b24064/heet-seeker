@@ -49,6 +49,16 @@ namespace HeatSeeker.Editor
             { TextKeys.GameOver, "GAME OVER" },
             { TextKeys.PressAnyKey, "Press any key" },
             { TextKeys.Melt, "Melt" },
+            { TextKeys.PauseTitle, "PAUSED" },
+            { TextKeys.Continue, "Continue" },
+            { TextKeys.Settings, "Settings" },
+            { TextKeys.ReturnToTitle, "Return to Title" },
+            { TextKeys.LoseProgress, "Your progress will be lost." },
+            { TextKeys.Cancel, "Cancel" },
+            { TextKeys.Volume, "Volume" },
+            { TextKeys.Sensitivity, "Mouse Sensitivity" },
+            { TextKeys.Brightness, "Brightness" },
+            { TextKeys.Back, "Back" },
         };
 
         [MenuItem("HeatSeeker/照準と操作の表示を付ける")]

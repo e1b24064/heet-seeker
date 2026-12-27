@@ -1,3 +1,4 @@
+using HeatSeeker.Core;
 using HeatSeeker.Temperature;
 using UnityEngine;
 
@@ -140,7 +141,7 @@ namespace HeatSeeker.Player
         // マウスで顔を背けられるが、手を止めると引き戻される
         private void UpdateTurnedAway()
         {
-            Vector2 look = IsCaught ? _input.StruggleLook * _sensitivity : Vector2.zero;
+            Vector2 look = IsCaught ? _input.StruggleLook * (_sensitivity * GameSettings.Sensitivity) : Vector2.zero;
             _turnedAway = Vector2.ClampMagnitude(_turnedAway + look, _maxTurnAway);
             _turnedAway *= Mathf.Exp(-_pullBack * Time.deltaTime);
         }

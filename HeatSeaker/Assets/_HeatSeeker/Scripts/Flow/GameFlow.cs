@@ -16,7 +16,7 @@ namespace HeatSeeker.Flow
         /// <param name="phase">始める段階</param>
         public GameFlow(GamePhase phase) => Phase = phase;
 
-        /// <summary>次へ進む。プレイ中は、凍死か脱出でしか進まない。</summary>
+        /// <summary>次へ進む。プレイ中は進まない。</summary>
         public void Advance()
         {
             switch (Phase)
@@ -39,6 +39,12 @@ namespace HeatSeeker.Flow
         public void Escape()
         {
             if (Phase == GamePhase.Playing) ChangeTo(GamePhase.Escaped);
+        }
+
+        /// <summary>途中でやめて、タイトルに戻る。</summary>
+        public void Quit()
+        {
+            if (Phase == GamePhase.Playing) ChangeTo(GamePhase.Title);
         }
 
         private void ChangeTo(GamePhase phase)

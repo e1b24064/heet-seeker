@@ -77,3 +77,23 @@ MonoBehaviour:
     Text: Press any key
   - Key: door.boardedUp
     Text: Boarded Up
+  - Key: pause.title
+    Text: PAUSED
+  - Key: pause.continue
+    Text: Continue
+  - Key: pause.settings
+    Text: Settings
+  - Key: pause.returnToTitle
+    Text: Return to Title
+  - Key: pause.loseProgress
+    Text: Your progress will be lost.
+  - Key: pause.cancel
+    Text: Cancel
+  - Key: settings.volume
+    Text: Volume
+  - Key: settings.sensitivity
+    Text: Mouse Sensitivity
+  - Key: settings.brightness
+    Text: Brightness
+  - Key: settings.back
+    Text: Back

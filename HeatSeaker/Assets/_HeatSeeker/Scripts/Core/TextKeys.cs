@@ -28,6 +28,16 @@ namespace HeatSeeker.Core
         public const string IntroPlaceholder = "flow.intro";
         public const string GameOver = "flow.gameOver";
         public const string PressAnyKey = "flow.pressAnyKey";
+        public const string PauseTitle = "pause.title";
+        public const string Continue = "pause.continue";
+        public const string Settings = "pause.settings";
+        public const string ReturnToTitle = "pause.returnToTitle";
+        public const string LoseProgress = "pause.loseProgress";
+        public const string Cancel = "pause.cancel";
+        public const string Volume = "settings.volume";
+        public const string Sensitivity = "settings.sensitivity";
+        public const string Brightness = "settings.brightness";
+        public const string Back = "settings.back";
         public const string Frozen = "ice.frozen";
         public const string Melt = "ice.melt";
     }

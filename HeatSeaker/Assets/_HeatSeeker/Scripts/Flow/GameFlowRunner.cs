@@ -1,4 +1,5 @@
 using System.Collections;
+using HeatSeeker.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -27,11 +28,15 @@ namespace HeatSeeker.Flow
         [SerializeField, Min(0.01f), Tooltip("脱出した時に、白くなる秒数")] private float _escapeFadeSeconds = 2.5f;
 
         private bool _isChanging;
+        private float _coverAmount;
 
         /// <summary>今動いているもの。プレハブがない時はnull。</summary>
         public static GameFlowRunner Current { get; private set; }
 
         public GameFlow Flow { get; private set; }
+
+        /// <summary>遊んでいる途中で、止めてもよい時か。</summary>
+        public bool CanPause => Flow != null && Flow.Phase == GamePhase.Playing && !_isChanging;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Appear()
@@ -50,6 +55,17 @@ namespace HeatSeeker.Flow
             Flow.Changed += OnChanged;
             _gameOver.SetActive(false);
             Cover(Color.black, 0f);
+        }
+
+        private void OnEnable() => GameSettings.Changed += UpdateVolume;
+
+        private void OnDisable() => GameSettings.Changed -= UpdateVolume;
+
+        /// <summary>時間と音を、止めるか進める。</summary>
+        public void SetTimeStopped(bool isStopped)
+        {
+            Time.timeScale = isStopped ? 0f : 1f;
+            AudioListener.pause = isStopped;
         }
 
         private void Update()
@@ -82,6 +98,8 @@ namespace HeatSeeker.Flow
             if (phase != GamePhase.Frozen)
             {
                 yield return SceneManager.LoadSceneAsync(SceneOf(phase));
+                // ポーズからタイトルに戻る時は、止めたまま暗くして、次のシーンで動かし始める
+                SetTimeStopped(false);
                 yield return Fade(_cover.color, 1f, 0f, _fadeSeconds);
             }
 
@@ -115,7 +133,10 @@ namespace HeatSeeker.Flow
             color.a = amount;
             _cover.color = color;
             _cover.enabled = amount > 0f;
-            AudioListener.volume = 1f - amount;
+            _coverAmount = amount;
+            UpdateVolume();
         }
+
+        private void UpdateVolume() => AudioListener.volume = (1f - _coverAmount) * GameSettings.Volume;
     }
 }

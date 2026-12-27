@@ -1,3 +1,4 @@
+using HeatSeeker.Core;
 using UnityEngine;
 
 namespace HeatSeeker.Player
@@ -38,7 +39,7 @@ namespace HeatSeeker.Player
         private void Update()
         {
             // マウスの値は「このフレームで動いた量」なので、deltaTimeは掛けない
-            Vector2 look = _input.Look * _sensitivity;
+            Vector2 look = _input.Look * (_sensitivity * GameSettings.Sensitivity);
 
             transform.Rotate(0f, look.x, 0f);
 
