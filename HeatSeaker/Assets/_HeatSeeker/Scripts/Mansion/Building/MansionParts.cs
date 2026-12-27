@@ -1,0 +1,49 @@
+using System;
+using HeatSeeker.Escape;
+using HeatSeeker.Fire;
+using HeatSeeker.Items;
+using UnityEngine;
+
+namespace HeatSeeker.Mansion
+{
+    /// <summary>館を組み立てる材料。</summary>
+    [Serializable]
+    public sealed class MansionParts
+    {
+        [Header("見た目")]
+        public Material Wall;
+        public Material Floor;
+        [Tooltip("ガレージの床")] public Material Concrete;
+        public Material Stairs;
+
+        [Header("扉。どれも、前（青い矢印）へ通り抜ける向きに作る")]
+        public GameObject Door;
+        public GameObject FrozenDoor;
+        public GameObject LockedDoor;
+        [Tooltip("前が廊下を向く")] public GameObject BoardedDoor;
+
+        [Space]
+        public Fireplace Fireplace;
+        [Tooltip("種類の番号順に並べる")] public GameObject[] Furniture = Array.Empty<GameObject>();
+
+        [Header("ガレージ")]
+        public EscapeEnding Snowcat;
+        [Tooltip("壊れたシャッター。前が部屋の内側を向く")] public GameObject Shutter;
+
+        [Header("アイテム")]
+        public ItemData[] Items = Array.Empty<ItemData>();
+
+        /// <summary>扉のない出入り口ではnull。</summary>
+        public GameObject DoorOf(DoorKind kind)
+        {
+            switch (kind)
+            {
+                case DoorKind.Normal: return Door;
+                case DoorKind.Frozen: return FrozenDoor;
+                case DoorKind.Locked: return LockedDoor;
+                case DoorKind.Boarded: return BoardedDoor;
+                default: return null;
+            }
+        }
+    }
+}

@@ -1,0 +1,96 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace HeatSeeker.Mansion
+{
+    /// <summary>家具を置く前の部屋。置いてよい範囲と、空けておく所を持つ。単位はm。</summary>
+    public sealed class RoomSpace
+    {
+        private const float WallGap = 0.07f;
+        private const float DoorClearWidth = 1.3f;
+        // 扉は部屋の内側にも開くので、その分も空ける
+        private const float DoorClearDepth = 1.4f;
+        private const float FireplaceClearWidth = 2.4f;
+        private const float FireplaceClearDepth = 2.2f;
+        private const float StartClearWidth = 1.5f;
+        private const float StartClearDepth = 2.4f;
+        // ガレージは、除雪車とその周りを逃げ回る場所を空ける
+        private const float GarageWallSide = 0.8f;
+        private const float ShutterClearWidth = 3.5f;
+        private const float ShutterClearDepth = 1.2f;
+
+        private readonly List<Rect> _clearAreas = new List<Rect>();
+        private readonly List<Vector2> _entries = new List<Vector2>();
+
+        public RoomKind Room { get; }
+
+        /// <summary>壁の内側の範囲。</summary>
+        public Rect Bounds { get; }
+
+        /// <summary>何も置いてはいけない範囲。</summary>
+        public IReadOnlyList<Rect> ClearAreas => _clearAreas;
+
+        /// <summary>互いに歩いて行き来できなければならない場所。扉の内側、暖炉の前、始まりの場所。</summary>
+        public IReadOnlyList<Vector2> Entries => _entries;
+
+        /// <summary>暖炉を向く角度（度）。暖炉がなければnull。</summary>
+        public float? FireplaceAngle { get; }
+
+        public RoomSpace(FloorPlan floor, RoomKind room)
+        {
+            Room = room;
+            RectInt cells = floor.Rooms[room];
+            float cell = RoomCatalog.CellSize;
+            Bounds = Rect.MinMaxRect(cells.xMin * cell + WallGap, cells.yMin * cell + WallGap,
+                cells.xMax * cell - WallGap, cells.yMax * cell - WallGap);
+
+            foreach (Doorway door in floor.Doors.Where(door => door.Touches(room))) KeepDoorClear(door);
+
+            if (RoomCatalog.HasFireplace(room))
+            {
+                OuterWall wall = OuterWall.Find(floor, room);
+                KeepClear(wall.Center * cell, wall.Inward, FireplaceClearWidth, FireplaceClearDepth, FireplaceClearDepth / 2f);
+                FireplaceAngle = wall.IsOnLeft ? 270f : 90f;
+            }
+
+            if (room == RoomKind.EntranceHall)
+            {
+                Vector2Int start = floor.StartCell;
+                KeepClear(new Vector2(start.x + 0.5f, start.y) * cell, Vector2.up, StartClearWidth, StartClearDepth, cell / 2f);
+            }
+
+            if (room == RoomKind.Garage)
+            {
+                _clearAreas.Add(Rect.MinMaxRect(Bounds.xMin + GarageWallSide, Bounds.yMin + GarageWallSide,
+                    Bounds.xMax - GarageWallSide, Bounds.yMax - GarageWallSide));
+
+                OuterWall shutter = OuterWall.Find(floor, room);
+                KeepClear(shutter.Center * cell, shutter.Inward, ShutterClearWidth, ShutterClearDepth, ShutterClearDepth / 2f);
+            }
+        }
+
+        private void KeepDoorClear(Doorway door)
+        {
+            bool isOwnSide = door.Room == Room;
+            Vector2Int inside = isOwnSide ? door.Cell : door.BeyondCell;
+            Vector2Int outside = isOwnSide ? door.BeyondCell : door.Cell;
+
+            var inward = new Vector2(inside.x - outside.x, inside.y - outside.y);
+            // 2マスの真ん中が、扉の場所になる
+            Vector2 center = new Vector2(inside.x + outside.x + 1f, inside.y + outside.y + 1f) * (RoomCatalog.CellSize / 2f);
+            KeepClear(center, inward, DoorClearWidth, DoorClearDepth, DoorClearDepth / 2f);
+        }
+
+        /// <param name="wallPoint">壁の上の、真ん中の場所</param>
+        /// <param name="inward">部屋の内側の向き</param>
+        /// <param name="entryDepth">行き来を確かめる場所の、壁からの距離</param>
+        private void KeepClear(Vector2 wallPoint, Vector2 inward, float width, float depth, float entryDepth)
+        {
+            Vector2 center = wallPoint + inward * (depth / 2f);
+            Vector2 size = Mathf.Abs(inward.x) > 0.5f ? new Vector2(depth, width) : new Vector2(width, depth);
+            _clearAreas.Add(new Rect(center.x - size.x / 2f, center.y - size.y / 2f, size.x, size.y));
+            _entries.Add(wallPoint + inward * entryDepth);
+        }
+    }
+}

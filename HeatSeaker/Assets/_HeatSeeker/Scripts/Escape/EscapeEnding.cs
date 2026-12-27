@@ -14,6 +14,14 @@ namespace HeatSeeker.Escape
         [SerializeField] private PlayerTemperature _temperature;
         [SerializeField] private GameObject _guest;
 
+        /// <summary>止める相手を渡す。館と一緒に、後から作られた時に使う。</summary>
+        public void SetUp(PlayerInputReader input, PlayerTemperature temperature, GameObject guest)
+        {
+            _input = input;
+            _temperature = temperature;
+            _guest = guest;
+        }
+
         private void OnEnable() => GetComponent<Snowcat>().Departed += Finish;
 
         private void OnDisable() => GetComponent<Snowcat>().Departed -= Finish;

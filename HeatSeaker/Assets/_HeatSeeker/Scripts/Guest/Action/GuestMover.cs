@@ -1,3 +1,4 @@
+using HeatSeeker.Mansion;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -15,6 +16,8 @@ namespace HeatSeeker.Guest
 
         [SerializeField, Min(0f), Tooltip("向きを変える速さ（度/秒）")]
         private float _turnSpeed = 360f;
+        [SerializeField, Range(0f, 1f), Tooltip("行き先をランダムに探す時に、違う階を調べる割合")]
+        private float _otherFloorRatio = 0.3f;
 
         private NavMeshAgent _agent;
         private NavMeshPath _path;
@@ -90,6 +93,8 @@ namespace HeatSeeker.Guest
             {
                 Vector3 direction = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
                 Vector3 candidate = transform.position + direction * Random.Range(minDistance, maxDistance);
+                if (Random.value < _otherFloorRatio)
+                    candidate.y += Random.value < 0.5f ? RoomCatalog.FloorHeight : -RoomCatalog.FloorHeight;
 
                 if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, SampleDistance, NavMesh.AllAreas)) continue;
                 // 壁の向こうなど、道がつながっていない場所は選ばない

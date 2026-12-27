@@ -1,0 +1,173 @@
+using System.Collections.Generic;
+using System.Linq;
+using HeatSeeker.Escape;
+using HeatSeeker.Temperature;
+using UnityEngine;
+
+namespace HeatSeeker.Mansion
+{
+    /// <summary>1つの階の床、天井、壁、扉、暖炉、家具を並べる。</summary>
+    internal sealed class FloorBuilder
+    {
+        private const float Cell = RoomCatalog.CellSize;
+        private const float WallThickness = 0.1f;
+        private const float CeilingHeight = 3f;
+        // 上の階の床と重ならないように、床と天井で厚みを分け合う
+        private const float SlabThickness = 0.1f;
+        // 壁の上端は、上の階の床の中に隠す。同じ高さにすると、扉の足元でちらつく
+        private const float WallTop = RoomCatalog.FloorHeight - 0.01f;
+        private const float WallBottom = -SlabThickness / 2f;
+        // 角で交わる壁の中に、端を隠す
+        private const float WallOverlap = WallThickness / 2f - 0.002f;
+        private const float DoorWidth = 1.2f;
+        private const float DoorHeight = 2.1f;
+        private const float OpeningHeight = 2.4f;
+
+        private readonly Transform _parent;
+        private readonly MansionParts _parts;
+        private readonly FloorPlan _plan;
+        private readonly bool _isGround;
+
+        /// <param name="parent">この階の親。床の高さに置いておく</param>
+        public FloorBuilder(Transform parent, MansionParts parts, FloorPlan plan, bool isGround)
+        {
+            _parent = parent;
+            _parts = parts;
+            _plan = plan;
+            _isGround = isGround;
+        }
+
+        /// <returns>アイテムを置ける場所と、それがある部屋</returns>
+        public ILookup<RoomKind, ItemSpot> PlaceFurniture(IEnumerable<PlacedFurniture> furniture)
+        {
+            var spots = new List<KeyValuePair<RoomKind, ItemSpot>>();
+            foreach (PlacedFurniture piece in furniture)
+            {
+                Transform placed = Object.Instantiate(_parts.Furniture[(int)piece.Kind], _parent).transform;
+                placed.localPosition = new Vector3(piece.Area.center.x, 0f, piece.Area.center.y);
+                placed.localRotation = Quaternion.Euler(0f, piece.Angle, 0f);
+                foreach (ItemSpot spot in placed.GetComponentsInChildren<ItemSpot>())
+                    spots.Add(new KeyValuePair<RoomKind, ItemSpot>(piece.Room, spot));
+            }
+            return spots.ToLookup(spot => spot.Key, spot => spot.Value);
+        }
+
+        public void Build()
+        {
+            foreach (KeyValuePair<RoomKind, RectInt> room in _plan.Rooms)
+            {
+                if (RoomCatalog.IsStairs(room.Key)) BuildStairwell(room.Value);
+                else BuildSlabs(room.Key.ToString(), room.Value, room.Key == RoomKind.Garage ? _parts.Concrete : _parts.Floor);
+
+                if (RoomCatalog.HasFireplace(room.Key)) PlaceFireplace(room.Key);
+            }
+            foreach (RectInt area in FindStraightCorridors()) BuildSlabs("Corridor", area, _parts.Floor);
+            foreach (WallRun wall in WallPlanner.FindWalls(_plan)) BuildWall(wall);
+            foreach (Doorway door in _plan.Doors) BuildDoorway(door);
+        }
+
+        // 廊下を、同じ列に並ぶマスごとの長方形に分ける
+        private IEnumerable<RectInt> FindStraightCorridors() =>
+            from cell in _plan.Corridor
+            group cell.y by cell.x into column
+            select new RectInt(column.Key, column.Min(), 1, column.Max() - column.Min() + 1);
+
+        private void BuildSlabs(string name, RectInt area, Material floor)
+        {
+            Slab($"{name}Floor", floor, area, -SlabThickness);
+            Slab($"{name}Ceiling", _parts.Wall, area, CeilingHeight);
+        }
+
+        // 階段は1階から2階の天井まで吹き抜けにして、2階には上りきった所の床だけを作る
+        private void BuildStairwell(RectInt area)
+        {
+            if (_isGround)
+            {
+                Slab("StairsFloor", _parts.Floor, area, -SlabThickness);
+                StairsBuilder.Build(_parent, _parts.Stairs, area);
+                return;
+            }
+            Slab("StairsLanding", _parts.Floor, new RectInt(area.xMin, area.yMax - 1, area.width, 1), -SlabThickness);
+            Slab("StairsCeiling", _parts.Wall, area, CeilingHeight);
+        }
+
+        private void Slab(string name, Material material, RectInt area, float bottom) =>
+            Boxes.Create(_parent, name, material,
+                new Vector3(area.xMin * Cell, bottom, area.yMin * Cell),
+                new Vector3(area.xMax * Cell, bottom + SlabThickness, area.yMax * Cell));
+
+        private void BuildWall(WallRun wall) =>
+            BuildWallPart("Wall", wall.First, -WallOverlap, wall.Length * Cell + WallOverlap, WallBottom, WallTop);
+
+        private void BuildDoorway(Doorway door)
+        {
+            GridEdge edge = GridEdge.Between(door.Cell, door.BeyondCell);
+            if (door.Kind != DoorKind.Boarded)
+            {
+                float side = (Cell - DoorWidth) / 2f;
+                float height = door.Kind == DoorKind.Open ? OpeningHeight : DoorHeight;
+                BuildWallPart("DoorSide", edge, -WallOverlap, side, WallBottom, WallTop);
+                BuildWallPart("DoorSide", edge, Cell - side, Cell + WallOverlap, WallBottom, WallTop);
+                BuildWallPart("DoorTop", edge, side, Cell - side, height, WallTop);
+            }
+
+            GameObject prefab = _parts.DoorOf(door.Kind);
+            if (prefab == null) return;
+
+            Vector2Int toRoom = door.Cell - door.BeyondCell;
+            Transform placed = Object.Instantiate(prefab, _parent).transform;
+            placed.localPosition = ToPoint(edge, Cell / 2f, 0f, 0f);
+            placed.localRotation = Quaternion.LookRotation(new Vector3(toRoom.x, 0f, toRoom.y));
+        }
+
+        /// <param name="from">境目の端から測った、始まりの位置（m）</param>
+        /// <param name="to">境目の端から測った、終わりの位置（m）</param>
+        private void BuildWallPart(string name, GridEdge edge, float from, float to, float bottom, float top) =>
+            Boxes.Create(_parent, name, _parts.Wall,
+                ToPoint(edge, from, bottom, -WallThickness / 2f), ToPoint(edge, to, top, WallThickness / 2f));
+
+        /// <param name="along">境目に沿った位置（m）</param>
+        /// <param name="across">境目から離れる位置（m）</param>
+        private static Vector3 ToPoint(GridEdge edge, float along, float height, float across)
+        {
+            float x = edge.Start.x * Cell;
+            float z = edge.Start.y * Cell;
+            return edge.IsAlongX ? new Vector3(x + along, height, z + across) : new Vector3(x + across, height, z + along);
+        }
+
+        // 間取りの上の場所を、床の上の場所に直す
+        private static Vector3 ToPoint(Vector2 position) => new Vector3(position.x, 0f, position.y);
+
+        private void PlaceFireplace(RoomKind room)
+        {
+            OuterWall wall = OuterWall.Find(_plan, room);
+            Transform placed = Object.Instantiate(_parts.Fireplace, _parent).transform;
+            placed.localPosition = ToPoint(wall.Center * Cell + wall.Inward * (WallThickness / 2f));
+            placed.localRotation = Quaternion.LookRotation(ToPoint(wall.Inward));
+        }
+
+        /// <summary>ガレージに、除雪車と、壊れて吹雪が吹き込むシャッターを置く。部屋の中は外と同じ寒さになる。</summary>
+        /// <returns>置いた除雪車</returns>
+        public EscapeEnding BuildGarage()
+        {
+            RectInt area = _plan.Rooms[RoomKind.Garage];
+            OuterWall wall = OuterWall.Find(_plan, RoomKind.Garage);
+            Vector3 center = ToPoint(area.center * Cell);
+
+            Transform shutter = Object.Instantiate(_parts.Shutter, _parent).transform;
+            shutter.localPosition = ToPoint(wall.Center * Cell);
+            shutter.localRotation = Quaternion.LookRotation(ToPoint(wall.Inward));
+
+            // 前をシャッターへ向けて、そのまま外へ出られるようにする
+            EscapeEnding snowcat = Object.Instantiate(_parts.Snowcat, _parent);
+            snowcat.transform.localPosition = center;
+            snowcat.transform.localRotation = Quaternion.LookRotation(ToPoint(wall.Inward) * -1f);
+
+            var cold = new GameObject("ColdAir").AddComponent<ColdAir>();
+            cold.transform.SetParent(_parent, false);
+            cold.transform.localPosition = center + Vector3.up * (CeilingHeight / 2f);
+            cold.Size = new Vector3(area.width * Cell, CeilingHeight, area.height * Cell);
+            return snowcat;
+        }
+    }
+}

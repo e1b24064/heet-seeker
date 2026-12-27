@@ -28,6 +28,9 @@ namespace HeatSeeker.Mansion
         /// <summary>床のある全部のマス。</summary>
         public IEnumerable<Vector2Int> Cells => _spaces.Keys;
 
+        /// <summary>Playerが始まるマス。玄関ホールの、入口の前。1階だけにある。</summary>
+        public Vector2Int StartCell => new Vector2Int(0, Rooms[RoomKind.EntranceHall].yMin);
+
         /// <summary>そのマスがどの場所か。館の外ならNone。</summary>
         public RoomKind SpaceAt(Vector2Int cell) =>
             _spaces.TryGetValue(cell, out RoomKind space) ? space : RoomKind.None;

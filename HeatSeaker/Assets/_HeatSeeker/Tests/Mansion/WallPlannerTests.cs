@@ -43,14 +43,14 @@ namespace HeatSeeker.Tests.Mansion
         }
 
         [Test]
-        public void 暖炉の後ろは扉のない壁になっている()
+        public void 暖炉とシャッターの後ろは扉のない壁になっている()
         {
-            Assert.That(_floors.All(floor => floor.Rooms.Keys.Where(RoomCatalog.HasFireplace).All(room =>
+            Assert.That(_floors.All(floor => floor.Rooms.Keys.Where(room => RoomCatalog.HasFireplace(room) || room == RoomKind.Garage).All(room =>
             {
-                FireplaceSpot spot = FireplaceSpot.Find(floor, room);
+                OuterWall wall = OuterWall.Find(floor, room);
                 return floor.Doors.Where(door => door.Touches(room))
                     .Select(door => GridEdge.Between(door.Cell, door.BeyondCell))
-                    .All(edge => edge.IsAlongX || edge.Start.x != (int)spot.Position.x);
+                    .All(edge => edge.IsAlongX || edge.Start.x != (int)wall.Center.x);
             })), Is.True);
         }
 

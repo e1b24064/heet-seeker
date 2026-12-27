@@ -37,6 +37,7 @@ namespace HeatSeeker.Editor
             { TextKeys.CloseDoor, "Close" },
             { TextKeys.Locked, "Locked" },
             { TextKeys.Unlock, "Unlock" },
+            { TextKeys.BoardedUp, "Boarded Up" },
             { TextKeys.InstallPart, "Install" },
             { TextKeys.NeedsParts, "Needs Parts" },
             { TextKeys.WarmingUp, "Warming Up" },

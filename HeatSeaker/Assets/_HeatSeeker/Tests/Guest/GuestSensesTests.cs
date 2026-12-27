@@ -13,16 +13,17 @@ namespace HeatSeeker.Tests.Guest
         public void SetUp()
         {
             _senses = new GuestSenses(
-                sightDistanceInDark: 4f, sightDistanceOfFlame: 12f, sightAngle: 110f,
+                sightDistanceInDark: 4f, sightDistanceOfCrouching: 2.5f, sightDistanceOfFlame: 12f, sightAngle: 110f,
                 heatDistance: 4f, bodyHeatDistance: 2f, touchDistance: 0.7f);
             _memory = new GuestMemory();
         }
 
         private void Observe(float distance, float angle = 0f, bool blocked = false, bool lit = false,
-            float x = 0f, float time = 0f)
+            float x = 0f, float time = 0f, bool crouching = false)
         {
             var position = new Vector3(x, 0f, 0f);
-            _senses.Update(new PlayerObservation(position, distance, distance, angle, blocked, lit, time), _memory);
+            _senses.Update(new PlayerObservation(position, distance, distance, angle, blocked, lit, crouching, time),
+                _memory);
         }
 
         [Test]
@@ -41,6 +42,23 @@ namespace HeatSeeker.Tests.Guest
             Observe(distance: 10f, lit: true);
             Assert.That(_memory.CanSeePlayer, Is.True);
             Assert.That(_memory.CanSeeFlame, Is.True);
+        }
+
+        [Test]
+        public void 火を消してしゃがむと見つかりにくくなる()
+        {
+            Observe(distance: 3f);
+            Assert.That(_memory.CanSeePlayer, Is.True);
+
+            Observe(distance: 3f, crouching: true);
+            Assert.That(_memory.CanSeePlayer, Is.False);
+        }
+
+        [Test]
+        public void 火を点けているとしゃがんでも見つかる()
+        {
+            Observe(distance: 10f, lit: true, crouching: true);
+            Assert.That(_memory.CanSeePlayer, Is.True);
         }
 
         [Test]

@@ -7,6 +7,7 @@ namespace HeatSeeker.Guest
     public sealed class GuestSenses
     {
         private readonly float _sightDistanceInDark;
+        private readonly float _sightDistanceOfCrouching;
         private readonly float _sightDistanceOfFlame;
         private readonly float _sightAngle;
         private readonly float _heatDistance;
@@ -14,15 +15,17 @@ namespace HeatSeeker.Guest
         private readonly float _touchDistance;
 
         /// <param name="sightDistanceInDark">火が消えている時に見える距離（m）</param>
+        /// <param name="sightDistanceOfCrouching">火を消してしゃがんでいる時に見える距離（m）</param>
         /// <param name="sightDistanceOfFlame">火が点いている時に見える距離（m）</param>
         /// <param name="sightAngle">見える範囲の角度。左右の合計</param>
         /// <param name="heatDistance">壁越しでもライターの熱を感じる距離（m）</param>
         /// <param name="bodyHeatDistance">火がなくても、体の熱を感じる距離（m）。壁越しには感じない</param>
         /// <param name="touchDistance">暖炉に夢中でも気づく、体に触れそうな距離（m）</param>
-        public GuestSenses(float sightDistanceInDark, float sightDistanceOfFlame, float sightAngle,
-            float heatDistance, float bodyHeatDistance, float touchDistance)
+        public GuestSenses(float sightDistanceInDark, float sightDistanceOfCrouching, float sightDistanceOfFlame,
+            float sightAngle, float heatDistance, float bodyHeatDistance, float touchDistance)
         {
             _sightDistanceInDark = sightDistanceInDark;
+            _sightDistanceOfCrouching = sightDistanceOfCrouching;
             _sightDistanceOfFlame = sightDistanceOfFlame;
             _sightAngle = sightAngle;
             _heatDistance = heatDistance;
@@ -33,8 +36,10 @@ namespace HeatSeeker.Guest
         /// <summary>今の状況から、気づいているかを調べて記憶に書く。</summary>
         public void Update(in PlayerObservation observation, GuestMemory memory)
         {
-            // 暗い館なので、火を持っている人だけが遠くから見える
-            float sightDistance = observation.IsLighterLit ? _sightDistanceOfFlame : _sightDistanceInDark;
+            // 暗い館なので、火を持っている人だけが遠くから見える。火があれば、しゃがんでも目立つ
+            float sightDistance = observation.IsLighterLit ? _sightDistanceOfFlame
+                : observation.IsCrouching ? _sightDistanceOfCrouching
+                : _sightDistanceInDark;
 
             bool canSee = !observation.IsBlocked
                 && observation.Distance <= sightDistance

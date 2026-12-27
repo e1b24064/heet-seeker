@@ -1,3 +1,4 @@
+using HeatSeeker.Core;
 using HeatSeeker.Mansion;
 using UnityEngine;
 
@@ -35,8 +36,9 @@ namespace HeatSeeker.Guest
         private bool IsAhead(Door door, Vector3 heading)
         {
             Vector3 toDoor = door.Center - transform.position;
+            float distance = FloorDistance.Between(transform.position, door.Center);
             toDoor.y = 0f;
-            return toDoor.magnitude <= _reach && Vector3.Angle(heading, toDoor) <= _maxAngle;
+            return distance <= _reach && Vector3.Angle(heading, toDoor) <= _maxAngle;
         }
     }
 }

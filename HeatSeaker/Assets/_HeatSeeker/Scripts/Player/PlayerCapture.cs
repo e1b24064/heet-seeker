@@ -10,6 +10,7 @@ namespace HeatSeeker.Player
     // Guestが頭を置く（GuestHead）より先に、カメラを動かしておく
     [DefaultExecutionOrder(-3)]
     [RequireComponent(typeof(PlayerInputReader), typeof(PlayerLook), typeof(PlayerTemperature))]
+    [RequireComponent(typeof(PlayerMovement))]
     public sealed class PlayerCapture : MonoBehaviour
     {
         // 後ろの壁に、カメラがめり込まない範囲
@@ -44,7 +45,8 @@ namespace HeatSeeker.Player
         private PlayerInputReader _input;
         private PlayerLook _look;
         private PlayerTemperature _temperature;
-        private Vector3 _restPosition;
+        private PlayerMovement _movement;
+        private Vector3 _standPosition;
         private Vector2 _turnedAway;
         private float _pressure;
         private float _lean;
@@ -62,10 +64,13 @@ namespace HeatSeeker.Player
         public bool IsFrozen => _temperature.IsFrozen;
 
         /// <summary>頭の位置。のけぞりは含み、震えやひねりは含まない。顔を置く時の基準にする。</summary>
-        public Vector3 HeadPosition => transform.TransformPoint(_restPosition + LeanOffset);
+        public Vector3 HeadPosition => transform.TransformPoint(RestPosition + LeanOffset);
 
         /// <summary>頭が向かされている方向。震えやひねりは含まない。</summary>
         public Quaternion HeadRotation => _look.ViewRotation;
+
+        // のけぞる前の目の位置。しゃがんでいる分だけ低い
+        private Vector3 RestPosition => _standPosition + Vector3.down * _movement.EyeDrop;
 
         private Vector3 LeanOffset => new Vector3(0f, -_leanDown, -_leanBack) * _lean;
 
@@ -74,13 +79,16 @@ namespace HeatSeeker.Player
             _input = GetComponent<PlayerInputReader>();
             _look = GetComponent<PlayerLook>();
             _temperature = GetComponent<PlayerTemperature>();
-            _restPosition = _eyes.localPosition;
+            _movement = GetComponent<PlayerMovement>();
+            _standPosition = _eyes.localPosition;
         }
 
         public void Begin()
         {
             IsCaught = true;
             _input.IsLocked = true;
+            // しゃがんでいても、つかまれて引き起こされる
+            _movement.StandUp();
             _turnedAway = Vector2.zero;
             _pressure = 0f;
         }
@@ -121,7 +129,7 @@ namespace HeatSeeker.Player
             _recoil.Tick(Time.deltaTime);
             if (_weight <= 0f)
             {
-                _eyes.localPosition = _restPosition;
+                _eyes.localPosition = RestPosition;
                 return;
             }
 
@@ -146,7 +154,7 @@ namespace HeatSeeker.Player
 
             Vector3 offset = LeanOffset + new Vector3(swing * _swingAside, breath * 0.006f, -recoil * 0.09f);
             offset.z = Mathf.Max(offset.z, -MaxBack);
-            _eyes.localPosition = _restPosition + offset * _weight;
+            _eyes.localPosition = RestPosition + offset * _weight;
 
             // 向きはPlayerLookが毎フレーム決め直すので、ここで足しても積み重ならない
             float pitch = -_turnedAway.y - _leanPitch * _lean - recoil * 12f + breath * _breath + Noise(0.3f) * tremble;

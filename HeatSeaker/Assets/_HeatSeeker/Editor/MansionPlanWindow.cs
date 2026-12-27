@@ -19,6 +19,7 @@ namespace HeatSeeker.Editor
         private static readonly Color RoomColor = Color.white;
         private static readonly Color FireplaceColor = new Color(1f, 0.83f, 0.74f);
         private static readonly Color StairsColor = new Color(0.8f, 0.8f, 0.8f);
+        private static readonly Color FurnitureColor = new Color(0.62f, 0.52f, 0.42f);
         private static readonly Color WallColor = new Color(0.2f, 0.2f, 0.2f);
 
         private static readonly Dictionary<DoorKind, Color> DoorColors = new Dictionary<DoorKind, Color>
@@ -42,6 +43,8 @@ namespace HeatSeeker.Editor
         [SerializeField] private int _seed;
 
         private MansionPlan _plan;
+        private List<PlacedFurniture> _groundFurniture;
+        private List<PlacedFurniture> _upperFurniture;
         private GUIStyle _nameStyle;
 
         [MenuItem("HeatSeeker/間取りを見る")]
@@ -56,16 +59,23 @@ namespace HeatSeeker.Editor
             EditorGUILayout.EndHorizontal();
             EditorGUILayout.LabelField("緑：普通　青：凍った　橙：鍵　茶：打ち付けた　灰：扉なし　薄い赤の部屋：暖炉");
 
-            if (_plan == null || _plan.Seed != _seed) _plan = MansionPlanner.Create(_seed);
+            if (_plan == null || _plan.Seed != _seed) Create();
 
             float halfWidth = position.width / 2f;
             float height = position.height - HeaderHeight;
             RectInt bounds = CalculateBounds();
-            DrawFloor(_plan.Ground, "1階", bounds, new Rect(0f, HeaderHeight, halfWidth, height));
-            DrawFloor(_plan.Upper, "2階", bounds, new Rect(halfWidth, HeaderHeight, halfWidth, height));
+            DrawFloor(_plan.Ground, _groundFurniture, "1階", bounds, new Rect(0f, HeaderHeight, halfWidth, height));
+            DrawFloor(_plan.Upper, _upperFurniture, "2階", bounds, new Rect(halfWidth, HeaderHeight, halfWidth, height));
         }
 
-        private void DrawFloor(FloorPlan floor, string title, RectInt bounds, Rect panel)
+        private void Create()
+        {
+            _plan = MansionPlanner.Create(_seed);
+            _groundFurniture = FurniturePlanner.Create(_plan.Ground, _seed);
+            _upperFurniture = FurniturePlanner.Create(_plan.Upper, _seed);
+        }
+
+        private void DrawFloor(FloorPlan floor, List<PlacedFurniture> furniture, string title, RectInt bounds, Rect panel)
         {
             float cell = Mathf.Min((panel.width - Margin * 2f) / bounds.width, (panel.height - Margin * 2f) / bounds.height);
             // 画面は下へ行くほどyが大きいので、左下ではなく、奥の左の角を基準にする
@@ -81,8 +91,18 @@ namespace HeatSeeker.Editor
                 EditorGUI.DrawRect(outer, WallColor);
                 EditorGUI.DrawRect(new Rect(outer.x + WallThickness, outer.y + WallThickness,
                     outer.width - WallThickness * 2f, outer.height - WallThickness * 2f), ColorOf(room.Key));
-                GUI.Label(outer, Names[room.Key], NameStyle());
             }
+
+            foreach (PlacedFurniture piece in furniture)
+            {
+                Rect area = piece.Area;
+                EditorGUI.DrawRect(new Rect(
+                    corner.x + (area.xMin / RoomCatalog.CellSize - origin.x) * cell,
+                    corner.y + (origin.y - area.yMax / RoomCatalog.CellSize) * cell,
+                    area.width / RoomCatalog.CellSize * cell, area.height / RoomCatalog.CellSize * cell), FurnitureColor);
+            }
+            foreach (KeyValuePair<RoomKind, RectInt> room in floor.Rooms)
+                GUI.Label(ToScreen(room.Value, origin, corner, cell), Names[room.Key], NameStyle());
 
             foreach (Doorway door in floor.Doors)
             {

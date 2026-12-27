@@ -12,9 +12,9 @@ EditorBuildSettings:
     path: Assets/_HeatSeeker/Scenes/Intro.unity
     guid: b9942929d7af3764b9e932725642d27c
   - enabled: 1
-    path: Assets/_HeatSeeker/Scenes/DarkRoom.unity
-    guid: 5968eef8830cb51478cb07ca731388e7
-  - enabled: 1
     path: Assets/_HeatSeeker/Scenes/Ending.unity
     guid: 40ffd592b1c3ca141978b9d3bd3a3424
+  - enabled: 1
+    path: Assets/_HeatSeeker/Scenes/Mansion.unity
+    guid: f56fd8c5acb4a024caf4b80cd02414c3
   m_configObjects: {}

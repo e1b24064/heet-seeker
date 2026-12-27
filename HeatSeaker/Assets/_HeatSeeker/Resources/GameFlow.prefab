@@ -137,7 +137,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _titleScene: Title
   _introScene: Intro
-  _mansionScene: DarkRoom
+  _mansionScene: Mansion
   _endingScene: Ending
   _cover: {fileID: 774518710514800184}
   _gameOver: {fileID: 206007383453363258}

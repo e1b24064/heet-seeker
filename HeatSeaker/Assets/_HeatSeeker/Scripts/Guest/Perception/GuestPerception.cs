@@ -1,5 +1,7 @@
+using HeatSeeker.Core;
 using HeatSeeker.Escape;
 using HeatSeeker.Fire;
+using HeatSeeker.Player;
 using UnityEngine;
 
 namespace HeatSeeker.Guest
@@ -24,6 +26,8 @@ namespace HeatSeeker.Guest
         [Header("視覚")]
         [SerializeField, Min(0f), Tooltip("火が消えている時に見える距離（m）")]
         private float _sightDistanceInDark = 4f;
+        [SerializeField, Min(0f), Tooltip("火を消してしゃがんでいる時に見える距離（m）")]
+        private float _sightDistanceOfCrouching = 2.5f;
         [SerializeField, Min(0f), Tooltip("火が点いている時に見える距離（m）")]
         private float _sightDistanceOfFlame = 12f;
         [SerializeField, Range(0f, 360f), Tooltip("見える範囲の角度。左右の合計")]
@@ -46,16 +50,29 @@ namespace HeatSeeker.Guest
 
         private GuestSenses _senses;
         private GuestAnimation _animation;
+        private PlayerMovement _player;
 
         /// <summary>Guestが今知っていること。</summary>
         public GuestMemory Memory { get; } = new GuestMemory();
+
+        // Playerの真下の、床の上の場所
+        private Vector3 PlayerFeet
+        {
+            get
+            {
+                Vector3 feet = _playerEyes.position;
+                feet.y = _player.transform.position.y;
+                return feet;
+            }
+        }
 
         private Vector3 Eyes => transform.position + Vector3.up * _eyeHeight;
 
         private void Awake()
         {
             _animation = GetComponent<GuestAnimation>();
-            _senses = new GuestSenses(_sightDistanceInDark, _sightDistanceOfFlame, _sightAngle,
+            _player = _playerEyes.GetComponentInParent<PlayerMovement>();
+            _senses = new GuestSenses(_sightDistanceInDark, _sightDistanceOfCrouching, _sightDistanceOfFlame, _sightAngle,
                 _heatDistance, _bodyHeatDistance, _touchDistance);
         }
 
@@ -75,7 +92,7 @@ namespace HeatSeeker.Guest
             foreach (Fireplace fireplace in Fireplace.All)
             {
                 if (!fireplace.IsBurning) continue;
-                if (fireplace.IsSafeAt(_playerEyes.position)) Memory.IsPlayerInSafeZone = true;
+                if (fireplace.IsSafeAt(PlayerFeet)) Memory.IsPlayerInSafeZone = true;
 
                 float distance = fireplace.DistanceTo(transform.position);
                 if (distance > _fireplaceHeatDistance) continue;
@@ -102,17 +119,18 @@ namespace HeatSeeker.Guest
 
         private PlayerObservation Observe()
         {
-            Vector3 toPlayer = _playerEyes.position - transform.position;
+            Vector3 position = PlayerFeet;
+            Vector3 toPlayer = position - transform.position;
+            float height = toPlayer.y;
             toPlayer.y = 0f;
 
             Vector3 chest = _playerEyes.position + Vector3.down * ChestBelowEyes;
             bool isBlocked = IsBlocked(_playerEyes.position) && IsBlocked(chest);
 
-            // 追う時に歩いて行ける場所として使うので、高さは床に合わせる
-            Vector3 position = transform.position + toPlayer;
-
-            return new PlayerObservation(position, toPlayer.magnitude, DistanceFromBody(toPlayer), Vector3.Angle(transform.forward, toPlayer),
-                isBlocked, _lighter.IsLit, Time.time);
+            // 位置は、追う時に歩いて行く先になる。違う階の熱は、床と天井に遮られて伝わらない
+            return new PlayerObservation(position, FloorDistance.Measure(toPlayer.magnitude, height),
+                FloorDistance.Measure(DistanceFromBody(toPlayer), height), Vector3.Angle(transform.forward, toPlayer),
+                isBlocked, _lighter.IsLit, _player.IsCrouching, Time.time);
         }
 
         // 這いつくばっている時は、体が後ろに長く伸びているので、足のそばを通っても近いとみなす

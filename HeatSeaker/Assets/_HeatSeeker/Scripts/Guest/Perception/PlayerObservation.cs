@@ -23,11 +23,14 @@ namespace HeatSeeker.Guest
         /// <summary>ライターが点いているか。</summary>
         public bool IsLighterLit { get; }
 
+        /// <summary>しゃがんでいるか。</summary>
+        public bool IsCrouching { get; }
+
         /// <summary>この瞬間の時刻（秒）。</summary>
         public float Time { get; }
 
         public PlayerObservation(Vector3 position, float distance, float distanceFromBody, float angleFromFront,
-            bool isBlocked, bool isLighterLit, float time)
+            bool isBlocked, bool isLighterLit, bool isCrouching, float time)
         {
             Position = position;
             Distance = distance;
@@ -35,6 +38,7 @@ namespace HeatSeeker.Guest
             AngleFromFront = angleFromFront;
             IsBlocked = isBlocked;
             IsLighterLit = isLighterLit;
+            IsCrouching = isCrouching;
             Time = time;
         }
     }

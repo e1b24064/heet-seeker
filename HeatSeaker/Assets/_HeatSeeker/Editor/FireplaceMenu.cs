@@ -42,7 +42,7 @@ namespace HeatSeeker.Editor
             Selection.activeGameObject = root;
         }
 
-        private static void Build(GameObject root)
+        internal static void Build(GameObject root)
         {
             Material stone = LoadOrCreate("M_TempStone", new Color(0.24f, 0.23f, 0.22f), Color.clear);
             Material log = LoadOrCreate("M_TempLog", new Color(0.16f, 0.10f, 0.06f), Color.clear);

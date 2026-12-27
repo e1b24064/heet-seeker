@@ -18,6 +18,7 @@ namespace HeatSeeker.Player
         private InputAction _move;
         private InputAction _look;
         private InputAction _run;
+        private InputAction _crouch;
         private InputAction _use;
         private InputAction _place;
         private InputAction[] _slots;
@@ -34,6 +35,9 @@ namespace HeatSeeker.Player
 
         /// <summary>走るキーを押し続けているか。</summary>
         public bool IsRunHeld => !IsLocked && _run.IsPressed();
+
+        /// <summary>このフレームでしゃがむキーを押したか。</summary>
+        public bool WasCrouchPressed => !IsLocked && _crouch.WasPressedThisFrame();
 
         /// <summary>このフレームで使うキーを押したか。押し続けても1回だけ。</summary>
         public bool WasUsePressed => !IsLocked && _use.WasPressedThisFrame();
@@ -56,6 +60,7 @@ namespace HeatSeeker.Player
             _move = _map.FindAction("Move", throwIfNotFound: true);
             _look = _map.FindAction("Look", throwIfNotFound: true);
             _run = _map.FindAction("Run", throwIfNotFound: true);
+            _crouch = _map.FindAction("Crouch", throwIfNotFound: true);
             _use = _map.FindAction("Use", throwIfNotFound: true);
             _place = _map.FindAction("Place", throwIfNotFound: true);
             _slots = new[]

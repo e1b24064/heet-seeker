@@ -58,7 +58,7 @@ namespace HeatSeeker.Editor
 
         /// <param name="angle">向き（度）。0で、南北に通り抜ける扉になる</param>
         /// <param name="key">開けるのに要る鍵。なければ、鍵のかかっていない扉になる</param>
-        internal static void Build(Transform parent, string name, Vector3 position, float angle, bool isFrozen,
+        internal static GameObject Build(Transform parent, string name, Vector3 position, float angle, bool isFrozen,
             ItemData key = null)
         {
             Material wood = LoadOrCreate("M_TempDoor", new Color(0.2f, 0.12f, 0.07f));
@@ -98,6 +98,7 @@ namespace HeatSeeker.Editor
             serialized.FindProperty("_key").objectReferenceValue = key;
             if (isFrozen) serialized.FindProperty("_ice").objectReferenceValue = BuildIce(hinge);
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            return root;
         }
 
         private static Ice BuildIce(Transform hinge)
@@ -138,7 +139,7 @@ namespace HeatSeeker.Editor
         }
 
         // 見た目だけの箱。当たり判定は付けない
-        private static GameObject Decorate(Transform parent, string name, Material material, Vector3 center, Vector3 size)
+        internal static GameObject Decorate(Transform parent, string name, Material material, Vector3 center, Vector3 size)
         {
             GameObject box = Box(parent, name, material, center, size);
             Object.DestroyImmediate(box.GetComponent<Collider>());
@@ -156,7 +157,7 @@ namespace HeatSeeker.Editor
             return box;
         }
 
-        private static Material LoadOrCreate(string name, Color color)
+        internal static Material LoadOrCreate(string name, Color color)
         {
             string path = $"{MaterialFolder}{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);

@@ -78,7 +78,7 @@ namespace HeatSeeker.Editor
             Span(parent, "WallDoorTop", wall, -3.2f, -3f, 2.1f, 3f, 10f, 11.2f);
         }
 
-        private static GameObject BuildSnowcat(Transform parent)
+        internal static GameObject BuildSnowcat(Transform parent)
         {
             Material paint = Load("M_TempSnowcat", new Color(0.55f, 0.13f, 0.06f));
             Material black = Load("M_TempRubber", new Color(0.08f, 0.08f, 0.08f));

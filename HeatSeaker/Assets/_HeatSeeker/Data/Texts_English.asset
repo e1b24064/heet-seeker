@@ -75,3 +75,5 @@ MonoBehaviour:
     Text: GAME OVER
   - Key: flow.pressAnyKey
     Text: Press any key
+  - Key: door.boardedUp
+    Text: Boarded Up

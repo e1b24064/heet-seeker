@@ -95,16 +95,11 @@ namespace HeatSeeker.Fire
             hand.Replace(hand.Held.Heated);
         }
 
-        /// <summary>この場所が、燃えている暖炉の安全な範囲の中か。</summary>
-        public bool IsSafeAt(Vector3 position) => IsBurning && DistanceTo(position) <= SafeRadius;
+        /// <summary>足元の場所が、燃えている暖炉の安全な範囲の中か。</summary>
+        public bool IsSafeAt(Vector3 feet) => IsBurning && DistanceTo(feet) <= SafeRadius;
 
-        /// <summary>高さの違いを無視した距離（m）。</summary>
-        public float DistanceTo(Vector3 position)
-        {
-            Vector3 offset = position - transform.position;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
+        /// <summary>足元の場所までの距離（m）。違う階からは届かない。</summary>
+        public float DistanceTo(Vector3 feet) => FloorDistance.Between(transform.position, feet);
 
         private void Show()
         {
