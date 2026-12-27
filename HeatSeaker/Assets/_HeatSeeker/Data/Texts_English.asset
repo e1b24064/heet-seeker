@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 375777ce35302054381318723e9b73f5, type: 3}
+  m_Name: Texts_English
+  m_EditorClassIdentifier: 
+  _entries:
+  - Key: prompt.press
+    Text: '[E] {0}'
+  - Key: prompt.hold
+    Text: '[Hold E] {0}'
+  - Key: item.Lighter
+    Text: Lighter
+  - Key: item.Firewood
+    Text: Firewood
+  - Key: item.Key
+    Text: Key
+  - Key: item.Part
+    Text: Snowcat Part
+  - Key: item.FrozenCan
+    Text: Frozen Coffee
+  - Key: item.WarmCan
+    Text: Hot Coffee
+  - Key: fireplace.addFirewood
+    Text: Add Firewood
+  - Key: fireplace.needsFirewood
+    Text: Needs Firewood
+  - Key: door.open
+    Text: Open
+  - Key: door.close
+    Text: Close
+  - Key: ice.frozen
+    Text: Frozen
+  - Key: ice.melt
+    Text: Melt

@@ -23,6 +23,9 @@ namespace HeatSeeker.Guest
         public bool HasArrived =>
             !_agent.isOnNavMesh || !_agent.pathPending && _agent.remainingDistance <= _agent.stoppingDistance + 0.05f;
 
+        /// <summary>今進もうとしている向きと速さ（m/秒）。止まっている時は0。</summary>
+        public Vector3 Heading => _agent.enabled && _agent.isOnNavMesh ? _agent.desiredVelocity : Vector3.zero;
+
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();

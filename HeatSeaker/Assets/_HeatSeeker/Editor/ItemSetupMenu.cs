@@ -202,6 +202,7 @@ namespace HeatSeeker.Editor
             Assign(items, "_eyes", eyes);
             Assign(items, "_lighter", lighter);
             Assign(items, "_hand", held);
+            SetUpInteraction(player, eyes);
             if (!isNew) return;
 
             var serialized = new SerializedObject(items);
@@ -209,6 +210,14 @@ namespace HeatSeeker.Editor
             start.arraySize = 1;
             start.GetArrayElementAtIndex(0).objectReferenceValue = lighterData;
             serialized.ApplyModifiedProperties();
+        }
+
+        /// <summary>Playerに、「使う」キーで物を調べる部品を付ける。</summary>
+        internal static void SetUpInteraction(GameObject player, Transform eyes)
+        {
+            var interaction = player.GetComponent<PlayerInteraction>();
+            if (interaction == null) interaction = Undo.AddComponent<PlayerInteraction>(player);
+            Assign(interaction, "_eyes", eyes);
         }
 
         private static void PlaceTestItems(Dictionary<ItemKind, ItemData> items)

@@ -1,0 +1,20 @@
+namespace HeatSeeker.Core
+{
+    /// <summary>
+    /// 画面に出す文章の名前。文章そのものはTextTableに書き、言語ごとに差し替える。
+    /// </summary>
+    public static class TextKeys
+    {
+        public const string PressFormat = "prompt.press";
+        public const string HoldFormat = "prompt.hold";
+
+        public const string ItemPrefix = "item.";
+
+        public const string AddFirewood = "fireplace.addFirewood";
+        public const string NeedsFirewood = "fireplace.needsFirewood";
+        public const string OpenDoor = "door.open";
+        public const string CloseDoor = "door.close";
+        public const string Frozen = "ice.frozen";
+        public const string Melt = "ice.melt";
+    }
+}

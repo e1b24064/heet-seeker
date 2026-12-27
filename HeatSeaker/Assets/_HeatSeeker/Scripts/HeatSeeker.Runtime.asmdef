@@ -2,7 +2,8 @@
     "name": "HeatSeeker.Runtime",
     "rootNamespace": "HeatSeeker",
     "references": [
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

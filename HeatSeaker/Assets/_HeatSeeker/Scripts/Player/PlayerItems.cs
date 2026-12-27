@@ -1,29 +1,40 @@
 using System;
 using HeatSeeker.Fire;
+using HeatSeeker.Interaction;
 using HeatSeeker.Items;
 using UnityEngine;
 
 namespace HeatSeeker.Player
 {
     /// <summary>
-    /// 持ち物の操作。1、2、3で持ち替え、Eで拾うか使う、Qで置く。
-    /// 使う相手が増えたら、「Eで使う」の部分を別のクラスに分ける（#15）。
+    /// 持ち物の操作。1、2、3で持ち替え、Qで置く。
+    /// 「使う」キーの行き先はPlayerInteractionが決め、こちらは手としての動きだけを受け持つ。
     /// </summary>
     [RequireComponent(typeof(PlayerInputReader), typeof(PlayerCapture))]
-    public sealed class PlayerItems : MonoBehaviour
+    public sealed class PlayerItems : MonoBehaviour, IHand
     {
         [SerializeField, Tooltip("Playerの子にしたMain Cameraを入れる")] private Transform _eyes;
         [SerializeField, Tooltip("Main Cameraの子にしたLighterを入れる")] private Lighter _lighter;
         [SerializeField, Tooltip("Main Cameraの子にしたHandを入れる")] private HeldItem _hand;
         [SerializeField, Tooltip("最初から持っている物。上から順に、1、2、3の枠に入る")]
         private ItemData[] _startItems = Array.Empty<ItemData>();
-        [SerializeField, Min(0f), Tooltip("手が届く距離（m）")] private float _reach = 2f;
         [SerializeField, Min(0f), Tooltip("物を置ける距離（m）")] private float _placeReach = 1.5f;
 
         private PlayerInputReader _input;
         private PlayerCapture _capture;
 
         public Inventory Inventory { get; } = new Inventory();
+
+        /// <summary>trueの間は、持っている物を前へ伸ばす。</summary>
+        public bool IsReaching
+        {
+            get => _hand.IsReaching;
+            set => _hand.IsReaching = value;
+        }
+
+        public Vector3 Position => transform.position;
+
+        public bool HasFire => IsHoldingLighter && _lighter.IsLit;
 
         private bool IsHoldingLighter => IsHolding(ItemKind.Lighter);
 
@@ -46,7 +57,6 @@ namespace HeatSeeker.Player
             _hand.IsHidden = _capture.IsCaught;
 
             if (_input.TryGetSelectedSlot(out int slot)) Select(slot);
-            else if (_input.WasUsePressed) Use();
             else if (_input.WasPlacePressed) Place();
         }
 
@@ -56,36 +66,30 @@ namespace HeatSeeker.Player
             RefreshHand();
         }
 
-        private void Use()
+        /// <summary>手に持っている物そのものを使う。</summary>
+        public void UseInHand()
         {
-            bool isLooking = Physics.Raycast(_eyes.position, _eyes.forward, out RaycastHit hit, _reach);
-            WorldItem item = isLooking ? hit.collider.GetComponentInParent<WorldItem>() : null;
-            Fireplace fireplace = isLooking ? hit.collider.GetComponentInParent<Fireplace>() : null;
-
-            if (item != null) PickUp(item);
-            else if (fireplace != null && !fireplace.IsBurning && IsHolding(ItemKind.Firewood)) AddWood(fireplace);
-            else if (IsHoldingLighter) _lighter.Toggle();
+            if (IsHoldingLighter) _lighter.Toggle();
         }
 
-        private void PickUp(WorldItem item)
-        {
-            Vector3 position = item.transform.position;
-            Quaternion rotation = FacingRotation();
-            ItemData released = Inventory.PickUp(item.Data);
-            item.Remove();
+        public bool IsHolding(ItemKind kind) => Inventory.Selected != null && Inventory.Selected.Kind == kind;
 
+        public void PickUp(ItemData item, Vector3 position)
+        {
+            ItemData released = Inventory.PickUp(item);
             if (released != null)
             {
-                Instantiate(released.Placed, position, rotation);
+                Instantiate(released.Placed, position, FacingRotation());
                 _hand.Release();
             }
             RefreshHand();
         }
 
-        private void AddWood(Fireplace fireplace)
+        public void Consume()
         {
-            fireplace.AddWood();
-            RemoveFromHand();
+            Inventory.RemoveSelected();
+            _hand.Release();
+            RefreshHand();
         }
 
         private void Place()
@@ -94,14 +98,7 @@ namespace HeatSeeker.Player
             if (!PlacementFinder.TryFind(_eyes.position, _eyes.forward, _placeReach, out Vector3 point)) return;
 
             Instantiate(Inventory.Selected.Placed, point, FacingRotation());
-            RemoveFromHand();
-        }
-
-        private void RemoveFromHand()
-        {
-            Inventory.RemoveSelected();
-            _hand.Release();
-            RefreshHand();
+            Consume();
         }
 
         private void RefreshHand()
@@ -110,8 +107,6 @@ namespace HeatSeeker.Player
             // ライターが手から離れたら、火も消える
             if (!IsHoldingLighter) _lighter.Extinguish();
         }
-
-        private bool IsHolding(ItemKind kind) => Inventory.Selected != null && Inventory.Selected.Kind == kind;
 
         // 置いた物は、Playerが見ている向きに合わせる
         private Quaternion FacingRotation() => transform.rotation;

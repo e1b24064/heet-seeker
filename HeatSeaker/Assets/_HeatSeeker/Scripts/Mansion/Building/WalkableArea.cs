@@ -34,7 +34,7 @@ namespace HeatSeeker.Mansion
 
             var sources = new List<NavMeshBuildSource>();
             NavMeshBuilder.CollectSources(transform, Physics.AllLayers, NavMeshCollectGeometry.PhysicsColliders,
-                0, new List<NavMeshBuildMarkup>(), sources);
+                0, IgnoreDoors(), sources);
 
             NavMeshBuildSettings settings = NavMesh.GetSettingsByID(HumanoidAgentType);
             settings.agentRadius = _agentRadius;
@@ -44,6 +44,15 @@ namespace HeatSeeker.Mansion
             NavMeshData data = NavMeshBuilder.BuildNavMeshData(settings, sources, CalculateBounds(),
                 Vector3.zero, Quaternion.identity);
             _instance = NavMesh.AddNavMeshData(data);
+        }
+
+        // 閉まった扉を壁として扱うと、Guestが隣の部屋へ行けなくなる。凍っている間だけ、扉が自分で道を塞ぐ
+        private List<NavMeshBuildMarkup> IgnoreDoors()
+        {
+            var markups = new List<NavMeshBuildMarkup>();
+            foreach (Door door in GetComponentsInChildren<Door>())
+                markups.Add(new NavMeshBuildMarkup { root = door.transform, ignoreFromBuild = true });
+            return markups;
         }
 
         private void Clear()

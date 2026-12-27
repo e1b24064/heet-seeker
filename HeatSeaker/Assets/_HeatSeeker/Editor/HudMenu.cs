@@ -1,0 +1,146 @@
+using System.Collections.Generic;
+using HeatSeeker.Core;
+using HeatSeeker.Items;
+using HeatSeeker.Player;
+using HeatSeeker.UI;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HeatSeeker.Editor
+{
+    /// <summary>画面の真ん中の点と、操作の表示を作る。英語の文章の一覧も、なければ作る。</summary>
+    public static class HudMenu
+    {
+        private const string HudName = "HUD";
+        private const string TextPath = "Assets/_HeatSeeker/Data/Texts_English.asset";
+
+        private static readonly Dictionary<string, string> English = new Dictionary<string, string>
+        {
+            { TextKeys.PressFormat, "[E] {0}" },
+            { TextKeys.HoldFormat, "[Hold E] {0}" },
+            { TextKeys.ItemPrefix + ItemKind.Lighter, "Lighter" },
+            { TextKeys.ItemPrefix + ItemKind.Firewood, "Firewood" },
+            { TextKeys.ItemPrefix + ItemKind.Key, "Key" },
+            { TextKeys.ItemPrefix + ItemKind.Part, "Snowcat Part" },
+            { TextKeys.ItemPrefix + ItemKind.FrozenCan, "Frozen Coffee" },
+            { TextKeys.ItemPrefix + ItemKind.WarmCan, "Hot Coffee" },
+            { TextKeys.AddFirewood, "Add Firewood" },
+            { TextKeys.NeedsFirewood, "Needs Firewood" },
+            { TextKeys.OpenDoor, "Open" },
+            { TextKeys.CloseDoor, "Close" },
+            { TextKeys.Frozen, "Frozen" },
+            { TextKeys.Melt, "Melt" },
+        };
+
+        [MenuItem("HeatSeeker/照準と操作の表示を付ける")]
+        private static void Place()
+        {
+            var interaction = Object.FindObjectOfType<PlayerInteraction>();
+            if (interaction == null)
+            {
+                Debug.LogError("先に「扉と、凍った扉を置く」を実行する");
+                return;
+            }
+
+            GameObject old = GameObject.Find(HudName);
+            if (old != null) Undo.DestroyObjectImmediate(old);
+
+            var hud = new GameObject(HudName);
+            Undo.RegisterCreatedObjectUndo(hud, "照準と操作の表示を付ける");
+            hud.AddComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = hud.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 1f;
+
+            CrosshairView view = BuildCrosshair(hud);
+            var presenter = hud.AddComponent<CrosshairPresenter>();
+            Assign(presenter, "_view", view);
+            Assign(presenter, "_texts", LoadOrCreateTexts());
+            Assign(presenter, "_interaction", interaction);
+            Assign(presenter, "_capture", interaction.GetComponent<PlayerCapture>());
+
+            EditorSceneManager.MarkSceneDirty(hud.scene);
+            Selection.activeGameObject = hud;
+        }
+
+        private static CrosshairView BuildCrosshair(GameObject hud)
+        {
+            RectTransform root = Rect(hud.transform, "Crosshair", Vector2.zero, Vector2.zero);
+            var group = root.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+
+            RectTransform dotRect = Rect(root, "Dot", Vector2.zero, new Vector2(5f, 5f));
+            var dot = dotRect.gameObject.AddComponent<Image>();
+            dot.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            dot.raycastTarget = false;
+
+            RectTransform labelRect = Rect(root, "Label", new Vector2(0f, -38f), new Vector2(600f, 40f));
+            var label = labelRect.gameObject.AddComponent<Text>();
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.fontSize = 24;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = new Color(0.9f, 0.9f, 0.88f, 0.9f);
+            label.raycastTarget = false;
+            // 暖炉の前など、明るい所でも読めるようにする
+            var shadow = labelRect.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            shadow.effectDistance = new Vector2(1.5f, -1.5f);
+
+            var view = root.gameObject.AddComponent<CrosshairView>();
+            Assign(view, "_group", group);
+            Assign(view, "_dot", dot);
+            Assign(view, "_label", label);
+            return view;
+        }
+
+        // 位置は、画面の真ん中から測る
+        private static RectTransform Rect(Transform parent, string name, Vector2 position, Vector2 size)
+        {
+            var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            return rect;
+        }
+
+        // 書き換えた文章は残し、足りない分だけを足す
+        private static TextTable LoadOrCreateTexts()
+        {
+            var table = AssetDatabase.LoadAssetAtPath<TextTable>(TextPath);
+            if (table == null)
+            {
+                table = ScriptableObject.CreateInstance<TextTable>();
+                AssetDatabase.CreateAsset(table, TextPath);
+            }
+
+            var serialized = new SerializedObject(table);
+            SerializedProperty entries = serialized.FindProperty("_entries");
+            var written = new HashSet<string>();
+            for (int i = 0; i < entries.arraySize; i++)
+                written.Add(entries.GetArrayElementAtIndex(i).FindPropertyRelative("Key").stringValue);
+
+            foreach (KeyValuePair<string, string> text in English)
+            {
+                if (written.Contains(text.Key)) continue;
+                entries.arraySize++;
+                SerializedProperty entry = entries.GetArrayElementAtIndex(entries.arraySize - 1);
+                entry.FindPropertyRelative("Key").stringValue = text.Key;
+                entry.FindPropertyRelative("Text").stringValue = text.Value;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+            return table;
+        }
+
+        private static void Assign(Object target, string field, Object value)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}

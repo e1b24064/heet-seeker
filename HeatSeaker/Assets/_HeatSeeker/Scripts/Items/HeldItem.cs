@@ -15,14 +15,20 @@ namespace HeatSeeker.Items
         private float _moveSeconds = 0.18f;
         [SerializeField, Min(0f), Tooltip("画面の外まで下げる距離（m）")]
         private float _dropDistance = 0.35f;
+        [SerializeField, Tooltip("氷に火を当てる時などに、手を伸ばす向きと距離（m）")]
+        private Vector3 _reachOffset = new Vector3(-0.09f, 0.05f, 0.14f);
 
         private ItemData _wanted;
         private ItemData _shown;
         private GameObject _model;
         private float _raised;
+        private float _reached;
 
         /// <summary>trueの間は、手を画面の外に下げておく。</summary>
         public bool IsHidden { get; set; }
+
+        /// <summary>trueの間は、手を前へ伸ばす。</summary>
+        public bool IsReaching { get; set; }
 
         /// <summary>この物に持ち替える。nullなら手ぶらになる。</summary>
         public void Show(ItemData item) => _wanted = item;
@@ -40,6 +46,7 @@ namespace HeatSeeker.Items
 
             bool isUp = _shown != null && _shown == _wanted && !IsHidden;
             _raised = Mathf.MoveTowards(_raised, isUp ? 1f : 0f, Time.deltaTime / _moveSeconds);
+            _reached = Mathf.MoveTowards(_reached, IsReaching ? 1f : 0f, Time.deltaTime / _moveSeconds);
             Pose();
         }
 
@@ -64,7 +71,8 @@ namespace HeatSeeker.Items
         {
             if (_model == null) return;
             float lowered = 1f - Mathf.SmoothStep(0f, 1f, _raised);
-            _model.transform.localPosition = _shown.HoldPosition + Vector3.down * (_dropDistance * lowered);
+            _model.transform.localPosition = _shown.HoldPosition + Vector3.down * (_dropDistance * lowered)
+                + _reachOffset * Mathf.SmoothStep(0f, 1f, _reached);
             _model.transform.localRotation =
                 Quaternion.Euler(30f * lowered, 0f, 0f) * Quaternion.Euler(_shown.HoldAngles);
         }

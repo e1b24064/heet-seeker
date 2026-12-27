@@ -1,22 +1,27 @@
+using HeatSeeker.Interaction;
 using UnityEngine;
 
 namespace HeatSeeker.Items
 {
-    /// <summary>部屋に置いてあるアイテム。見て使うと拾える。</summary>
+    /// <summary>部屋に置いてあるアイテム。見てEを押すと拾える。</summary>
     // 当たり判定はトリガーにする。歩く時に引っかからず、Guestの道や視線も塞がない
     [RequireComponent(typeof(BoxCollider))]
-    public sealed class WorldItem : MonoBehaviour
+    public sealed class WorldItem : MonoBehaviour, IInteractable
     {
         [SerializeField] private ItemData _data;
 
-        public ItemData Data => _data;
+        public bool IsHold => false;
 
-        /// <summary>拾われて、部屋からなくなる。</summary>
-        public void Remove()
+        public bool CanInteract(IHand hand) => true;
+
+        public string GetTextKey(IHand hand) => _data.NameKey;
+
+        public void Interact(IHand hand, float deltaTime)
         {
-            // 消えるのはフレームの終わりなので、同じ場所に置く物の邪魔をしないよう先に隠す
+            // 消えるのはフレームの終わりなので、入れ替わりで置く物と重ならないよう先に隠す
             gameObject.SetActive(false);
             Destroy(gameObject);
+            hand.PickUp(_data, transform.position);
         }
     }
 }

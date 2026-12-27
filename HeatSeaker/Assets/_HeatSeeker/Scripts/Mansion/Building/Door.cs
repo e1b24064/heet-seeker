@@ -1,0 +1,85 @@
+using System.Collections.Generic;
+using HeatSeeker.Core;
+using HeatSeeker.Interaction;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace HeatSeeker.Mansion
+{
+    /// <summary>
+    /// 扉。Eで開け閉めする。氷が付いている間は、PlayerもGuestも開けられない。
+    /// </summary>
+    public sealed class Door : MonoBehaviour, IInteractable
+    {
+        private static readonly List<Door> Active = new List<Door>();
+
+        [SerializeField, Tooltip("蝶番。扉の板とノブは、この子にする")] private Transform _hinge;
+        [SerializeField, Tooltip("扉の板の当たり判定")] private Collider _panel;
+        [SerializeField, Tooltip("ノブの氷。凍っていない扉では空のままにする")] private Ice _ice;
+        [SerializeField, Tooltip("凍っている間、Guestの道を塞ぐ")] private NavMeshObstacle _blocker;
+        [SerializeField, Range(10f, 120f)] private float _openAngle = 95f;
+        [SerializeField, Min(0.05f), Tooltip("開け閉めにかかる秒数")] private float _swingSeconds = 0.7f;
+
+        private float _angle;
+        private float _targetAngle;
+        private float _degreesPerSecond;
+
+        /// <summary>今シーンにある扉の全部。</summary>
+        public static IReadOnlyList<Door> All => Active;
+
+        public bool IsOpen => !Mathf.Approximately(_targetAngle, 0f);
+
+        /// <summary>凍っていて開かないか。</summary>
+        public bool IsFrozen => _ice != null && !_ice.IsMelted;
+
+        /// <summary>扉の真ん中の場所。</summary>
+        public Vector3 Center => transform.position;
+
+        public bool IsHold => false;
+
+        private void OnEnable() => Active.Add(this);
+
+        private void OnDisable() => Active.Remove(this);
+
+        public bool CanInteract(IHand hand) => !IsFrozen;
+
+        public string GetTextKey(IHand hand)
+        {
+            if (IsFrozen) return TextKeys.Frozen;
+            return IsOpen ? TextKeys.CloseDoor : TextKeys.OpenDoor;
+        }
+
+        public void Interact(IHand hand, float deltaTime)
+        {
+            if (IsOpen) Swing(0f, _swingSeconds);
+            else Open(hand.Position, _swingSeconds);
+        }
+
+        /// <summary>開ける人から離れる向きに開く。</summary>
+        /// <param name="opener">開ける人の場所</param>
+        /// <param name="seconds">開ききるまでの秒数</param>
+        public void Open(Vector3 opener, float seconds)
+        {
+            if (IsFrozen || IsOpen) return;
+
+            bool isInFront = Vector3.Dot(opener - transform.position, transform.forward) > 0f;
+            Swing(isInFront ? _openAngle : -_openAngle, seconds);
+        }
+
+        private void Swing(float angle, float seconds)
+        {
+            _targetAngle = angle;
+            _degreesPerSecond = _openAngle / Mathf.Max(seconds, 0.05f);
+        }
+
+        private void Update()
+        {
+            _blocker.enabled = IsFrozen;
+
+            _angle = Mathf.MoveTowards(_angle, _targetAngle, _degreesPerSecond * Time.deltaTime);
+            _hinge.localRotation = Quaternion.Euler(0f, _angle, 0f);
+            // 動いている扉に、歩いている人が挟まって動けなくならないようにする
+            _panel.isTrigger = !Mathf.Approximately(_angle, _targetAngle);
+        }
+    }
+}

@@ -2,7 +2,8 @@
     "name": "HeatSeeker.Editor",
     "rootNamespace": "HeatSeeker.Editor",
     "references": [
-        "HeatSeeker.Runtime"
+        "HeatSeeker.Runtime",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

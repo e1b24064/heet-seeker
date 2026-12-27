@@ -1,3 +1,4 @@
+using HeatSeeker.Core;
 using UnityEngine;
 
 namespace HeatSeeker.Items
@@ -20,9 +21,18 @@ namespace HeatSeeker.Items
         [SerializeField] private Vector3 _holdAngles;
 
         public ItemKind Kind => _kind;
+
+        /// <summary>名前の文章を探すための名前。</summary>
+        public string NameKey { get; private set; }
+
         public GameObject Model => _model;
         public WorldItem Placed => _placed;
         public Vector3 HoldPosition => _holdPosition;
         public Vector3 HoldAngles => _holdAngles;
+
+        // 毎フレーム読まれるので、文字のつなぎ合わせは最初に済ませておく
+        private void OnEnable() => NameKey = TextKeys.ItemPrefix + _kind;
+
+        private void OnValidate() => NameKey = TextKeys.ItemPrefix + _kind;
     }
 }

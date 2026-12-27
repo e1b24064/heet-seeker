@@ -38,6 +38,9 @@ namespace HeatSeeker.Player
         /// <summary>このフレームで使うキーを押したか。押し続けても1回だけ。</summary>
         public bool WasUsePressed => !IsLocked && _use.WasPressedThisFrame();
 
+        /// <summary>使うキーを押し続けているか。押したフレームも含む。</summary>
+        public bool IsUseHeld => !IsLocked && _use.IsPressed();
+
         /// <summary>このフレームで置くキーを押したか。</summary>
         public bool WasPlacePressed => !IsLocked && _place.WasPressedThisFrame();
 

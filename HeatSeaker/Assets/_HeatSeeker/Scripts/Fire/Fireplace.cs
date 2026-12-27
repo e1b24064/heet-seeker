@@ -1,12 +1,15 @@
 using System.Collections.Generic;
+using HeatSeeker.Core;
+using HeatSeeker.Interaction;
+using HeatSeeker.Items;
 using UnityEngine;
 
 namespace HeatSeeker.Fire
 {
     /// <summary>
-    /// 暖炉。薪をくべると燃え、近くにいるPlayerを暖める。前（青い矢印）が部屋の内側を向くように置く。
+    /// 暖炉。薪を手に持って使うと燃え、近くにいるPlayerを暖める。前（青い矢印）が部屋の内側を向くように置く。
     /// </summary>
-    public sealed class Fireplace : MonoBehaviour
+    public sealed class Fireplace : MonoBehaviour, IInteractable
     {
         private static readonly List<Fireplace> Active = new List<Fireplace>();
 
@@ -53,8 +56,21 @@ namespace HeatSeeker.Fire
             Show();
         }
 
-        /// <summary>薪をくべて火を点ける。</summary>
-        public void AddWood() => _fire.AddWood();
+        public bool IsHold => false;
+
+        public bool CanInteract(IHand hand) => !IsBurning && hand.IsHolding(ItemKind.Firewood);
+
+        public string GetTextKey(IHand hand)
+        {
+            if (IsBurning) return null;
+            return CanInteract(hand) ? TextKeys.AddFirewood : TextKeys.NeedsFirewood;
+        }
+
+        public void Interact(IHand hand, float deltaTime)
+        {
+            hand.Consume();
+            _fire.AddWood();
+        }
 
         /// <summary>この場所が、燃えている暖炉の安全な範囲の中か。</summary>
         public bool IsSafeAt(Vector3 position) => IsBurning && DistanceTo(position) <= SafeRadius;
