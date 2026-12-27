@@ -23,6 +23,10 @@ namespace HeatSeeker.Core
         public const string WarmingUp = "snowcat.warmingUp";
         public const string Board = "snowcat.board";
         public const string Escaped = "snowcat.escaped";
+        public const string GameTitle = "flow.title";
+        public const string IntroPlaceholder = "flow.intro";
+        public const string GameOver = "flow.gameOver";
+        public const string PressAnyKey = "flow.pressAnyKey";
         public const string Frozen = "ice.frozen";
         public const string Melt = "ice.melt";
     }

@@ -8,7 +8,7 @@
 ## 動かし方
 
 - Unity 2022.3.9f1（Built-in Render Pipeline）
-- `HeatSeaker` フォルダをUnityで開き、`Assets/_HeatSeeker/Scenes/DarkRoom` を再生します
+- `HeatSeaker` フォルダをUnityで開き、`Assets/_HeatSeeker/Scenes/Title` を再生します
 - カメラの画面効果に、Asset Storeの「PSX Shader Kit」を使っています。再配布できないため、リポジトリには入れていません
 
 ## 操作
@@ -34,6 +34,7 @@
 | Interaction | 「使う」キーで調べられる物の共通の決まりと、溶ける氷 |
 | Fire / Temperature | ライターと暖炉 / 体温 |
 | Mansion | 館の歩ける場所と扉 |
+| Flow | タイトル、導入、プレイ中、凍死、脱出の切り替え |
 | Escape | 除雪車の修理、暖機、脱出 |
 | UI | 照準と操作の表示（MVP） |
 

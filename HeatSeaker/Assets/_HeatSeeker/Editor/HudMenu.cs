@@ -43,6 +43,10 @@ namespace HeatSeeker.Editor
             { TextKeys.Board, "Get In" },
             { TextKeys.Escaped, "You Escaped" },
             { TextKeys.Frozen, "Frozen" },
+            { TextKeys.GameTitle, "HEAT SEEKER" },
+            { TextKeys.IntroPlaceholder, "(Intro)" },
+            { TextKeys.GameOver, "GAME OVER" },
+            { TextKeys.PressAnyKey, "Press any key" },
             { TextKeys.Melt, "Melt" },
         };
 

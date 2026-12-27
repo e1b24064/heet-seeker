@@ -5,8 +5,7 @@ using UnityEngine;
 namespace HeatSeeker.Escape
 {
     /// <summary>
-    /// 脱出した時に、ゲームを止める。
-    /// エンディング（#32）とゲームの流れ（#31）ができるまでの仮のもの。
+    /// 脱出した瞬間に、Guestと体温と操作を止める。画面が白くなる間に、捕まったり凍死したりしないようにする。
     /// </summary>
     [RequireComponent(typeof(Snowcat))]
     public sealed class EscapeEnding : MonoBehaviour

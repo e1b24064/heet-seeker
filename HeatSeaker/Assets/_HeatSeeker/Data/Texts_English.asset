@@ -67,3 +67,11 @@ MonoBehaviour:
     Text: Get In
   - Key: snowcat.escaped
     Text: You Escaped
+  - Key: flow.title
+    Text: HEAT SEEKER
+  - Key: flow.intro
+    Text: (Intro)
+  - Key: flow.gameOver
+    Text: GAME OVER
+  - Key: flow.pressAnyKey
+    Text: Press any key

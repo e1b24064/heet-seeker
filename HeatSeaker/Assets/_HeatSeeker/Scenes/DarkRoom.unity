@@ -4475,6 +4475,53 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 643502380}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &666143003
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 666143005}
+  - component: {fileID: 666143004}
+  m_Layer: 0
+  m_Name: PlaySession
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &666143004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666143003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a21c2b9e516eb34db07174cca15deb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _temperature: {fileID: 437575705}
+  _input: {fileID: 437575701}
+  _freezeSeconds: 1.8
+--- !u!4 &666143005
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666143003}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &673345862
 GameObject:
   m_ObjectHideFlags: 0
@@ -7165,7 +7212,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _installSeconds: 2.5
   _warmSeconds: 45
-  _standPoint: {fileID: 543098155}
   _body: {fileID: 1724778543}
   _shake: 0.006
   _lamps:
@@ -8050,6 +8096,12 @@ MonoBehaviour:
     RevealSeconds: 0.8
     ShockDelay: 0.15
     ReachDistance: 1
+    CircleSpeed: 2.4
+    CircleRushSpeed: 4.6
+    CircleRushSeconds: 1
+    CircleStalkMin: 2.5
+    CircleStalkMax: 5
+    CircleFeintChance: 0.35
     LungeSeconds: 0.2
     StareSeconds: 1
     SwallowSeconds: 0.7
@@ -13000,3 +13052,4 @@ SceneRoots:
   - {fileID: 351027467}
   - {fileID: 1499086204}
   - {fileID: 310581065}
+  - {fileID: 666143005}
