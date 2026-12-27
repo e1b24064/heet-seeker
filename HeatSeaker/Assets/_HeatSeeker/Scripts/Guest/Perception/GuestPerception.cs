@@ -1,0 +1,116 @@
+using HeatSeeker.Fire;
+using UnityEngine;
+
+namespace HeatSeeker.Guest
+{
+    /// <summary>
+    /// シーンの中のPlayerを観察して、Guestの記憶を更新する。
+    /// </summary>
+    // 判断が読むより先に、記憶を新しくしておく
+    [DefaultExecutionOrder(-10)]
+    public sealed class GuestPerception : MonoBehaviour
+    {
+        // 頭だけを机の上から出していても、胴体だけが見えていても気づくように、2か所を調べる
+        private const float ChestBelowEyes = 0.5f;
+
+        [Header("観察する相手")]
+        [SerializeField, Tooltip("Main Cameraを入れる。Playerの目の位置として使う")]
+        private Transform _playerEyes;
+        [SerializeField] private Lighter _lighter;
+
+        [Header("視覚")]
+        [SerializeField, Min(0f), Tooltip("火が消えている時に見える距離（m）")]
+        private float _sightDistanceInDark = 4f;
+        [SerializeField, Min(0f), Tooltip("火が点いている時に見える距離（m）")]
+        private float _sightDistanceOfFlame = 12f;
+        [SerializeField, Range(0f, 360f), Tooltip("見える範囲の角度。左右の合計")]
+        private float _sightAngle = 110f;
+        [SerializeField, Min(0f), Tooltip("Guestの目の高さ（m）")]
+        private float _eyeHeight = 1.85f;
+        [SerializeField, Tooltip("視線を遮る物のレイヤー")]
+        private LayerMask _obstacles = 1;
+
+        [Header("熱")]
+        [SerializeField, Min(0f), Tooltip("壁越しでもライターの熱を感じる距離（m）")]
+        private float _heatDistance = 4f;
+        [SerializeField, Min(0f), Tooltip("火がなくても、体の熱で気づく距離（m）。壁越しには感じない")]
+        private float _bodyHeatDistance = 2f;
+
+        private GuestSenses _senses;
+
+        /// <summary>Guestが今知っていること。</summary>
+        public GuestMemory Memory { get; } = new GuestMemory();
+
+        private Vector3 Eyes => transform.position + Vector3.up * _eyeHeight;
+
+        private void Awake()
+        {
+            _senses = new GuestSenses(_sightDistanceInDark, _sightDistanceOfFlame, _sightAngle,
+                _heatDistance, _bodyHeatDistance);
+        }
+
+        private void Update() => _senses.Update(Observe(), Memory);
+
+        private PlayerObservation Observe()
+        {
+            Vector3 toPlayer = _playerEyes.position - transform.position;
+            toPlayer.y = 0f;
+
+            Vector3 chest = _playerEyes.position + Vector3.down * ChestBelowEyes;
+            bool isBlocked = IsBlocked(_playerEyes.position) && IsBlocked(chest);
+
+            // 追う時に歩いて行ける場所として使うので、高さは床に合わせる
+            Vector3 position = transform.position + toPlayer;
+
+            return new PlayerObservation(position, toPlayer.magnitude, Vector3.Angle(transform.forward, toPlayer),
+                isBlocked, _lighter.IsLit, Time.time);
+        }
+
+        private bool IsBlocked(Vector3 point)
+        {
+            if (!Physics.Linecast(Eyes, point, out RaycastHit hit, _obstacles, QueryTriggerInteraction.Ignore))
+                return false;
+
+            // Player自身に当たったなら、遮られていない
+            return !_playerEyes.IsChildOf(hit.transform);
+        }
+
+        // コンポーネントを付けた時に、シーンから相手を探して入れる（エディタだけで呼ばれる）
+        private void Reset()
+        {
+            if (Camera.main != null) _playerEyes = Camera.main.transform;
+            _lighter = FindObjectOfType<Lighter>();
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = new Color(1f, 0.4f, 0.1f);
+            Gizmos.DrawWireSphere(transform.position, _heatDistance);
+            Gizmos.DrawWireSphere(transform.position, _bodyHeatDistance);
+
+            DrawSight(_sightDistanceInDark, Color.cyan);
+            DrawSight(_sightDistanceOfFlame, Color.yellow);
+
+            if (!Memory.HasLastKnownPosition) return;
+            Gizmos.color = Memory.KnowsWherePlayerIs ? Color.red : Color.gray;
+            Gizmos.DrawLine(Eyes, Memory.LastKnownPosition);
+            Gizmos.DrawWireSphere(Memory.LastKnownPosition, 0.3f);
+        }
+
+        private void DrawSight(float distance, Color color)
+        {
+            const int Segments = 24;
+            Gizmos.color = color;
+
+            Vector3 previous = Eyes;
+            for (int i = 0; i <= Segments; i++)
+            {
+                float angle = Mathf.Lerp(-_sightAngle / 2f, _sightAngle / 2f, i / (float)Segments);
+                Vector3 point = Eyes + Quaternion.Euler(0f, angle, 0f) * transform.forward * distance;
+                Gizmos.DrawLine(previous, point);
+                previous = point;
+            }
+            Gizmos.DrawLine(previous, Eyes);
+        }
+    }
+}
