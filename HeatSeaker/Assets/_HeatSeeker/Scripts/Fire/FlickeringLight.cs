@@ -17,6 +17,9 @@ namespace HeatSeeker.Fire
         private float _baseIntensity;
         private float _seed;
 
+        /// <summary>火の強さ。1が元の明るさ。火が弱まる時に小さくする。</summary>
+        public float Strength { get; set; } = 1f;
+
         private void Awake()
         {
             _light = GetComponent<Light>();
@@ -29,7 +32,7 @@ namespace HeatSeeker.Fire
         {
             // 乱数をそのまま使うとチカチカするので、なめらかにつながるノイズを使う
             float noise = Mathf.PerlinNoise(_seed, Time.time * _speed) * 2f - 1f;
-            _light.intensity = _baseIntensity * (1f + noise * _amount);
+            _light.intensity = _baseIntensity * Strength * (1f + noise * _amount);
         }
     }
 }

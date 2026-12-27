@@ -19,7 +19,7 @@ namespace HeatSeeker.Guest
             if (_style == null) _style = new GUIStyle(GUI.skin.label) { fontSize = 24 };
 
             GuestMemory memory = _perception.Memory;
-            string text = $"Guest：{Describe(memory)}\n距離：{memory.PlayerDistance:F1}m";
+            string text = $"Guest：{Describe(memory)}\n距離：{memory.PlayerDistance:F1}m　高さ：{transform.position.y:F2}m";
             GUI.Label(new Rect(16f, 16f, 600f, 100f), text, _style);
         }
 

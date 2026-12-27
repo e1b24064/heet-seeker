@@ -36,6 +36,9 @@ namespace HeatSeeker.Guest
         [SerializeField, Min(0f), Tooltip("火がなくても、体の熱で気づく距離（m）。壁越しには感じない")]
         private float _bodyHeatDistance = 2f;
 
+        [SerializeField, Min(0f), Tooltip("壁越しでも暖炉の熱を感じる距離（m）。囮に使えるよう、ライターより遠くする")]
+        private float _fireplaceHeatDistance = 12f;
+
         private GuestSenses _senses;
 
         /// <summary>Guestが今知っていること。</summary>
@@ -49,7 +52,31 @@ namespace HeatSeeker.Guest
                 _heatDistance, _bodyHeatDistance);
         }
 
-        private void Update() => _senses.Update(Observe(), Memory);
+        private void Update()
+        {
+            // 安全圏にいるかで気の取られ方が変わるので、暖炉を先に調べる
+            SenseFireplace();
+            _senses.Update(Observe(), Memory);
+        }
+
+        private void SenseFireplace()
+        {
+            Fireplace nearest = null;
+            Memory.IsPlayerInSafeZone = false;
+
+            foreach (Fireplace fireplace in Fireplace.All)
+            {
+                if (!fireplace.IsBurning) continue;
+                if (fireplace.IsSafeAt(_playerEyes.position)) Memory.IsPlayerInSafeZone = true;
+
+                float distance = fireplace.DistanceTo(transform.position);
+                if (distance > _fireplaceHeatDistance) continue;
+                if (nearest == null || distance < nearest.DistanceTo(transform.position)) nearest = fireplace;
+            }
+
+            if (nearest == null) Memory.IsFireplaceBurning = false;
+            else Memory.WriteFireplace(nearest.transform.position, nearest.transform.forward, nearest.SafeRadius);
+        }
 
         private PlayerObservation Observe()
         {

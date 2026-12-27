@@ -69,12 +69,29 @@ namespace HeatSeeker.Editor
 
         private static void WarmHands(Pose pose, float time)
         {
-            pose.Both("Arm Down-Up", -0.15f);
-            pose.Both("Arm Front-Back", -0.5f);
-            pose.Both("Forearm Stretch", 0.35f);
-            pose.Both("Hand Down-Up", 0.5f);
-            pose.Set("Spine Front-Back", -0.08f);
-            pose.Set("Head Nod Down-Up", -0.2f);
+            // 火の高さに合わせて屈む。左右の足をずらすと、人形のような左右対称に見えない
+            const float HipHeight = 0.52f;
+            SetLeg(pose, "Left", ahead: 0.14f, HipHeight, extraBend: 0f, footLimit: 0.9f);
+            SetLeg(pose, "Right", ahead: -0.02f, HipHeight, extraBend: 0f, footLimit: 0.9f);
+            pose.Height = 1f - (LegLength - HipHeight);
+
+            // 背中を丸めて、火をのぞき込む
+            pose.Set("Spine Front-Back", -0.25f);
+            pose.Set("Chest Front-Back", -0.25f);
+            pose.Set("UpperChest Front-Back", -0.2f);
+            pose.Set("Neck Nod Down-Up", 0.1f);
+
+            // 肘を体の近くで曲げ、手のひらを火に向ける。左右の高さを少し変える
+            pose.Set("Left Arm Down-Up", -0.38f);
+            pose.Set("Right Arm Down-Up", -0.42f);
+            pose.Both("Arm Front-Back", -0.42f);
+            // 腕を外へひねる。ひねらないと、肘を曲げた時に前腕が内側へ入り、手が交差する
+            pose.Both("Arm Twist In-Out", 0.4f);
+            pose.Set("Left Forearm Stretch", 0.2f);
+            pose.Set("Right Forearm Stretch", 0.12f);
+            pose.Both("Hand Down-Up", 0.32f);
+            // 指は軽く開く。力を入れて反らすと、不自然に見える
+            pose.StretchFingers(0.55f);
         }
 
         private static void Chase(Pose pose, float time)
@@ -115,19 +132,24 @@ namespace HeatSeeker.Editor
 
         private static void Leg(Pose pose, string side, float time, float hipHeight, float reach, float kneeDegrees)
         {
-            // 足首を置きたい場所から、ももと膝の角度を逆算する
             float ahead = reach * Wave(time);
-            float distance = Mathf.Min(LegLength, Mathf.Sqrt(ahead * ahead + hipHeight * hipHeight));
-            float bend = 2f * Mathf.Acos(distance / LegLength) * Mathf.Rad2Deg;
             // 足を前へ運んでいる間だけ、膝をさらに曲げて床から離す
-            bend += kneeDegrees * Mathf.Max(0f, Mathf.Cos(time * 2f * Mathf.PI));
+            float extraBend = kneeDegrees * Mathf.Max(0f, Mathf.Cos(time * 2f * Mathf.PI));
+            SetLeg(pose, side, ahead, hipHeight, extraBend, footLimit: 0.6f);
+        }
+
+        // 足首を置きたい場所から、ももと膝の角度を逆算する
+        private static void SetLeg(Pose pose, string side, float ahead, float hipHeight, float extraBend, float footLimit)
+        {
+            float distance = Mathf.Min(LegLength, Mathf.Sqrt(ahead * ahead + hipHeight * hipHeight));
+            float bend = 2f * Mathf.Acos(distance / LegLength) * Mathf.Rad2Deg + extraBend;
             float thigh = Mathf.Atan2(ahead, hipHeight) * Mathf.Rad2Deg + bend / 2f;
 
             float legAngle = LegStraight * LegBackDegrees - thigh;
             pose.Set(side + " Upper Leg Front-Back", legAngle / (legAngle >= 0f ? LegBackDegrees : LegFrontDegrees));
             pose.Set(side + " Lower Leg Stretch", KneeStraight - bend / KneeDegrees);
             // 足の裏を、なるべく床と平行に保つ
-            pose.Set(side + " Foot Up-Down", Mathf.Clamp((thigh - bend) / FootDegrees, -0.6f, 0.6f));
+            pose.Set(side + " Foot Up-Down", Mathf.Clamp((thigh - bend) / FootDegrees, -footLimit, footLimit));
         }
 
         private static float Wave(float time) => Mathf.Sin(time * 2f * Mathf.PI);
@@ -169,8 +191,10 @@ namespace HeatSeeker.Editor
             settings.loopBlendPositionXZ = true;
             settings.keepOriginalOrientation = true;
             settings.keepOriginalPositionXZ = true;
-            settings.keepOriginalPositionY = false;
-            settings.heightFromFeet = true;
+            // 高さはRootT.yで決める。「足を基準にする」設定は、足の位置の情報を書いていないと
+            // 正しく働かず、体が腰のあたりまで床に沈む。細かいずれはGuestGroundingが直す
+            settings.keepOriginalPositionY = true;
+            settings.heightFromFeet = false;
             AnimationUtility.SetAnimationClipSettings(clip, settings);
 
             if (isNew) AssetDatabase.CreateAsset(clip, path);
@@ -275,6 +299,18 @@ namespace HeatSeeker.Editor
             {
                 if (!KnownMuscles.Contains(muscle)) throw new ArgumentException($"関節「{muscle}」はない");
                 _muscles[muscle] = value;
+            }
+
+            /// <summary>両手の指を伸ばす。0は軽く握った形、1はまっすぐ。</summary>
+            public void StretchFingers(float value)
+            {
+                foreach (string side in new[] { "Left", "Right" })
+                foreach (string finger in new[] { "Thumb", "Index", "Middle", "Ring", "Little" })
+                for (int joint = 1; joint <= 3; joint++)
+                {
+                    // 指だけは、アニメーションに書く時の名前の付け方が他の関節と違う
+                    _muscles[$"{side}Hand.{finger}.{joint} Stretched"] = value;
+                }
             }
 
             public IEnumerable<KeyValuePair<string, float>> ToCurveValues()

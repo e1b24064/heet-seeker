@@ -4,7 +4,7 @@ namespace HeatSeeker.Guest
 {
     /// <summary>
     /// 普段の頭と裂けた頭を切り替える。
-    /// 裂けた頭は体の揺れに関係なく、口を相手に向け続ける。
+    /// 裂けた頭は体の揺れに関係なく、口を相手か正面に向け続ける。
     /// </summary>
     [RequireComponent(typeof(Animator))]
     public sealed class GuestHead : MonoBehaviour
@@ -31,7 +31,12 @@ namespace HeatSeeker.Guest
         [SerializeField, Min(1f), Tooltip("傾く速さ。大きいほど一瞬で傾く")]
         private float _snapSpeed = 25f;
 
+        [Header("向き")]
+        [SerializeField, Min(0.1f), Tooltip("顔の向きを変える速さ。大きいほど素早く向く")]
+        private float _lookSpeed = 12f;
+
         private Transform _headBone;
+        private Quaternion _facing;
         private float _roll;
         private float _targetRoll;
         private float _nextSnapTime;
@@ -39,20 +44,30 @@ namespace HeatSeeker.Guest
         /// <summary>顔が裂けているか。</summary>
         public bool IsTorn { get; private set; }
 
+        /// <summary>裂けた顔を相手に向けるか。falseなら、体の正面を向く。</summary>
+        public bool LooksAtTarget { get; set; } = true;
+
         private void Awake()
         {
             _headBone = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head);
-            SetTorn(false);
+            Apply(false);
         }
 
         /// <summary>裂けた顔にする、または普段の顔に戻す。</summary>
         public void SetTorn(bool isTorn)
+        {
+            if (isTorn == IsTorn) return;
+            Apply(isTorn);
+        }
+
+        private void Apply(bool isTorn)
         {
             IsTorn = isTorn;
             _tornHead.gameObject.SetActive(isTorn);
             // 体と頭は1つのモデルなので、普段の頭は骨を縮めて消す
             _headBone.localScale = isTorn ? Vector3.zero : Vector3.one;
 
+            _facing = transform.rotation;
             _roll = 0f;
             _targetRoll = 0f;
             _nextSnapTime = Time.time + _snapIntervalMax;
@@ -65,9 +80,11 @@ namespace HeatSeeker.Guest
 
             UpdateRoll();
 
-            Vector3 toTarget = _target.position - _headBone.position;
-            Quaternion facing = Quaternion.LookRotation(toTarget);
-            Quaternion rotation = facing * Quaternion.Euler(Tremble(0f), Tremble(10f), _roll + Tremble(20f));
+            Quaternion goal = LooksAtTarget
+                ? Quaternion.LookRotation(_target.position - _headBone.position)
+                : transform.rotation;
+            _facing = Quaternion.Slerp(_facing, goal, 1f - Mathf.Exp(-_lookSpeed * Time.deltaTime));
+            Quaternion rotation = _facing * Quaternion.Euler(Tremble(0f), Tremble(10f), _roll + Tremble(20f));
             _tornHead.SetPositionAndRotation(_headBone.position + rotation * _offset, rotation);
         }
 

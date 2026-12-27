@@ -23,12 +23,15 @@ namespace HeatSeeker.Guest
             _animator.applyRootMotion = false;
         }
 
-        public void Play(GuestPose pose)
+        public void Play(GuestPose pose) => Play(pose, _blendSeconds);
+
+        /// <param name="blendSeconds">次の動きに移るまでの秒数。大きいほどゆっくり変わる</param>
+        public void Play(GuestPose pose, float blendSeconds)
         {
             if (pose == Current) return;
 
             Current = pose;
-            _animator.CrossFadeInFixedTime(pose.ToString(), _blendSeconds);
+            _animator.CrossFadeInFixedTime(pose.ToString(), blendSeconds);
         }
     }
 }
