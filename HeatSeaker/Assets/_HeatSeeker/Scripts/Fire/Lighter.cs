@@ -38,8 +38,8 @@ namespace HeatSeeker.Fire
             var lighterLight = GetComponent<Light>();
             lighterLight.type = LightType.Point;
             lighterLight.color = new Color(1f, 0.62f, 0.3f);
-            lighterLight.range = 3.5f;
-            lighterLight.intensity = 1f;
+            lighterLight.range = 6f;
+            lighterLight.intensity = 2f;
 
             // 影がないと、光が壁を抜けて隣の部屋まで届いてしまう
             lighterLight.shadows = LightShadows.Hard;

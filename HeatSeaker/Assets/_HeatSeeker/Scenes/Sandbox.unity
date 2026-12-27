@@ -366,7 +366,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 450a9fd37e239ea40b7c5cc98dbea266, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _lighter: {fileID: 0}
+  _lighter: {fileID: 728966788}
 --- !u!114 &437575705
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -379,7 +379,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62a17d8739bee7246ae50fc2ee4da30a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _lighter: {fileID: 0}
+  _lighter: {fileID: 728966788}
   _lossPerMinute: 5
   _lossPerMinuteWithLighter: 4
   _debugSpeed: 1
