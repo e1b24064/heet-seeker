@@ -24,7 +24,9 @@ namespace HeatSeeker.Guest
         private Transform _hips;
         private Transform _leftFoot;
         private Transform _rightFoot;
-        private float _floorHeight;
+
+        /// <summary>今立っている床の高さ。</summary>
+        public float FloorHeight { get; private set; }
 
         private void Awake()
         {
@@ -32,7 +34,7 @@ namespace HeatSeeker.Guest
             _hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             _leftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
             _rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
-            _floorHeight = transform.position.y;
+            FloorHeight = transform.position.y;
         }
 
         // 腰の位置は毎フレームアニメーションが書き直すので、ずれた分を足しても積み重ならない
@@ -40,7 +42,7 @@ namespace HeatSeeker.Guest
         {
             FindFloor();
             float lowestSole = Mathf.Min(_leftFoot.position.y, _rightFoot.position.y) - _ankleHeight;
-            _hips.position += Vector3.up * (_floorHeight - lowestSole);
+            _hips.position += Vector3.up * (FloorHeight - lowestSole);
         }
 
         private void FindFloor()
@@ -50,7 +52,7 @@ namespace HeatSeeker.Guest
                 QueryTriggerInteraction.Ignore);
 
             // Playerとぶつかっている時は、その体を床と間違えないように、さっきまでの高さを使う
-            if (found && !(hit.collider is CharacterController)) _floorHeight = hit.point.y;
+            if (found && !(hit.collider is CharacterController)) FloorHeight = hit.point.y;
         }
     }
 }

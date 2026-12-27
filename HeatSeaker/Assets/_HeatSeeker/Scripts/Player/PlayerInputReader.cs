@@ -19,18 +19,28 @@ namespace HeatSeeker.Player
         private InputAction _look;
         private InputAction _run;
         private InputAction _use;
+        private InputAction _struggle;
+
+        /// <summary>trueの間は、もがく以外の操作を受け付けない。</summary>
+        public bool IsLocked { get; set; }
 
         /// <summary>移動。xが左右、yが前後。</summary>
-        public Vector2 Move => _move.ReadValue<Vector2>();
+        public Vector2 Move => IsLocked ? Vector2.zero : _move.ReadValue<Vector2>();
 
         /// <summary>このフレームでマウスが動いた量。</summary>
-        public Vector2 Look => _look.ReadValue<Vector2>();
+        public Vector2 Look => IsLocked ? Vector2.zero : _look.ReadValue<Vector2>();
 
         /// <summary>走るキーを押し続けているか。</summary>
-        public bool IsRunHeld => _run.IsPressed();
+        public bool IsRunHeld => !IsLocked && _run.IsPressed();
 
         /// <summary>このフレームで使うキーを押したか。押し続けても1回だけ。</summary>
-        public bool WasUsePressed => _use.WasPressedThisFrame();
+        public bool WasUsePressed => !IsLocked && _use.WasPressedThisFrame();
+
+        /// <summary>このフレームでマウスが動いた量。IsLockedの間も読める。</summary>
+        public Vector2 StruggleLook => _look.ReadValue<Vector2>();
+
+        /// <summary>このフレームでもがいたか。IsLockedの間も読める。</summary>
+        public bool WasStrugglePressed => _struggle.WasPressedThisFrame();
 
         private void Awake()
         {
@@ -39,6 +49,7 @@ namespace HeatSeeker.Player
             _look = _map.FindAction("Look", throwIfNotFound: true);
             _run = _map.FindAction("Run", throwIfNotFound: true);
             _use = _map.FindAction("Use", throwIfNotFound: true);
+            _struggle = _map.FindAction("Struggle", throwIfNotFound: true);
         }
 
         private void OnEnable() => _map.Enable();

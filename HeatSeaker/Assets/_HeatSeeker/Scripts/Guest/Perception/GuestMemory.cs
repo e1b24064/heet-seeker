@@ -52,10 +52,10 @@ namespace HeatSeeker.Guest
         /// <summary>Playerが暖炉の安全圏にいるか。</summary>
         public bool IsPlayerInSafeZone { get; set; }
 
-        /// <summary>剥がされて怯んでいるか。捕まえる処理（#12）が書き込む。</summary>
+        /// <summary>剥がされて怯んでいるか。捕まえる行動が始め、怯む行動が終わらせる。</summary>
         public bool IsStunned { get; set; }
 
-        /// <summary>Playerを捕まえているか。捕まえる処理（#12）が書き込む。</summary>
+        /// <summary>Playerを捕まえているか。追う行動が始め、捕まえる行動が終わらせる。</summary>
         public bool IsGrabbingPlayer { get; set; }
 
         /// <summary>知覚の結果を書き込む。</summary>

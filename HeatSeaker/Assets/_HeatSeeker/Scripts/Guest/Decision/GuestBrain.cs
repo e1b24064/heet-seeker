@@ -1,4 +1,4 @@
-using HeatSeeker.Core.BehaviourTrees;
+using HeatSeeker.Player;
 using UnityEngine;
 
 namespace HeatSeeker.Guest
@@ -7,26 +7,36 @@ namespace HeatSeeker.Guest
     /// 知覚と判断と行動をつなぎ、毎フレーム動かす。
     /// </summary>
     [RequireComponent(typeof(GuestPerception), typeof(GuestMover))]
-    [RequireComponent(typeof(GuestAnimation), typeof(GuestHead))]
+    [RequireComponent(typeof(GuestAnimation), typeof(GuestHead), typeof(GuestGrabSound))]
+    [RequireComponent(typeof(GuestTension))]
     public sealed class GuestBrain : MonoBehaviour
     {
+        [SerializeField, Tooltip("捕まえる相手。Playerを入れる")]
+        private PlayerCapture _captive;
         [SerializeField] private GuestTuning _tuning = new GuestTuning();
 
         private GuestDecision _decision;
+        private GuestMemory _memory;
+
+        /// <summary>今している行動の名前。GuestDecisionの定数のどれか。</summary>
+        public string CurrentAction => _decision.Current;
+
+        /// <summary>Playerとの距離（m）。</summary>
+        public float PlayerDistance => _memory.PlayerDistance;
 
         private void Awake()
         {
             GuestMemory memory = GetComponent<GuestPerception>().Memory;
+            _memory = memory;
 
             var body = new GuestBody(
-                GetComponent<GuestMover>(), GetComponent<GuestAnimation>(), GetComponent<GuestHead>());
+                GetComponent<GuestMover>(), GetComponent<GuestAnimation>(), GetComponent<GuestHead>(),
+                GetComponent<GuestGrabSound>(), GetComponent<GuestTension>());
 
-            // 捕獲（#12）はこれから作る。それまでは、選ばれるだけで何もしない
-            var nothing = new DoNothing();
             _decision = new GuestDecision(memory, new GuestBehaviours
             {
-                Stunned = nothing,
-                Grab = nothing,
+                Stunned = new StunnedBehaviour(body, memory, _tuning),
+                Grab = new GrabBehaviour(body, memory, _tuning, _captive),
                 WarmHands = new WarmHandsBehaviour(body, memory, _tuning),
                 Chase = new ChaseBehaviour(body, memory, _tuning),
                 Search = new SearchBehaviour(body, memory, _tuning),
@@ -37,13 +47,6 @@ namespace HeatSeeker.Guest
         private void Update() => _decision.Tick(Time.deltaTime);
 
         private void OnDisable() => _decision?.Stop();
-
-        private sealed class DoNothing : IBehaviour
-        {
-            public void Enter() { }
-            public NodeStatus Tick(float deltaTime) => NodeStatus.Running;
-            public void Exit() { }
-        }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private GUIStyle _style;

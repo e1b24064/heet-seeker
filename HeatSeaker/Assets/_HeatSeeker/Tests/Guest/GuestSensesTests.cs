@@ -14,7 +14,7 @@ namespace HeatSeeker.Tests.Guest
         {
             _senses = new GuestSenses(
                 sightDistanceInDark: 4f, sightDistanceOfFlame: 12f, sightAngle: 110f,
-                heatDistance: 4f, bodyHeatDistance: 2f);
+                heatDistance: 4f, bodyHeatDistance: 2f, touchDistance: 0.7f);
             _memory = new GuestMemory();
         }
 
@@ -22,7 +22,7 @@ namespace HeatSeeker.Tests.Guest
             float x = 0f, float time = 0f)
         {
             var position = new Vector3(x, 0f, 0f);
-            _senses.Update(new PlayerObservation(position, distance, angle, blocked, lit, time), _memory);
+            _senses.Update(new PlayerObservation(position, distance, distance, angle, blocked, lit, time), _memory);
         }
 
         [Test]
@@ -65,9 +65,25 @@ namespace HeatSeeker.Tests.Guest
         }
 
         [Test]
-        public void 火を見て気を取られると火を消しても見失うまで続く()
+        public void 離れていればライターを点けていても気を取られない()
         {
             Observe(distance: 3f, lit: true);
+            Assert.That(_memory.CanSeeFlame, Is.True);
+            Assert.That(_memory.IsDistractedByPlayer, Is.False);
+        }
+
+        [Test]
+        public void 近くを通っても触れなければ気を取られない()
+        {
+            Observe(distance: 1.3f);
+            Assert.That(_memory.KnowsWherePlayerIs, Is.True);
+            Assert.That(_memory.IsDistractedByPlayer, Is.False);
+        }
+
+        [Test]
+        public void 体に触れそうになって気を取られると見失うまで続く()
+        {
+            Observe(distance: 0.6f);
             Assert.That(_memory.IsDistractedByPlayer, Is.True);
 
             Observe(distance: 3f, lit: false);
@@ -81,7 +97,7 @@ namespace HeatSeeker.Tests.Guest
         public void 安全圏にいる相手には気を取られない()
         {
             _memory.IsPlayerInSafeZone = true;
-            Observe(distance: 1.5f, lit: true);
+            Observe(distance: 0.6f, lit: true);
             Assert.That(_memory.IsDistractedByPlayer, Is.False);
         }
 

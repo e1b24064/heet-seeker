@@ -12,6 +12,8 @@ namespace HeatSeeker.Guest
     {
         // 頭だけを机の上から出していても、胴体だけが見えていても気づくように、2か所を調べる
         private const float ChestBelowEyes = 0.5f;
+        // 這いつくばっている時の、頭から足の先までの長さ
+        private const float LyingBodyLength = 1.6f;
 
         [Header("観察する相手")]
         [SerializeField, Tooltip("Main Cameraを入れる。Playerの目の位置として使う")]
@@ -35,11 +37,14 @@ namespace HeatSeeker.Guest
         private float _heatDistance = 4f;
         [SerializeField, Min(0f), Tooltip("火がなくても、体の熱で気づく距離（m）。壁越しには感じない")]
         private float _bodyHeatDistance = 2f;
+        [SerializeField, Min(0f), Tooltip("暖炉に夢中でも気づく距離（m）。体の一番近い所から測る")]
+        private float _touchDistance = 0.7f;
 
         [SerializeField, Min(0f), Tooltip("壁越しでも暖炉の熱を感じる距離（m）。囮に使えるよう、ライターより遠くする")]
         private float _fireplaceHeatDistance = 12f;
 
         private GuestSenses _senses;
+        private GuestAnimation _animation;
 
         /// <summary>Guestが今知っていること。</summary>
         public GuestMemory Memory { get; } = new GuestMemory();
@@ -48,8 +53,9 @@ namespace HeatSeeker.Guest
 
         private void Awake()
         {
+            _animation = GetComponent<GuestAnimation>();
             _senses = new GuestSenses(_sightDistanceInDark, _sightDistanceOfFlame, _sightAngle,
-                _heatDistance, _bodyHeatDistance);
+                _heatDistance, _bodyHeatDistance, _touchDistance);
         }
 
         private void Update()
@@ -89,8 +95,17 @@ namespace HeatSeeker.Guest
             // 追う時に歩いて行ける場所として使うので、高さは床に合わせる
             Vector3 position = transform.position + toPlayer;
 
-            return new PlayerObservation(position, toPlayer.magnitude, Vector3.Angle(transform.forward, toPlayer),
+            return new PlayerObservation(position, toPlayer.magnitude, DistanceFromBody(toPlayer), Vector3.Angle(transform.forward, toPlayer),
                 isBlocked, _lighter.IsLit, Time.time);
+        }
+
+        // 這いつくばっている時は、体が後ろに長く伸びているので、足のそばを通っても近いとみなす
+        private float DistanceFromBody(Vector3 toPlayer)
+        {
+            if (_animation.Current != GuestPose.WarmHands) return toPlayer.magnitude;
+
+            float behind = Mathf.Clamp(-Vector3.Dot(toPlayer, transform.forward), 0f, LyingBodyLength);
+            return (toPlayer + transform.forward * behind).magnitude;
         }
 
         private bool IsBlocked(Vector3 point)

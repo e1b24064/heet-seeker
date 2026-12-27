@@ -17,11 +17,11 @@ namespace HeatSeeker.Fire
 
         [Header("燃え方")]
         [SerializeField, Min(1f), Tooltip("薪1つで燃える秒数")]
-        private float _burnSeconds = 60f;
+        private float _burnSeconds = 30f;
         [SerializeField, Min(0f), Tooltip("燃え始めの、Guestが入ってこない範囲の半径（m）")]
-        private float _safeRadiusAtStart = 2.5f;
+        private float _safeRadiusAtStart = 1.8f;
         [SerializeField, Min(0f), Tooltip("消える直前の、Guestが入ってこない範囲の半径（m）")]
-        private float _safeRadiusAtEnd = 1.2f;
+        private float _safeRadiusAtEnd = 1.1f;
         [SerializeField, Range(0f, 1f), Tooltip("消える直前の明るさ。燃え始めを1とする")]
         private float _brightnessAtEnd = 0.3f;
 

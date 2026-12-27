@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace HeatSeeker.Guest
 {
@@ -22,6 +23,12 @@ namespace HeatSeeker.Guest
         [SerializeField, Min(0f), Tooltip("震えの速さ")]
         private float _trembleSpeed = 18f;
 
+        [Header("這いつくばっている時")]
+        [SerializeField, Min(1f), Tooltip("震えを何倍にするか")]
+        private float _lyingTrembleScale = 3f;
+        [SerializeField, Range(0f, 60f), Tooltip("顔を上に向ける角度（度）")]
+        private float _lyingFaceUp = 12f;
+
         [Header("首をカクッと傾ける")]
         [SerializeField, Range(0f, 90f)] private float _snapDegrees = 30f;
         [SerializeField, Min(0.05f), Tooltip("次に傾けるまでの、一番短い秒数")]
@@ -35,8 +42,32 @@ namespace HeatSeeker.Guest
         [SerializeField, Min(0.1f), Tooltip("顔の向きを変える速さ。大きいほど素早く向く")]
         private float _lookSpeed = 12f;
 
+        [Header("顔の前まで伸ばす")]
+        [SerializeField, Tooltip("裂けた頭の中心から見た、唇の位置（m）")]
+        private Vector3 _lips = new Vector3(0f, -0.105f, 0.12f);
+        [SerializeField, Tooltip("裂けた頭の中心から見た、両目の間の位置（m）")]
+        private Vector3 _betweenEyes = new Vector3(0f, 0.03f, 0.11f);
+        [SerializeField, Min(0.05f), Tooltip("顔が飛んできて、相手の顔に張り付くまでの秒数")]
+        private float _pressSeconds = 0.22f;
+        [SerializeField, Min(1f), Tooltip("相手の動きに付いていく速さ。小さいほど遅れて付いてくる")]
+        private float _followSpeed = 11f;
+        [SerializeField, Range(0f, 0.05f), Tooltip("首がゆらゆら揺れる幅（m）")]
+        private float _swayDistance = 0.014f;
+        [SerializeField, Range(0f, 20f), Tooltip("首がゆらゆら揺れる角度（度）")]
+        private float _swayDegrees = 5f;
+
         private Transform _headBone;
+        private Renderer[] _tornRenderers;
+        private ShadowCastingMode[] _shadowModes;
+        private bool _castsShadow = true;
+        private Vector3 _viewpoint;
+        private Quaternion _view = Quaternion.identity;
+        private FaceHold _hold;
+        private Vector3 _heldPosition;
+        private Quaternion _heldRotation = Quaternion.identity;
         private Quaternion _facing;
+        private bool _isPressing;
+        private bool _isHeld;
         private float _roll;
         private float _targetRoll;
         private float _nextSnapTime;
@@ -47,9 +78,24 @@ namespace HeatSeeker.Guest
         /// <summary>裂けた顔を相手に向けるか。falseなら、体の正面を向く。</summary>
         public bool LooksAtTarget { get; set; } = true;
 
+        /// <summary>這いつくばっているか。trueの間は、顔を上げて激しく震える。</summary>
+        public bool IsLying { get; set; }
+
+        /// <summary>顔の向きを変える速さの倍率。ゆっくり振り向かせる時に小さくする。</summary>
+        public float LookSpeedScale { get; set; } = 1f;
+
+        /// <summary>体に付いている時の、頭の場所。</summary>
+        public Vector3 Position => _headBone.position;
+
+        /// <summary>どれだけ相手の前まで伸びているか。0が体に付いた状態、1が伸びきった状態。</summary>
+        public float PressAmount { get; private set; }
+
         private void Awake()
         {
             _headBone = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head);
+            _tornRenderers = _tornHead.GetComponentsInChildren<Renderer>(true);
+            _shadowModes = new ShadowCastingMode[_tornRenderers.Length];
+            for (int i = 0; i < _tornRenderers.Length; i++) _shadowModes[i] = _tornRenderers[i].shadowCastingMode;
             Apply(false);
         }
 
@@ -59,6 +105,21 @@ namespace HeatSeeker.Guest
             if (isTorn == IsTorn) return;
             Apply(isTorn);
         }
+
+        /// <summary>顔を、相手の頭の前まで伸ばす。</summary>
+        /// <param name="viewpoint">相手の頭の位置</param>
+        /// <param name="view">相手の頭の向き。カメラの揺れは含めない。含めると、画面に貼り付いて見える</param>
+        /// <param name="hold">顔の置き方</param>
+        public void HoldBefore(Vector3 viewpoint, Quaternion view, in FaceHold hold)
+        {
+            _viewpoint = viewpoint;
+            _view = view;
+            _hold = hold;
+            _isPressing = true;
+        }
+
+        /// <summary>伸ばすのをやめる。頭は体へ戻る。</summary>
+        public void Release() => _isPressing = false;
 
         private void Apply(bool isTorn)
         {
@@ -82,11 +143,52 @@ namespace HeatSeeker.Guest
 
             Quaternion goal = LooksAtTarget
                 ? Quaternion.LookRotation(_target.position - _headBone.position)
-                : transform.rotation;
-            _facing = Quaternion.Slerp(_facing, goal, 1f - Mathf.Exp(-_lookSpeed * Time.deltaTime));
+                : transform.rotation * Quaternion.Euler(IsLying ? -_lyingFaceUp : 0f, 0f, 0f);
+            _facing = Quaternion.Slerp(_facing, goal, 1f - Mathf.Exp(-_lookSpeed * LookSpeedScale * Time.deltaTime));
             Quaternion rotation = _facing * Quaternion.Euler(Tremble(0f), Tremble(10f), _roll + Tremble(20f));
-            _tornHead.SetPositionAndRotation(_headBone.position + rotation * _offset, rotation);
+            Vector3 position = _headBone.position + rotation * _offset;
+
+            PressAmount = Mathf.MoveTowards(PressAmount, _isPressing ? 1f : 0f, Time.deltaTime / _pressSeconds);
+            if (PressAmount > 0f) BlendToHeld(ref position, ref rotation);
+            else _isHeld = false;
+            SetCastsShadow(PressAmount <= 0f);
+            _tornHead.SetPositionAndRotation(position, rotation);
         }
+
+        // 目の前ではライターに近すぎて、顔に自分の影がまだらに落ちる。表情が崩れるので、影を切る
+        private void SetCastsShadow(bool casts)
+        {
+            if (casts == _castsShadow) return;
+
+            _castsShadow = casts;
+            for (int i = 0; i < _tornRenderers.Length; i++)
+                _tornRenderers[i].shadowCastingMode = casts ? _shadowModes[i] : ShadowCastingMode.Off;
+        }
+
+        private void BlendToHeld(ref Vector3 position, ref Quaternion rotation)
+        {
+            Quaternion toward = _view * Quaternion.Euler(0f, 180f, 0f) * _hold.Tilt;
+            Quaternion facing = toward
+                * Quaternion.Euler(Sway(1.3f) * _swayDegrees, Sway(4.3f) * _swayDegrees, _roll * 0.3f)
+                * Quaternion.Euler(Tremble(0f), Tremble(10f), Tremble(20f));
+            var center = new Vector3(_hold.Aside.x, _hold.Aside.y, _hold.Distance);
+            var sway = new Vector3(Sway(7.3f), Sway(9.3f), Sway(12.3f)) * _swayDistance;
+            Vector3 goal = _viewpoint + _view * (center + sway)
+                - facing * Vector3.Lerp(_lips, _betweenEyes, _hold.Focus);
+
+            // 相手が動いても、顔は少し遅れて付いてくる
+            float follow = 1f - Mathf.Exp(-_followSpeed * Time.deltaTime);
+            bool isFirst = !_isHeld;
+            _isHeld = true;
+            _heldPosition = isFirst ? position : Vector3.Lerp(_heldPosition, goal, follow);
+            _heldRotation = isFirst ? rotation : Quaternion.Slerp(_heldRotation, facing, follow);
+
+            float blend = PressAmount * PressAmount;
+            position = Vector3.Lerp(position, _heldPosition, blend);
+            rotation = Quaternion.Slerp(rotation, _heldRotation, blend);
+        }
+
+        private static float Sway(float seed) => Mathf.PerlinNoise(seed, Time.time * 1.1f) * 2f - 1f;
 
         private void UpdateRoll()
         {
@@ -102,6 +204,7 @@ namespace HeatSeeker.Guest
         }
 
         private float Tremble(float seed) =>
-            (Mathf.PerlinNoise(seed, Time.time * _trembleSpeed) * 2f - 1f) * _trembleDegrees;
+            (Mathf.PerlinNoise(seed, Time.time * _trembleSpeed) * 2f - 1f)
+            * _trembleDegrees * (IsLying ? _lyingTrembleScale : 1f);
     }
 }

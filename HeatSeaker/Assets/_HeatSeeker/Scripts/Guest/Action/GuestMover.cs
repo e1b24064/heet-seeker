@@ -70,6 +70,12 @@ namespace HeatSeeker.Guest
                 transform.rotation, Quaternion.LookRotation(direction), degreesPerSecond * deltaTime);
         }
 
+        /// <summary>向きを変えずに、その分だけずらす。歩ける範囲からは出ない。</summary>
+        public void Slide(Vector3 offset)
+        {
+            if (TryGetReady()) _agent.Move(offset);
+        }
+
         /// <summary>今いる場所から歩いて行ける所を、ランダムに1つ探す。</summary>
         public bool TryFindRandomPoint(float minDistance, float maxDistance, out Vector3 point)
         {

@@ -42,8 +42,9 @@ namespace HeatSeeker.Editor
             {
                 [GuestPose.Stand] = SaveClip(GuestPose.Stand, 1f, Stand),
                 [GuestPose.Glide] = SaveClip(GuestPose.Glide, 0.9f, Glide),
-                [GuestPose.WarmHands] = SaveClip(GuestPose.WarmHands, 4f, WarmHands),
-                [GuestPose.Chase] = SaveClip(GuestPose.Chase, 0.52f, Chase)
+                [GuestPose.WarmHands] = SaveClip(GuestPose.WarmHands, 1f, WarmHands),
+                [GuestPose.Chase] = SaveClip(GuestPose.Chase, 0.52f, Chase),
+                [GuestPose.Grab] = SaveClip(GuestPose.Grab, 1f, Grab)
             };
 
             AnimatorController controller = SaveController(clips);
@@ -67,30 +68,10 @@ namespace HeatSeeker.Editor
             Steps(pose, time, strideDegrees: 17f, kneeDegrees: 28f);
         }
 
+        // 這いつくばる姿勢そのものは、GuestCrawlが骨を直接動かして作る。ここでは指だけを開いておく
         private static void WarmHands(Pose pose, float time)
         {
-            // 火の高さに合わせて屈む。左右の足をずらすと、人形のような左右対称に見えない
-            const float HipHeight = 0.52f;
-            SetLeg(pose, "Left", ahead: 0.14f, HipHeight, extraBend: 0f, footLimit: 0.9f);
-            SetLeg(pose, "Right", ahead: -0.02f, HipHeight, extraBend: 0f, footLimit: 0.9f);
-            pose.Height = 1f - (LegLength - HipHeight);
-
-            // 背中を丸めて、火をのぞき込む
-            pose.Set("Spine Front-Back", -0.25f);
-            pose.Set("Chest Front-Back", -0.25f);
-            pose.Set("UpperChest Front-Back", -0.2f);
-            pose.Set("Neck Nod Down-Up", 0.1f);
-
-            // 肘を体の近くで曲げ、手のひらを火に向ける。左右の高さを少し変える
-            pose.Set("Left Arm Down-Up", -0.38f);
-            pose.Set("Right Arm Down-Up", -0.42f);
-            pose.Both("Arm Front-Back", -0.42f);
-            // 腕を外へひねる。ひねらないと、肘を曲げた時に前腕が内側へ入り、手が交差する
-            pose.Both("Arm Twist In-Out", 0.4f);
-            pose.Set("Left Forearm Stretch", 0.2f);
-            pose.Set("Right Forearm Stretch", 0.12f);
-            pose.Both("Hand Down-Up", 0.32f);
-            // 指は軽く開く。力を入れて反らすと、不自然に見える
+            ArmsDown(pose);
             pose.StretchFingers(0.55f);
         }
 
@@ -108,6 +89,28 @@ namespace HeatSeeker.Editor
             pose.Both("Arm Down-Up", -0.6f);
             pose.Both("Arm Front-Back", 0.55f);
             pose.Both("Forearm Stretch", 0.9f);
+        }
+
+        private static void Grab(Pose pose, float time)
+        {
+            // 片足を前に出して踏ん張り、覆いかぶさる
+            const float HipHeight = 0.8f;
+            SetLeg(pose, "Left", ahead: 0.24f, HipHeight, extraBend: 0f, footLimit: 0.6f);
+            SetLeg(pose, "Right", ahead: -0.2f, HipHeight, extraBend: 0f, footLimit: 0.6f);
+            pose.Height = 1f - (LegLength - HipHeight);
+
+            pose.Set("Spine Front-Back", -0.4f);
+            pose.Set("Chest Front-Back", -0.4f);
+            pose.Set("UpperChest Front-Back", -0.35f);
+
+            // 両肩をつかみに来る。左右の高さを変えて、人形に見えないようにする
+            pose.Set("Left Arm Down-Up", -0.05f);
+            pose.Set("Right Arm Down-Up", -0.2f);
+            pose.Both("Arm Front-Back", -0.5f);
+            pose.Both("Arm Twist In-Out", 0.4f);
+            pose.Set("Left Forearm Stretch", 0.7f);
+            pose.Set("Right Forearm Stretch", 0.6f);
+            pose.StretchFingers(0.35f);
         }
 
         // ---- 部品 ----

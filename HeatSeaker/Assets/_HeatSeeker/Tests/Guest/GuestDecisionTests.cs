@@ -29,7 +29,7 @@ namespace HeatSeeker.Tests.Guest
 
         private void PlayerIs(bool visible)
         {
-            var observation = new PlayerObservation(Vector3.zero, 3f, 0f, !visible, false, 0f);
+            var observation = new PlayerObservation(Vector3.zero, 3f, 3f, 0f, !visible, false, 0f);
             _memory.Write(visible, false, false, observation);
         }
 
