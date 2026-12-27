@@ -18,6 +18,7 @@ namespace HeatSeeker.Player
         private InputAction _move;
         private InputAction _look;
         private InputAction _run;
+        private InputAction _use;
 
         /// <summary>移動。xが左右、yが前後。</summary>
         public Vector2 Move => _move.ReadValue<Vector2>();
@@ -28,12 +29,16 @@ namespace HeatSeeker.Player
         /// <summary>走るキーを押し続けているか。</summary>
         public bool IsRunHeld => _run.IsPressed();
 
+        /// <summary>このフレームで使うキーを押したか。押し続けても1回だけ。</summary>
+        public bool WasUsePressed => _use.WasPressedThisFrame();
+
         private void Awake()
         {
             _map = _controls.FindActionMap(MapName, throwIfNotFound: true);
             _move = _map.FindAction("Move", throwIfNotFound: true);
             _look = _map.FindAction("Look", throwIfNotFound: true);
             _run = _map.FindAction("Run", throwIfNotFound: true);
+            _use = _map.FindAction("Use", throwIfNotFound: true);
         }
 
         private void OnEnable() => _map.Enable();
