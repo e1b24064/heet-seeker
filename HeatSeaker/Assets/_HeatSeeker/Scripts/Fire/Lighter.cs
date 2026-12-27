@@ -39,8 +39,13 @@ namespace HeatSeeker.Fire
             lighterLight.type = LightType.Point;
             lighterLight.color = new Color(1f, 0.62f, 0.3f);
             lighterLight.range = 3.5f;
-            // PSX Shader Kitが光を4分の1に弱めるので、その分強くする
-            lighterLight.intensity = 4f;
+            lighterLight.intensity = 1f;
+
+            // 影がないと、光が壁を抜けて隣の部屋まで届いてしまう
+            lighterLight.shadows = LightShadows.Hard;
+            // 壁に寄った時も影が抜けないように、設定できる一番近い距離から影を作る
+            lighterLight.shadowNearPlane = 0.1f;
+            lighterLight.renderMode = LightRenderMode.ForcePixel;
         }
     }
 }
