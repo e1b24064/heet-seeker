@@ -136,3 +136,7 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Asset Storeの素材は公開しない
+/[Aa]ssets/ThirdParty/PSXShaderKit/
+/[Aa]ssets/ThirdParty/PSXShaderKit.meta
