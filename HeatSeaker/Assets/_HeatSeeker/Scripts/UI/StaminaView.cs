@@ -3,13 +3,21 @@ using UnityEngine.UI;
 
 namespace HeatSeeker.UI
 {
-    /// <summary>画面の左端の、縦に細いスタミナの線。言われた通りに見せるだけで、いつ出すかは決めない。</summary>
+    /// <summary>画面の左下の、縦に長い、長方形のスタミナゲージ。言われた通りに見せるだけで、いつ出すかは決めない。</summary>
     public sealed class StaminaView : MonoBehaviour
     {
         [SerializeField] private CanvasGroup _group;
-        [SerializeField, Tooltip("上の端を動かして、残りを表す線")] private Image _fill;
-        [SerializeField] private Color _color = new Color(0.88f, 0.87f, 0.84f, 0.85f);
-        [SerializeField, Tooltip("使い切って、走れない間")] private Color _exhaustedColor = new Color(0.75f, 0.08f, 0.06f, 0.95f);
+        [SerializeField, Tooltip("緑の液")] private Image _fill;
+
+        [Header("液の絵の中で、空と満タンになる所（下端が0、上端が1）")]
+        [SerializeField, Range(0f, 1f)] private float _emptyAt = 0.019f;
+        [SerializeField, Range(0f, 1f)] private float _fullAt = 0.981f;
+
+        [Header("使い切って、走れない間")]
+        [SerializeField, Tooltip("液の絵に掛ける色。くすませる")] private Color _exhaustedColor = new Color(0.75f, 0.45f, 0.4f);
+        [SerializeField, Min(0f), Tooltip("点滅の速さ（1秒の回数）")] private float _blinksPerSecond = 2.5f;
+
+        [Header("動き")]
         [SerializeField, Min(0.01f), Tooltip("出るのにかかる秒数")] private float _fadeInSeconds = 0.12f;
         [SerializeField, Min(0.01f), Tooltip("消えるのにかかる秒数")] private float _fadeOutSeconds = 0.6f;
 
@@ -21,8 +29,14 @@ namespace HeatSeeker.UI
         /// <param name="isExhausted">使い切って、まだ走れないか</param>
         public void Show(float ratio, bool isExhausted)
         {
-            _fill.rectTransform.anchorMax = new Vector2(1f, ratio);
-            _fill.color = isExhausted ? _exhaustedColor : _color;
+            _fill.fillAmount = Mathf.Lerp(_emptyAt, _fullAt, ratio);
+            _fill.color = isExhausted ? Blink(_exhaustedColor) : Color.white;
+        }
+
+        private Color Blink(Color color)
+        {
+            color.a = Mathf.Repeat(Time.time * _blinksPerSecond, 1f) < 0.5f ? 1f : 0.45f;
+            return color;
         }
 
         private void Update()

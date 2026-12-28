@@ -184,7 +184,7 @@ namespace HeatSeeker.Development
 
             if (_style == null) _style = new GUIStyle(GUI.skin.label) { fontSize = 18 };
             string guest = _guest != null && !_guest.gameObject.activeSelf ? "Guestを戻す" : "Guestを消す";
-            GUI.Label(new Rect(16f, 270f, 1000f, 40f), $"F1 ガレージ　F2 体温100%　F3 体温{ColdPercent:F0}%　F4 {guest}　F5 Guestを呼ぶ　F6 寒い場所", _style);
+            GUI.Label(new Rect(140f, 270f, 1000f, 40f), $"F1 ガレージ　F2 体温100%　F3 体温{ColdPercent:F0}%　F4 {guest}　F5 Guestを呼ぶ　F6 寒い場所", _style);
         }
     }
 }

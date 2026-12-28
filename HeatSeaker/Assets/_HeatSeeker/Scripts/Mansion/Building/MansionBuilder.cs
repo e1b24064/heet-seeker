@@ -111,7 +111,7 @@ namespace HeatSeeker.Mansion
             var cell = new Vector2Int(Mathf.FloorToInt(position.x / RoomCatalog.CellSize),
                 Mathf.FloorToInt(position.z / RoomCatalog.CellSize));
             RoomKind room = (isUpper ? Plan.Upper : Plan.Ground).SpaceAt(cell);
-            GUI.Label(new Rect(16f, 232f, 800f, 50f), $"{(isUpper ? 2 : 1)}階 {room}　シード値：{Plan.Seed}", _style);
+            GUI.Label(new Rect(140f, 232f, 800f, 50f), $"{(isUpper ? 2 : 1)}階 {room}　シード値：{Plan.Seed}", _style);
         }
 #endif
     }

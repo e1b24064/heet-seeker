@@ -1,3 +1,4 @@
+using System.Linq;
 using HeatSeeker.Player;
 using HeatSeeker.Temperature;
 using HeatSeeker.UI;
@@ -8,13 +9,20 @@ using UnityEngine.UI;
 
 namespace HeatSeeker.Editor
 {
-    /// <summary>画面の左上の体温と、左端のスタミナの線を作る。もう一度実行すると、作り直す。</summary>
+    /// <summary>画面の左上に体温計、左下にスタミナゲージを作る。もう一度実行すると、作り直す。</summary>
     public static class StatusMenu
     {
         private const string RootName = "StatusHUD";
-        private const float Margin = 48f;
+        private const string ArtFolder = "Assets/_HeatSeeker/Art/UI/";
+        private const int DigitCount = 3;
 
-        private static readonly Color Behind = new Color(0f, 0f, 0f, 0.45f);
+        // 1920×1080の画面での位置と大きさ。体温計は左上、スタミナは左下の角から測る
+        private static readonly Vector2 ThermometerPosition = new Vector2(36f, -26f);
+        private static readonly Vector2 ThermometerSize = new Vector2(440f, 58f);
+        private static readonly Vector2 StaminaSize = new Vector2(84.5f, 540f);
+        private static readonly Vector2 StaminaPosition = new Vector2(40f, 36f);
+        // 体温計の左端から、丸い所の真ん中まで
+        private const float BulbCenter = 29f;
 
         [MenuItem("HeatSeeker/体温とスタミナの表示を付ける")]
         private static void Place()
@@ -45,22 +53,23 @@ namespace HeatSeeker.Editor
 
         private static void BuildTemperature(GameObject root, PlayerTemperature temperature, PlayerCapture capture, PlayerBrowsing browsing)
         {
-            RectTransform corner = AddCorner(root.transform, "Temperature", new Vector2(0f, 1f), new Vector2(Margin, -36f), new Vector2(170f, 64f));
+            RectTransform corner = AddCorner(root.transform, "Temperature", new Vector2(0f, 1f), ThermometerPosition, ThermometerSize);
             RectTransform body = UiParts.CreateFull(corner, "Body");
+            AddImage(body, "Tube", "ThermometerTube");
+            Image fill = AddImage(body, "Fill", "ThermometerFill");
+            MakeFilled(fill, Image.FillMethod.Horizontal);
+            AddImage(body, "Ticks", "ThermometerTicks");
 
-            Text label = UiParts.AddPlainText(body, "Percent", 38, new Vector2(0f, 8f), new Vector2(170f, 48f), Color.white);
-            label.alignment = TextAnchor.MiddleLeft;
-            // 暖炉の前など、明るい所でも読めるようにする
-            var shadow = label.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.8f);
-            shadow.effectDistance = new Vector2(1.5f, -1.5f);
-            Image fill = AddBar(body, new Vector2(0f, -26f), new Vector2(170f, 5f));
+            RectTransform bulb = UiParts.CreateRect(body, "NumberInBulb", new Vector2(BulbCenter - ThermometerSize.x / 2f, 0f), new Vector2(46f, 23f));
+            RectTransform rightEnd = UiParts.CreateRect(body, "NumberAtEnd", new Vector2(ThermometerSize.x / 2f + 8f, 0f), new Vector2(2f, 30f));
 
             var view = corner.gameObject.AddComponent<TemperatureView>();
             UiParts.Assign(view, "_group", AddGroup(corner));
             UiParts.Assign(view, "_body", body);
-            UiParts.Assign(view, "_label", label);
             UiParts.Assign(view, "_fill", fill);
+            UiParts.Assign(view, "_number", BuildNumber(body));
+            UiParts.Assign(view, "_bulb", bulb);
+            UiParts.Assign(view, "_rightEnd", rightEnd);
 
             var presenter = root.AddComponent<TemperaturePresenter>();
             UiParts.Assign(presenter, "_view", view);
@@ -69,14 +78,28 @@ namespace HeatSeeker.Editor
             UiParts.Assign(presenter, "_browsing", browsing);
         }
 
+        private static DigitLabel BuildNumber(Transform parent)
+        {
+            RectTransform rect = UiParts.CreateRect(parent, "Number", Vector2.zero, Vector2.zero);
+            var label = rect.gameObject.AddComponent<DigitLabel>();
+            Sprite[] sprites = Enumerable.Range(0, 10).Select(digit => LoadSprite($"Digit{digit}")).ToArray();
+            Image[] digits = Enumerable.Range(0, DigitCount)
+                .Select(i => AddImage(UiParts.CreateRect(rect, $"Digit{i}", Vector2.zero, Vector2.zero), sprites[0])).ToArray();
+            AssignList(label, "_sprites", sprites);
+            AssignList(label, "_digits", digits);
+            return label;
+        }
+
         private static void BuildStamina(GameObject root, PlayerMovement movement, PlayerCapture capture)
         {
-            var size = new Vector2(6f, 280f);
-            RectTransform side = AddCorner(root.transform, "Stamina", new Vector2(0f, 0.5f), new Vector2(Margin, 0f), size);
-            Image fill = AddBar(side, Vector2.zero, size);
+            // 逃げながら横目で見るので、大きく出す
+            RectTransform gauge = AddCorner(root.transform, "Stamina", Vector2.zero, StaminaPosition, StaminaSize);
+            AddImage(gauge, "Tube", "StaminaTube");
+            Image fill = AddImage(gauge, "Fill", "StaminaFill");
+            MakeFilled(fill, Image.FillMethod.Vertical);
 
-            var view = side.gameObject.AddComponent<StaminaView>();
-            UiParts.Assign(view, "_group", AddGroup(side));
+            var view = gauge.gameObject.AddComponent<StaminaView>();
+            UiParts.Assign(view, "_group", AddGroup(gauge));
             UiParts.Assign(view, "_fill", fill);
 
             var presenter = root.AddComponent<StaminaPresenter>();
@@ -85,28 +108,32 @@ namespace HeatSeeker.Editor
             UiParts.Assign(presenter, "_capture", capture);
         }
 
-        // 画面の端から測って置く
-        private static RectTransform AddCorner(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size)
+        /// <param name="corner">測り始める画面の角。(0, 1)が左上、(0, 0)が左下</param>
+        private static RectTransform AddCorner(Transform parent, string name, Vector2 corner, Vector2 position, Vector2 size)
         {
             RectTransform rect = UiParts.CreateRect(parent, name, position, size);
-            rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+            rect.anchorMin = rect.anchorMax = rect.pivot = corner;
             rect.anchoredPosition = position;
             return rect;
         }
 
-        /// <returns>残りに合わせて、端を動かす線</returns>
-        private static Image AddBar(Transform parent, Vector2 position, Vector2 size)
-        {
-            RectTransform back = UiParts.CreateRect(parent, "Bar", position, size);
-            AddImage(back).color = Behind;
-            return AddImage(UiParts.CreateFull(back, "Fill"));
-        }
+        private static Image AddImage(Transform parent, string name, string file) =>
+            AddImage(UiParts.CreateFull(parent, name), LoadSprite(file));
 
-        private static Image AddImage(RectTransform rect)
+        private static Image AddImage(RectTransform rect, Sprite sprite)
         {
             var image = rect.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
             image.raycastTarget = false;
             return image;
+        }
+
+        // 左か下から、残りの分だけを見せる
+        private static void MakeFilled(Image image, Image.FillMethod method)
+        {
+            image.type = Image.Type.Filled;
+            image.fillMethod = method;
+            image.fillOrigin = 0;
         }
 
         private static CanvasGroup AddGroup(RectTransform rect)
@@ -114,6 +141,28 @@ namespace HeatSeeker.Editor
             var group = rect.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             return group;
+        }
+
+        private static Sprite LoadSprite(string file)
+        {
+            string path = $"{ArtFolder}{file}.png";
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            // 小さい画面でも、縁が欠けないようにする
+            importer.mipmapEnabled = true;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        private static void AssignList(Object target, string field, Object[] values)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty list = serialized.FindProperty(field);
+            list.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

@@ -20,7 +20,7 @@ namespace HeatSeeker.Guest
 
             GuestMemory memory = _perception.Memory;
             string text = $"Guest：{Describe(memory)}\n距離：{memory.PlayerDistance:F1}m　高さ：{transform.position.y:F2}m";
-            GUI.Label(new Rect(16f, 130f, 600f, 100f), text, _style);
+            GUI.Label(new Rect(140f, 130f, 600f, 100f), text, _style);
         }
 
         private static string Describe(GuestMemory memory)

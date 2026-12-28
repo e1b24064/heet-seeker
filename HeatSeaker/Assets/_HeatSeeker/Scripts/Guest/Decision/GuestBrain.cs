@@ -56,7 +56,7 @@ namespace HeatSeeker.Guest
         private void OnGUI()
         {
             if (_style == null) _style = new GUIStyle(GUI.skin.label) { fontSize = 24 };
-            GUI.Label(new Rect(16f, 198f, 600f, 50f), $"行動：{_decision.Current}", _style);
+            GUI.Label(new Rect(140f, 198f, 600f, 50f), $"行動：{_decision.Current}", _style);
         }
 #endif
     }
