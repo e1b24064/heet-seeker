@@ -37,6 +37,9 @@ namespace HeatSeeker.Player
         /// <summary>スタミナの残り。0〜1。息切れの音などで使う。</summary>
         public float StaminaRatio => _stamina.Ratio;
 
+        /// <summary>スタミナを使い切って、まだ走れないか。</summary>
+        public bool IsExhausted => _stamina.IsExhausted;
+
         /// <summary>今、実際に走っているか。</summary>
         public bool IsRunning { get; private set; }
 

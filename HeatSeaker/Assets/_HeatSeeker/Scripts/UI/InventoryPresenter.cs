@@ -31,8 +31,7 @@ namespace HeatSeeker.UI
 
         private void ShowTemperature()
         {
-            // 0%と出るのは、凍死した時だけにする
-            int percent = Mathf.CeilToInt(_temperature.Percent);
+            int percent = _temperature.WholePercent;
             if (percent == _percent) return;
 
             _percent = percent;

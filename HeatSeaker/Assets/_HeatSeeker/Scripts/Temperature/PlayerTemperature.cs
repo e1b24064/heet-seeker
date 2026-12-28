@@ -29,6 +29,9 @@ namespace HeatSeeker.Temperature
         /// <summary>今の体温。0〜100。</summary>
         public float Percent => _temperature.Percent;
 
+        /// <summary>画面に出す、整数の体温。0になるのは、凍死した時だけ。</summary>
+        public int WholePercent => Mathf.CeilToInt(_temperature.Percent);
+
         /// <summary>凍死したか。</summary>
         public bool IsFrozen => _temperature.IsFrozen;
 
@@ -58,17 +61,5 @@ namespace HeatSeeker.Temperature
             Debug.Log("凍死した", this);
             Frozen?.Invoke();
         }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private GUIStyle _style;
-
-        // 冷えを伝える画面と音（#24）ができるまで、数字で出す。開発用で、完成版には出ない
-        private void OnGUI()
-        {
-            if (_style == null) _style = new GUIStyle(GUI.skin.label) { fontSize = 24 };
-            string cold = ColdAir.LossPerSecondAt(transform.position) > 0f ? "　冷気の中" : string.Empty;
-            GUI.Label(new Rect(16f, 152f, 600f, 50f), $"体温：{Percent:F0}%{cold}", _style);
-        }
-#endif
     }
 }
