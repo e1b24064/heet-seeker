@@ -9,8 +9,10 @@ namespace HeatSeeker.Core
         public const float MinSensitivity = 0.2f;
         public const float MaxSensitivity = 3f;
         // 明るくしすぎると、火を点けなくても遊べてしまう
-        public const float MinBrightness = 0.7f;
-        public const float MaxBrightness = 1.6f;
+        public const float MinBrightness = 0.3f;
+        public const float MaxBrightness = 1.1f;
+        // つまみの真ん中を、遊んでほしい暗さにする
+        private const float DefaultBrightness = (MinBrightness + MaxBrightness) / 2f;
 
         private const string VolumeKey = "settings.volume";
         private const string SensitivityKey = "settings.sensitivity";
@@ -40,14 +42,14 @@ namespace HeatSeeker.Core
         /// <summary>火を消した時の明るさの倍率。</summary>
         public static float Brightness
         {
-            get => Read(ref _brightness, BrightnessKey, MinBrightness, MaxBrightness);
+            get => Read(ref _brightness, BrightnessKey, MinBrightness, MaxBrightness, DefaultBrightness);
             set => Write(ref _brightness, BrightnessKey, value, MinBrightness, MaxBrightness);
         }
 
-        // 毎フレーム読まれるので、保存先から読むのは初めの1回だけにする。どれも、初めは1
-        private static float Read(ref float? cache, string key, float min, float max)
+        // 毎フレーム読まれるので、保存先から読むのは初めの1回だけにする
+        private static float Read(ref float? cache, string key, float min, float max, float initial = 1f)
         {
-            if (cache == null) cache = Mathf.Clamp(PlayerPrefs.GetFloat(key, 1f), min, max);
+            if (cache == null) cache = Mathf.Clamp(PlayerPrefs.GetFloat(key, initial), min, max);
             return cache.Value;
         }
 
