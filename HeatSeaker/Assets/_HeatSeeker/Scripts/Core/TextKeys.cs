@@ -26,6 +26,11 @@ namespace HeatSeeker.Core
         public const string Escaped = "snowcat.escaped";
         public const string GameTitle = "flow.title";
         public const string IntroPlaceholder = "flow.intro";
+        public const string SpeakerBob = "speaker.bob";
+        public const string SpeakerDaniel = "speaker.daniel";
+        public const string SkipHint = "flow.skip";
+        /// <summary>導入のセリフ。後ろに、2桁の番号が付く。</summary>
+        public const string IntroLinePrefix = "intro.line.";
         public const string GameOver = "flow.gameOver";
         public const string PressAnyKey = "flow.pressAnyKey";
         public const string PauseTitle = "pause.title";

@@ -80,8 +80,8 @@ namespace HeatSeeker.Flow
 
         private void Update()
         {
-            // タイトルでは、メニューで選んでもらう
-            if (_isChanging || Flow.Phase == GamePhase.Playing || Flow.Phase == GamePhase.Title) return;
+            // タイトルではメニューで選んでもらい、導入は会話が終わってから進む
+            if (_isChanging || (Flow.Phase != GamePhase.Frozen && Flow.Phase != GamePhase.Escaped)) return;
             if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) Flow.Advance();
         }
 

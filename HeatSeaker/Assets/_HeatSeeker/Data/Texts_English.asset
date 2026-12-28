@@ -121,3 +121,49 @@ MonoBehaviour:
     Text: So sleepy...
   - Key: cold.nothing
     Text: .....
+  - Key: speaker.bob
+    Text: Bob
+  - Key: speaker.daniel
+    Text: Daniel
+  - Key: flow.skip
+    Text: '[Hold Space] Skip'
+  - Key: intro.line.01
+    Text: You awake, Cole?
+  - Key: intro.line.02
+    Text: Say something. This road's putting me to sleep.
+  - Key: intro.line.03
+    Text: How much farther?
+  - Key: intro.line.04
+    Text: Ten minutes. If there's still a road.
+  - Key: intro.line.05
+    Text: Midnight, in this. All for one old man who won't pick up his phone.
+  - Key: intro.line.06
+    Text: Voss.
+  - Key: intro.line.07
+    Text: The great Mr. Voss. Called the office this afternoon. Line went dead halfway
+      through.
+  - Key: intro.line.08
+    Text: Storm took the line down.
+  - Key: intro.line.09
+    Text: That's what the office said. Funny thing, though.
+  - Key: intro.line.10
+    Text: The girl who took the call said she heard this... I don't know. Like teeth
+      chattering, or something.
+  - Key: intro.line.11
+    Text: So he was cold.
+  - Key: intro.line.12
+    Text: That's what I said. But she swears Voss was talking the whole time.
+  - Key: intro.line.13
+    Text: You know what they say about that house?
+  - Key: intro.line.14
+    Text: No.
+  - Key: intro.line.15
+    Text: People go up there. Guests. Caretakers. Not all of them come back down.
+  - Key: intro.line.16
+    Text: People get lost in the snow.
+  - Key: intro.line.17
+    Text: Yeah. That's probably all it is.
+  - Key: intro.line.18
+    Text: Still wouldn't catch me spending the night up there.
+  - Key: intro.line.19
+    Text: Thanks, Bob.

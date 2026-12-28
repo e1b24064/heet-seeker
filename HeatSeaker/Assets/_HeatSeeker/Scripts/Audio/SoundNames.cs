@@ -75,6 +75,10 @@ namespace HeatSeeker.Audio
         public const string GrabRip = "Grab_Rip";
         public const string GrabGulp = "Grab_Gulp";
 
+        public const string CarInterior = "Intro_Car";
+        public const string SmokeLight = "Intro_Smoke_Light";
+        public const string SmokeExhale = "Intro_Smoke_Exhale";
+
         public const string MenuMove = "UI_Move";
         public const string MenuSubmit = "UI_Submit";
         public const string HandMenu = "UI_Hand";

@@ -156,23 +156,33 @@ namespace HeatSeeker.Editor
                 AssetDatabase.CreateAsset(table, TextPath);
             }
 
+            WriteTexts(table, English, overwrites: false);
+            return table;
+        }
+
+        /// <summary>文章の一覧に書き足す。</summary>
+        /// <param name="overwrites">すでにある文章も、書き直すか</param>
+        internal static void WriteTexts(TextTable table, Dictionary<string, string> texts, bool overwrites = true)
+        {
             var serialized = new SerializedObject(table);
             SerializedProperty entries = serialized.FindProperty("_entries");
-            var written = new HashSet<string>();
+            var written = new Dictionary<string, int>();
             for (int i = 0; i < entries.arraySize; i++)
-                written.Add(entries.GetArrayElementAtIndex(i).FindPropertyRelative("Key").stringValue);
+                written[entries.GetArrayElementAtIndex(i).FindPropertyRelative("Key").stringValue] = i;
 
-            foreach (KeyValuePair<string, string> text in English)
+            foreach (KeyValuePair<string, string> text in texts)
             {
-                if (written.Contains(text.Key)) continue;
-                entries.arraySize++;
-                SerializedProperty entry = entries.GetArrayElementAtIndex(entries.arraySize - 1);
-                entry.FindPropertyRelative("Key").stringValue = text.Key;
-                entry.FindPropertyRelative("Text").stringValue = text.Value;
+                if (!written.TryGetValue(text.Key, out int index))
+                {
+                    index = entries.arraySize;
+                    entries.arraySize++;
+                    entries.GetArrayElementAtIndex(index).FindPropertyRelative("Key").stringValue = text.Key;
+                }
+                else if (!overwrites) continue;
+                entries.GetArrayElementAtIndex(index).FindPropertyRelative("Text").stringValue = text.Value;
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
-            return table;
         }
 
         private static void Assign(Object target, string field, Object value)
