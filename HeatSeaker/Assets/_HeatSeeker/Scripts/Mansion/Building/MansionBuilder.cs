@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
 using HeatSeeker.Escape;
+using HeatSeeker.Notes;
 using HeatSeeker.Player;
 using HeatSeeker.Temperature;
 using UnityEngine;
@@ -21,6 +23,9 @@ namespace HeatSeeker.Mansion
         [Header("アイテムの数")]
         [SerializeField, Range(0, 6)] private int _firewoodCount = 4;
         [SerializeField, Range(0, 6), Tooltip("体温が満タンまで戻るので、めったに見つからない数にする")] private int _canCount = 1;
+        [Header("メモ")]
+        [SerializeField, Tooltip("Data/Notes_（言語）を入れる")] private TextAsset _notes;
+        [SerializeField, Range(0, 8), Tooltip("1回に置く枚数。読んでいない物から置く")] private int _noteCount = 3;
         [Space]
         [SerializeField] private Transform _player;
         [SerializeField] private Transform _guest;
@@ -36,13 +41,22 @@ namespace HeatSeeker.Mansion
             FloorBuilder upper = BuildFloor("Upper", Plan.Upper, isGround: false);
             SetUpEscape(ground.BuildGarage());
 
-            var placer = new ItemPlacer(_parts.Items, Plan.Seed);
-            PlannedItem[] items = ItemPlanner.Create(Plan.Seed, _firewoodCount, _canCount).ToArray();
-            placer.Place(items, ground.PlaceFurniture(FurniturePlanner.Create(Plan.Ground, Plan.Seed)));
-            placer.Place(items, upper.PlaceFurniture(FurniturePlanner.Create(Plan.Upper, Plan.Seed)));
+            ILookup<RoomKind, ItemSpot> groundSpots = ground.PlaceFurniture(FurniturePlanner.Create(Plan.Ground, Plan.Seed));
+            ILookup<RoomKind, ItemSpot> upperSpots = upper.PlaceFurniture(FurniturePlanner.Create(Plan.Upper, Plan.Seed));
+            List<PlannedItem> items = ItemPlanner.Create(Plan.Seed, _firewoodCount, _canCount);
+            List<PlannedNote> notes = PlanNotes(items);
+            var placer = new ItemPlacer(_parts, Plan.Seed);
+            placer.Place(items, notes, groundSpots);
+            placer.Place(items, notes, upperSpots);
             PlaceCharacters();
             // 作ったばかりの当たり判定は、次の物理の計算まで元の場所にある。歩ける範囲を作る前に反映する
             Physics.SyncTransforms();
+        }
+
+        private List<PlannedNote> PlanNotes(IReadOnlyCollection<PlannedItem> items)
+        {
+            List<int> unread = NoteRecord.FindUnread(NoteBook.Parse(_notes.text).Count);
+            return NotePlanner.Create(Plan.Seed, unread, _noteCount, items);
         }
 
         private FloorBuilder BuildFloor(string floorName, FloorPlan plan, bool isGround)

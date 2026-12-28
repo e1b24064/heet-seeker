@@ -26,6 +26,9 @@ namespace HeatSeeker.Mansion
         private readonly Random _random;
         private readonly List<PlannedItem> _items = new List<PlannedItem>();
 
+        /// <summary>物を置ける部屋の全部。</summary>
+        internal static IReadOnlyList<RoomKind> Rooms => AllRooms;
+
         private ItemPlanner(int seed) => _random = new Random(seed);
 
         /// <param name="firewoodCount">薪の数</param>
@@ -65,9 +68,15 @@ namespace HeatSeeker.Mansion
             _items.AddRange(rooms.Take(count).Select(room => new PlannedItem(kind, room)));
         }
 
-        private int CountIn(RoomKind room) => _items.Count(item => item.Room == room);
+        private int CountIn(RoomKind room) => CountIn(room, _items);
 
-        private bool HasSpace(RoomKind room) => CountIn(room) < (room == RoomKind.Bathroom ? 1 : MaxPerRoom);
+        private bool HasSpace(RoomKind room) => HasSpace(room, _items);
+
+        /// <summary>その部屋に、もう1つ物を置けるか。</summary>
+        internal static bool HasSpace(RoomKind room, IEnumerable<PlannedItem> items) =>
+            CountIn(room, items) < (room == RoomKind.Bathroom ? 1 : MaxPerRoom);
+
+        private static int CountIn(RoomKind room, IEnumerable<PlannedItem> items) => items.Count(item => item.Room == room);
 
         // 始まりの部屋に置くと、すぐ見つかってしまう
         private static bool CanHide(RoomKind room) => room != RoomKind.EntranceHall;

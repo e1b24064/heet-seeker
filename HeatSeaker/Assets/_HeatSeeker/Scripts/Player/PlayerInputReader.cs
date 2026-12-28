@@ -27,26 +27,34 @@ namespace HeatSeeker.Player
         /// <summary>trueの間は、もがく以外の操作を受け付けない。</summary>
         public bool IsLocked { get; set; }
 
+        /// <summary>メモを読んでいるか。trueの間は、見回すことしかできない。</summary>
+        public bool IsReading { get; set; }
+
+        /// <summary>このフレームで、メモを閉じるキーを押したか。歩き出しても閉じるので、すぐに逃げられる。</summary>
+        public bool WasStopReadingPressed => _move.WasPressedThisFrame() || _use.WasPressedThisFrame();
+
+        private bool IsBusy => IsLocked || IsReading;
+
         /// <summary>移動。xが左右、yが前後。</summary>
-        public Vector2 Move => IsLocked ? Vector2.zero : _move.ReadValue<Vector2>();
+        public Vector2 Move => IsBusy ? Vector2.zero : _move.ReadValue<Vector2>();
 
         /// <summary>このフレームでマウスが動いた量。</summary>
         public Vector2 Look => IsLocked ? Vector2.zero : _look.ReadValue<Vector2>();
 
         /// <summary>走るキーを押し続けているか。</summary>
-        public bool IsRunHeld => !IsLocked && _run.IsPressed();
+        public bool IsRunHeld => !IsBusy && _run.IsPressed();
 
         /// <summary>このフレームでしゃがむキーを押したか。</summary>
-        public bool WasCrouchPressed => !IsLocked && _crouch.WasPressedThisFrame();
+        public bool WasCrouchPressed => !IsBusy && _crouch.WasPressedThisFrame();
 
         /// <summary>このフレームで使うキーを押したか。押し続けても1回だけ。</summary>
-        public bool WasUsePressed => !IsLocked && _use.WasPressedThisFrame();
+        public bool WasUsePressed => !IsBusy && _use.WasPressedThisFrame();
 
         /// <summary>使うキーを押し続けているか。押したフレームも含む。</summary>
-        public bool IsUseHeld => !IsLocked && _use.IsPressed();
+        public bool IsUseHeld => !IsBusy && _use.IsPressed();
 
         /// <summary>このフレームで置くキーを押したか。</summary>
-        public bool WasPlacePressed => !IsLocked && _place.WasPressedThisFrame();
+        public bool WasPlacePressed => !IsBusy && _place.WasPressedThisFrame();
 
         /// <summary>このフレームでマウスが動いた量。IsLockedの間も読める。</summary>
         public Vector2 StruggleLook => _look.ReadValue<Vector2>();
@@ -78,7 +86,7 @@ namespace HeatSeeker.Player
         {
             for (index = 0; index < _slots.Length; index++)
             {
-                if (!IsLocked && _slots[index].WasPressedThisFrame()) return true;
+                if (!IsBusy && _slots[index].WasPressedThisFrame()) return true;
             }
             return false;
         }

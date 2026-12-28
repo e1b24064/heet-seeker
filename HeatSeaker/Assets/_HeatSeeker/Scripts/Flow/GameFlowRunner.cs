@@ -38,6 +38,9 @@ namespace HeatSeeker.Flow
         /// <summary>遊んでいる途中で、止めてもよい時か。</summary>
         public bool CanPause => Flow != null && Flow.Phase == GamePhase.Playing && !_isChanging;
 
+        /// <summary>タイトルで、メニューを選べる時か。</summary>
+        public bool IsAtTitle => Flow != null && Flow.Phase == GamePhase.Title && !_isChanging;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Appear()
         {
@@ -70,7 +73,8 @@ namespace HeatSeeker.Flow
 
         private void Update()
         {
-            if (_isChanging || Flow.Phase == GamePhase.Playing) return;
+            // タイトルでは、メニューで選んでもらう
+            if (_isChanging || Flow.Phase == GamePhase.Playing || Flow.Phase == GamePhase.Title) return;
             if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) Flow.Advance();
         }
 

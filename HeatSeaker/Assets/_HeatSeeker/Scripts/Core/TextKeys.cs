@@ -38,6 +38,11 @@ namespace HeatSeeker.Core
         public const string Sensitivity = "settings.sensitivity";
         public const string Brightness = "settings.brightness";
         public const string Back = "settings.back";
+        public const string StartGame = "menu.start";
+        public const string Notes = "menu.notes";
+        public const string QuitGame = "menu.quit";
+        public const string ReadNote = "note.read";
+        public const string NoteHint = "note.hint";
         public const string Frozen = "ice.frozen";
         public const string Melt = "ice.melt";
     }

@@ -46,5 +46,49 @@ namespace HeatSeeker.Tests.Flow
 
             Assert.That(_menu.Page == PausePage.Main, Is.True);
         }
+
+        [Test]
+        public void タイトルではEscを押しても閉じない()
+        {
+            _menu.OpenTitle();
+            _menu.Toggle(canOpen: false);
+
+            Assert.That(_menu.Page == PausePage.Title, Is.True);
+        }
+
+        [Test]
+        public void タイトルから開いた設定はタイトルに戻る()
+        {
+            _menu.OpenTitle();
+            _menu.OpenSettings();
+            _menu.Back();
+
+            Assert.That(_menu.Page == PausePage.Title, Is.True);
+        }
+
+        [Test]
+        public void メモを閉じると一覧に戻りもう一度で最初の画面に戻る()
+        {
+            _menu.Toggle(canOpen: true);
+            _menu.OpenNotes();
+            _menu.OpenNote(2);
+            _menu.Back();
+            Assert.That(_menu.Page == PausePage.Notes, Is.True);
+
+            _menu.Back();
+            Assert.That(_menu.Page == PausePage.Main, Is.True);
+        }
+
+        [Test]
+        public void タイトルを出た後のポーズはポーズの画面に戻る()
+        {
+            _menu.OpenTitle();
+            _menu.Close();
+            _menu.Toggle(canOpen: true);
+            _menu.OpenNotes();
+            _menu.Back();
+
+            Assert.That(_menu.Page == PausePage.Main, Is.True);
+        }
     }
 }

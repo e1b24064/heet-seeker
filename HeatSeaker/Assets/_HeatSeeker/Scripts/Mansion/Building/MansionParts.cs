@@ -2,6 +2,7 @@ using System;
 using HeatSeeker.Escape;
 using HeatSeeker.Fire;
 using HeatSeeker.Items;
+using HeatSeeker.Notes;
 using UnityEngine;
 
 namespace HeatSeeker.Mansion
@@ -32,6 +33,7 @@ namespace HeatSeeker.Mansion
 
         [Header("アイテム")]
         public ItemData[] Items = Array.Empty<ItemData>();
+        public WorldNote Note;
 
         /// <summary>扉のない出入り口ではnull。</summary>
         public GameObject DoorOf(DoorKind kind)

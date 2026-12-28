@@ -1,0 +1,122 @@
+using HeatSeeker.Core;
+using HeatSeeker.UI;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HeatSeeker.Editor
+{
+    /// <summary>画面の文字、ボタン、つまみを作る。位置は、どれも親の真ん中から測る。</summary>
+    internal static class UiParts
+    {
+        public static readonly Color Pale = new Color(0.8f, 0.82f, 0.85f);
+        private static readonly Color Dim = new Color(0.5f, 0.52f, 0.56f);
+        private static readonly Color Faint = new Color(0.25f, 0.26f, 0.28f);
+        private static readonly Color Blood = new Color(0.75f, 0.08f, 0.06f);
+
+        /// <summary>文章の一覧から取り出した文字を出す。</summary>
+        public static Text AddText(Transform parent, TextTable texts, string key, int size, Vector2 position, Color color)
+        {
+            Text text = AddPlainText(parent, key, size, position, new Vector2(1400f, 120f), color);
+            var localized = text.gameObject.AddComponent<LocalizedText>();
+            var serialized = new SerializedObject(localized);
+            serialized.FindProperty("_texts").objectReferenceValue = texts;
+            serialized.FindProperty("_key").stringValue = key;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return text;
+        }
+
+        /// <summary>中身を後から入れる文字。</summary>
+        public static Text AddPlainText(Transform parent, string name, int fontSize, Vector2 position, Vector2 size, Color color)
+        {
+            RectTransform rect = CreateRect(parent, name, position, size);
+            var text = rect.gameObject.AddComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = fontSize;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = color;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        /// <summary>文字だけのボタン。選んでいる間は血の色になる。</summary>
+        public static Button AddButton(Transform parent, TextTable texts, string key, float y)
+        {
+            Text label = AddText(parent, texts, key, 38, new Vector2(0f, y), Color.white);
+            label.rectTransform.sizeDelta = new Vector2(560f, 70f);
+            return MakeButton(label);
+        }
+
+        public static Button MakeButton(Text label)
+        {
+            label.raycastTarget = true;
+            var button = label.gameObject.AddComponent<Button>();
+            button.targetGraphic = label;
+            button.colors = CreateColors();
+            return button;
+        }
+
+        public static Slider AddSlider(Transform parent, TextTable texts, string key, float y)
+        {
+            Text label = AddText(parent, texts, key, 32, new Vector2(-260f, y), Pale);
+            label.rectTransform.sizeDelta = new Vector2(440f, 60f);
+            label.alignment = TextAnchor.MiddleRight;
+
+            RectTransform root = CreateRect(parent, key + "Slider", new Vector2(220f, y), new Vector2(400f, 40f));
+            // 線は細いので、周りを押しても動かせるように見えない板を敷く
+            root.gameObject.AddComponent<Image>().color = Color.clear;
+            RectTransform line = CreateRect(root, "Line", Vector2.zero, new Vector2(400f, 4f));
+            line.gameObject.AddComponent<Image>().color = Dim;
+
+            // つまみが端で飛び出さないよう、動く範囲を少し内側にする
+            RectTransform area = CreateFull(root, "HandleArea");
+            area.sizeDelta = new Vector2(-16f, 0f);
+            RectTransform handle = CreateRect(area, "Handle", Vector2.zero, new Vector2(16f, 0f));
+            var image = handle.gameObject.AddComponent<Image>();
+
+            var slider = root.gameObject.AddComponent<Slider>();
+            slider.handleRect = handle;
+            slider.targetGraphic = image;
+            slider.colors = CreateColors();
+            return slider;
+        }
+
+        public static RectTransform CreateRect(Transform parent, string name, Vector2 position, Vector2 size)
+        {
+            var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            return rect;
+        }
+
+        /// <summary>親と同じ大きさに広げる。</summary>
+        public static RectTransform CreateFull(Transform parent, string name)
+        {
+            RectTransform rect = CreateRect(parent, name, Vector2.zero, Vector2.zero);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            return rect;
+        }
+
+        public static void Assign(Object target, string field, Object value)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static ColorBlock CreateColors()
+        {
+            ColorBlock colors = ColorBlock.defaultColorBlock;
+            colors.normalColor = Dim;
+            colors.highlightedColor = Pale;
+            colors.selectedColor = Blood;
+            colors.pressedColor = Color.white;
+            colors.disabledColor = Faint;
+            colors.fadeDuration = 0.08f;
+            return colors;
+        }
+    }
+}

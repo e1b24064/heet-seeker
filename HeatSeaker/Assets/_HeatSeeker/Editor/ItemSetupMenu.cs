@@ -219,15 +219,19 @@ namespace HeatSeeker.Editor
             {
                 Transform old = root.transform.Find(GlowName);
                 if (old != null) Object.DestroyImmediate(old.gameObject);
-
-                var glow = root.AddComponent<ItemGlow>();
-                Assign(glow, "_light", CreateGlowLight(root));
-                var serialized = new SerializedObject(glow);
-                serialized.FindProperty("_color").colorValue = color;
-                serialized.ApplyModifiedPropertiesWithoutUndo();
+                AddGlow(root, color);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        internal static void AddGlow(GameObject root, Color color)
+        {
+            var glow = root.AddComponent<ItemGlow>();
+            Assign(glow, "_light", CreateGlowLight(root));
+            var serialized = new SerializedObject(glow);
+            serialized.FindProperty("_color").colorValue = color;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static Light CreateGlowLight(GameObject root)

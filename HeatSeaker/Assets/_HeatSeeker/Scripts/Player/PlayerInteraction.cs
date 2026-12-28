@@ -33,7 +33,8 @@ namespace HeatSeeker.Player
         {
             IInteractable target = FindTarget();
             bool canInteract = target != null && target.CanInteract(_items);
-            Focus = FindFocus(target, canInteract);
+            // 読んでいる間は何も使えないので、操作の表示も消す
+            Focus = _input.IsReading ? default : FindFocus(target, canInteract);
 
             // 缶を温め終わった時に、押したままのキーで続けて飲み始めないようにする
             if (!_input.IsUseHeld || canInteract) _isUsingHand = false;

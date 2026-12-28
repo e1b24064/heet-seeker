@@ -98,6 +98,8 @@ namespace HeatSeeker.Editor
             Assign(builder, "_parts.Shutter", LoadOrCreatePrefab("BrokenShutter", ShutterModel.Build));
             AssignFurniture(builder);
             AssignItems(builder, items.Values);
+            Assign(builder, "_parts.Note", NoteMenu.LoadOrCreatePrefab());
+            Assign(builder, "_notes", NoteMenu.LoadTexts());
         }
 
         private static GameObject BuildSnowcat()

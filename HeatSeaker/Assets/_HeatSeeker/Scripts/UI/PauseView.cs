@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace HeatSeeker.UI
 {
     /// <summary>
-    /// ポーズ画面の見た目。押されたボタンと動かされたつまみを伝えるだけで、何が起きるかは決めない。
+    /// タイトルとポーズの画面の見た目。押されたボタンと動かされたつまみを伝えるだけで、何が起きるかは決めない。
     /// マウスでも、矢印キーとEnterでも選べる。
     /// </summary>
     [RequireComponent(typeof(EventSystem))]
@@ -17,9 +17,19 @@ namespace HeatSeeker.UI
     {
         [SerializeField, Tooltip("後ろを暗くする板。全部の画面の親")] private GameObject _root;
 
-        [Header("最初の画面")]
+        [SerializeField, Tooltip("後ろを暗くする板の色")] private Image _backdrop;
+
+        [Header("タイトル")]
+        [SerializeField] private GameObject _titlePage;
+        [SerializeField] private Button _start;
+        [SerializeField] private Button _titleNotes;
+        [SerializeField] private Button _titleSettings;
+        [SerializeField] private Button _quit;
+
+        [Header("ポーズの最初の画面")]
         [SerializeField] private GameObject _mainPage;
         [SerializeField] private Button _continue;
+        [SerializeField] private Button _notes;
         [SerializeField] private Button _settings;
         [SerializeField] private Button _title;
 
@@ -35,9 +45,19 @@ namespace HeatSeeker.UI
         [SerializeField] private Button _cancel;
         [SerializeField] private Button _confirm;
 
+        [Header("メモの一覧")]
+        [SerializeField] private GameObject _notesPage;
+        [SerializeField, Tooltip("メモの順番に並べる")] private Button[] _noteButtons;
+        [SerializeField] private Button _notesBack;
+
         private EventSystem _events;
 
+        public event Action StartClicked;
+        public event Action QuitClicked;
         public event Action ContinueClicked;
+        public event Action NotesClicked;
+        /// <summary>押されたメモの番号。0から数える。</summary>
+        public event Action<int> NoteClicked;
         public event Action SettingsClicked;
         public event Action TitleClicked;
         public event Action BackClicked;
@@ -51,12 +71,24 @@ namespace HeatSeeker.UI
             _events = GetComponent<EventSystem>();
             SetUpInput();
 
+            _start.onClick.AddListener(() => StartClicked?.Invoke());
+            _titleNotes.onClick.AddListener(() => NotesClicked?.Invoke());
+            _titleSettings.onClick.AddListener(() => SettingsClicked?.Invoke());
+            _quit.onClick.AddListener(() => QuitClicked?.Invoke());
             _continue.onClick.AddListener(() => ContinueClicked?.Invoke());
+            _notes.onClick.AddListener(() => NotesClicked?.Invoke());
             _settings.onClick.AddListener(() => SettingsClicked?.Invoke());
             _title.onClick.AddListener(() => TitleClicked?.Invoke());
             _back.onClick.AddListener(() => BackClicked?.Invoke());
             _cancel.onClick.AddListener(() => BackClicked?.Invoke());
             _confirm.onClick.AddListener(() => ConfirmClicked?.Invoke());
+
+            _notesBack.onClick.AddListener(() => BackClicked?.Invoke());
+            for (int i = 0; i < _noteButtons.Length; i++)
+            {
+                int number = i;
+                _noteButtons[i].onClick.AddListener(() => NoteClicked?.Invoke(number));
+            }
 
             SetUpSlider(_volume, 0f, 1f, value => VolumeChanged?.Invoke(value));
             SetUpSlider(_sensitivity, GameSettings.MinSensitivity, GameSettings.MaxSensitivity, value => SensitivityChanged?.Invoke(value));
@@ -64,12 +96,16 @@ namespace HeatSeeker.UI
         }
 
         /// <summary>画面を切り替える。Closedなら全部隠す。</summary>
-        public void Show(PausePage page)
+        /// <param name="isAtTitle">タイトルから開いているか</param>
+        public void Show(PausePage page, bool isAtTitle)
         {
             _root.SetActive(page != PausePage.Closed);
+            _backdrop.color = new Color(0f, 0f, 0f, BackdropAlpha(page, isAtTitle));
+            _titlePage.SetActive(page == PausePage.Title);
             _mainPage.SetActive(page == PausePage.Main);
             _settingsPage.SetActive(page == PausePage.Settings);
             _confirmPage.SetActive(page == PausePage.ConfirmTitle);
+            _notesPage.SetActive(page == PausePage.Notes);
 
             // キーだけで選べるように、初めの1つを選んでおく。確認では、間違えて押しても戻れる方にする
             _events.SetSelectedGameObject(null);
@@ -85,11 +121,33 @@ namespace HeatSeeker.UI
             _brightness.SetValueWithoutNotify(brightness);
         }
 
+        /// <summary>メモの一覧に、題名を並べる。</summary>
+        /// <param name="titles">メモの順番に並べた題名。まだ見つけていない物はnull</param>
+        public void SetNotes(string[] titles)
+        {
+            for (int i = 0; i < _noteButtons.Length; i++)
+            {
+                string title = i < titles.Length ? titles[i] : null;
+                _noteButtons[i].gameObject.SetActive(i < titles.Length);
+                _noteButtons[i].interactable = title != null;
+                _noteButtons[i].GetComponent<Text>().text = $"{i + 1}.  {title ?? "? ? ?"}";
+            }
+        }
+
+        // タイトルの奥の画面では、後ろの題名が文字と重ならないように隠す
+        private static float BackdropAlpha(PausePage page, bool isAtTitle)
+        {
+            if (!isAtTitle) return 0.78f;
+            return page == PausePage.Title ? 0f : 1f;
+        }
+
         private Selectable FirstOf(PausePage page)
         {
             switch (page)
             {
+                case PausePage.Title: return _start;
                 case PausePage.Main: return _continue;
+                case PausePage.Notes: return _notesBack;
                 case PausePage.Settings: return _volume;
                 case PausePage.ConfirmTitle: return _cancel;
                 default: return null;

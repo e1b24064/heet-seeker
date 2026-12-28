@@ -59,6 +59,11 @@ namespace HeatSeeker.Editor
             { TextKeys.Sensitivity, "Mouse Sensitivity" },
             { TextKeys.Brightness, "Brightness" },
             { TextKeys.Back, "Back" },
+            { TextKeys.StartGame, "Start" },
+            { TextKeys.Notes, "Notes" },
+            { TextKeys.QuitGame, "Quit" },
+            { TextKeys.ReadNote, "Read" },
+            { TextKeys.NoteHint, "[Wheel] Scroll    [Esc] Close" },
         };
 
         [MenuItem("HeatSeeker/照準と操作の表示を付ける")]

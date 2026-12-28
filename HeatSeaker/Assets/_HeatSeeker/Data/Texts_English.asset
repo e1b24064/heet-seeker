@@ -97,3 +97,13 @@ MonoBehaviour:
     Text: Brightness
   - Key: settings.back
     Text: Back
+  - Key: menu.start
+    Text: Start
+  - Key: menu.notes
+    Text: Notes
+  - Key: menu.quit
+    Text: Quit
+  - Key: note.read
+    Text: Read
+  - Key: note.hint
+    Text: '[Wheel] Scroll    [Esc] Close'
