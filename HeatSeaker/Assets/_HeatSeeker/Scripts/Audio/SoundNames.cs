@@ -82,6 +82,8 @@ namespace HeatSeeker.Audio
         public const string CarLeave = "Intro_CarLeave";
         public const string OutsideBlizzard = "Amb_Outside_Blizzard";
         public const string FrontDoor = "Intro_FrontDoor";
+        /// <summary>懐中電灯と、電気のスイッチ。</summary>
+        public const string Switch = "Intro_Switch";
         public const string SmokeLight = "Intro_Smoke_Light";
         public const string SmokeExhale = "Intro_Smoke_Exhale";
 

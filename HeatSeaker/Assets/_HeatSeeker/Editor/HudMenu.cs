@@ -49,6 +49,8 @@ namespace HeatSeeker.Editor
             { TextKeys.GameOver, "GAME OVER" },
             { TextKeys.PressAnyKey, "Press any key" },
             { TextKeys.Melt, "Melt" },
+            { TextKeys.Flashlight, "Flashlight" },
+            { TextKeys.LightSwitch, "Light Switch" },
             { TextKeys.PauseTitle, "PAUSED" },
             { TextKeys.Continue, "Continue" },
             { TextKeys.Settings, "Settings" },

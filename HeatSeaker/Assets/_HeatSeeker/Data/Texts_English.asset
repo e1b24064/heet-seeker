@@ -179,3 +179,7 @@ MonoBehaviour:
     Text: Road's closing behind me. Nobody can get up here till morning.
   - Key: intro.line.25
     Text: Try to stay warm, Cole.
+  - Key: entrance.flashlight
+    Text: Flashlight
+  - Key: entrance.lightSwitch
+    Text: Light Switch

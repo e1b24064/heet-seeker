@@ -31,6 +31,10 @@ namespace HeatSeeker.Mansion
         public EscapeEnding Snowcat;
         [Tooltip("壊れたシャッター。前が部屋の内側を向く")] public GameObject Shutter;
 
+        [Header("玄関ホール")]
+        [Tooltip("割れて床に落ちている懐中電灯")] public GameObject Flashlight;
+        [Tooltip("電気のスイッチ。前が部屋の内側を向く")] public GameObject LightSwitch;
+
         [Header("窓。前が部屋の内側を向く")]
         public MansionWindow Window;
         public MansionWindow BrokenWindow;

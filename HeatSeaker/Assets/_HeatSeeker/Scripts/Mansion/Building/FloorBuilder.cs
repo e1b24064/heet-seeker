@@ -24,6 +24,7 @@ namespace HeatSeeker.Mansion
         private const float OpeningHeight = 2.4f;
         // 外と同じ寒さ
         private const float GarageLossPerSecond = 0.8f;
+        private const float SwitchHeight = 1.3f;
 
         private readonly Transform _parent;
         private readonly MansionParts _parts;
@@ -167,6 +168,19 @@ namespace HeatSeeker.Mansion
 
             Chill(area, ColdSource.Shutter, GarageLossPerSecond);
             return snowcat;
+        }
+
+        /// <summary>玄関ホールに、割れた懐中電灯と、反応しない電気のスイッチを置く。</summary>
+        public void PlaceEntrance()
+        {
+            Transform flashlight = Object.Instantiate(_parts.Flashlight, _parent).transform;
+            flashlight.localPosition = ToPoint(EntranceLayout.FlashlightPoint(_plan));
+            flashlight.localRotation = Quaternion.Euler(0f, 205f, 0f);
+
+            Transform lightSwitch = Object.Instantiate(_parts.LightSwitch, _parent).transform;
+            lightSwitch.localPosition = ToPoint(EntranceLayout.SwitchPoint(_plan))
+                + new Vector3(0f, SwitchHeight, -WallThickness / 2f);
+            lightSwitch.localRotation = Quaternion.LookRotation(Vector3.back);
         }
 
         /// <summary>窓を付け、割れた窓のある部屋と廊下を寒くする。</summary>

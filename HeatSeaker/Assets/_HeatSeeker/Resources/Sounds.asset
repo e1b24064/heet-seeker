@@ -284,13 +284,6 @@ MonoBehaviour:
     _volume: 0.7
     _pitchRange: 0
     _farDistance: 0
-  - _name: Intro_FirstSight
-    _kind: 0
-    _clips:
-    - {fileID: 8300000, guid: 38214160a3fcbea46b4013e4db597432, type: 3}
-    _volume: 0.7
-    _pitchRange: 0
-    _farDistance: 0
   - _name: Intro_FrontDoor
     _kind: 0
     _clips:
@@ -605,11 +598,4 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 9d6717260e9e9c646a0ffa383f9f523f, type: 3}
     _volume: 0.6
     _pitchRange: 0.03
-    _farDistance: 0
-  - _name: Talk_Next
-    _kind: 5
-    _clips:
-    - {fileID: 8300000, guid: 0a518603edd63cf46a3f54af7a9afb5e, type: 3}
-    _volume: 0.6
-    _pitchRange: 0
     _farDistance: 0

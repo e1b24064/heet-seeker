@@ -55,6 +55,8 @@ namespace HeatSeeker.Core
         public const string FeelsNumb = "cold.numb";
         public const string FeelsSleepy = "cold.sleepy";
         public const string FeelsNothing = "cold.nothing";
+        public const string Flashlight = "entrance.flashlight";
+        public const string LightSwitch = "entrance.lightSwitch";
         public const string Frozen = "ice.frozen";
         public const string Melt = "ice.melt";
     }

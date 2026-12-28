@@ -48,6 +48,7 @@ namespace HeatSeeker.Mansion
             FloorBuilder ground = BuildFloor("Ground", Plan.Ground, isGround: true);
             FloorBuilder upper = BuildFloor("Upper", Plan.Upper, isGround: false);
             SetUpEscape(ground.BuildGarage());
+            ground.PlaceEntrance();
 
             WindowPlan windows = WindowPlanner.Create(Plan);
             Shader.SetGlobalFloat(ScenerySeed, Plan.Seed % SceneryCount + 0.3f);
