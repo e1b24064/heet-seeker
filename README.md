@@ -40,5 +40,5 @@
 
 ## 使用した素材
 
-- **The Guestの声**：[Pocket TTS](https://huggingface.co/kyutai/pocket-tts)（Kyutai）を使い、制作者本人の声をもとに生成しました。モデルは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。生成後に、声の高さと速さを変え、息と震えを加えています
+- **The Guestの声**：[Pocket TTS](https://huggingface.co/kyutai/pocket-tts)（Kyutai）を使い、私の声をもとに生成しました。モデルは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。生成後に、声の高さと速さを変え、息と震えを加えています
 - **The Guestの3Dモデル**：[Meshy](https://www.meshy.ai/) で生成しました
