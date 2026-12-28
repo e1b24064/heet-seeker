@@ -10,7 +10,7 @@ namespace HeatSeeker.Temperature
     public sealed class FireplaceWarmth : MonoBehaviour
     {
         [SerializeField, Min(0f), Tooltip("暖炉のそばにいる間、1秒で戻る量（%）")]
-        private float _recoverPerSecond = 2f;
+        private float _recoverPerSecond = 4f;
 
         private PlayerTemperature _temperature;
 

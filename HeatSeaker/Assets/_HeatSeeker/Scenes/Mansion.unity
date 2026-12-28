@@ -964,8 +964,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _lighter: {fileID: 728966788}
-  _lossPerMinute: 5
-  _lossPerMinuteWithLighter: 4
+  _lossPerMinute: 8
+  _lossPerMinuteWithLighter: 6.5
   _debugSpeed: 1
   _currentPercent: 100
 --- !u!114 &437575706
@@ -980,7 +980,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d783c54535e91c499f9439ccd3f2005, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _recoverPerSecond: 2
+  _recoverPerSecond: 4
 --- !u!114 &437575707
 MonoBehaviour:
   m_ObjectHideFlags: 0

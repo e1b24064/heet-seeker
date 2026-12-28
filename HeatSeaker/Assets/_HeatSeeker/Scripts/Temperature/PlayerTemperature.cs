@@ -13,8 +13,8 @@ namespace HeatSeeker.Temperature
         private Lighter _lighter;
 
         [Header("1分で減る量（%）")]
-        [SerializeField, Min(0f)] private float _lossPerMinute = 5f;
-        [SerializeField, Min(0f)] private float _lossPerMinuteWithLighter = 4f;
+        [SerializeField, Min(0f)] private float _lossPerMinute = 8f;
+        [SerializeField, Min(0f)] private float _lossPerMinuteWithLighter = 6.5f;
 
         [Header("確認用")]
         [SerializeField, Min(0f), Tooltip("減る速さの倍率。確認が終わったら必ず1に戻す")]
