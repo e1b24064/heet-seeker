@@ -76,6 +76,18 @@ namespace HeatSeeker.Editor
 
         private static void AddLand(Transform root)
         {
+            Transform land = AddSnowfield(root);
+            IntroRoad.AddRenderer(land, "Blizzard", IntroRoad.CreateFlakes("Blizzard", FlakeCount), IntroRoad.LoadOrCreate("M_Blizzard", "HeatSeeker/Blizzard"));
+
+            // 館の前から離れられないようにする、見えない壁
+            AddWall(land, new Vector3(-17f, 3f, 12f), new Vector3(1f, 8f, 30f));
+            AddWall(land, new Vector3(17f, 3f, 12f), new Vector3(1f, 8f, 30f));
+            AddWall(land, new Vector3(0f, 3f, 26f), new Vector3(36f, 8f, 1f));
+        }
+
+        /// <summary>館の前の雪の地面と、わだちと、まわりの林を置く。</summary>
+        internal static Transform AddSnowfield(Transform root)
+        {
             ArrivalModel model = ArrivalModel.Build();
             Transform land = IntroSceneMenu.AddChild(root, "Land", Vector3.zero);
             Texture2D roadside = IntroRoad.LoadTexture();
@@ -93,13 +105,7 @@ namespace HeatSeeker.Editor
             Transform trees = IntroRoad.AddRenderer(land, "Trees", MansionExteriorMenu.SaveMesh(model.Trees, ArtFolder + "ArrivalTrees.asset", isSingle: true), leaves);
             // 影は絵の形に切り抜けないので、付けない
             trees.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-
-            IntroRoad.AddRenderer(land, "Blizzard", IntroRoad.CreateFlakes("Blizzard", FlakeCount), IntroRoad.LoadOrCreate("M_Blizzard", "HeatSeeker/Blizzard"));
-
-            // 館の前から離れられないようにする、見えない壁
-            AddWall(land, new Vector3(-17f, 3f, 12f), new Vector3(1f, 8f, 30f));
-            AddWall(land, new Vector3(17f, 3f, 12f), new Vector3(1f, 8f, 30f));
-            AddWall(land, new Vector3(0f, 3f, 26f), new Vector3(36f, 8f, 1f));
+            return land;
         }
 
         private static void AddWall(Transform parent, Vector3 center, Vector3 size) =>

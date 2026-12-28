@@ -4,6 +4,8 @@ Shader "HeatSeeker/Blizzard"
     Properties
     {
         _HiddenDistance("Hidden Distance", Float) = 0
+        _Strength("Strength", Float) = 1
+        _FlakeSize("Flake Size", Float) = 1
     }
     SubShader
     {
@@ -22,6 +24,8 @@ Shader "HeatSeeker/Blizzard"
             #include "Blizzard.cginc"
 
             float _HiddenDistance;   // カメラからこの距離までの粒は出さない。車の中から見る時に使う
+            float _Strength;         // 粒の明るさの倍率。白い景色の前では、上げないと見えない
+            float _FlakeSize;        // 粒の大きさの倍率
 
             struct v2f
             {
@@ -34,8 +38,8 @@ Shader "HeatSeeker/Blizzard"
                 v2f o;
                 float3 view = -UNITY_MATRIX_V[2].xyz;
                 float3 at = FlakePoint(v.vertex.xyz, _WorldSpaceCameraPos + view * 15.0, _Time.y);
-                o.color = FlakeLight(at, _WorldSpaceCameraPos);
-                at += FlakeCorner(v.texcoord.xy - 0.5, at - _WorldSpaceCameraPos);
+                o.color = FlakeLight(at, _WorldSpaceCameraPos) * _Strength;
+                at += FlakeCorner(v.texcoord.xy - 0.5, at - _WorldSpaceCameraPos) * _FlakeSize;
                 bool isHidden = dot(at - _WorldSpaceCameraPos, view) < _HiddenDistance;
                 o.position = isHidden ? float4(2.0, 2.0, 2.0, 1.0) : mul(UNITY_MATRIX_VP, float4(at, 1.0));
                 return o;

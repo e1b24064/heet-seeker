@@ -14,7 +14,7 @@ namespace HeatSeeker.Editor
         public static readonly Color Pale = new Color(0.8f, 0.82f, 0.85f);
         private static readonly Color Dim = new Color(0.5f, 0.52f, 0.56f);
         private static readonly Color Faint = new Color(0.25f, 0.26f, 0.28f);
-        private static readonly Color Blood = new Color(0.75f, 0.08f, 0.06f);
+        public static readonly Color Blood = new Color(0.75f, 0.08f, 0.06f);
 
         /// <summary>画面いっぱいに重ねる、文字を置く土台。</summary>
         public static GameObject CreateCanvas(string name)

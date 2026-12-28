@@ -182,6 +182,8 @@ namespace HeatSeeker.UI
             // 決まった操作（マウス、矢印キー、Enter）を入れてから動かし始める
             module.enabled = false;
             module.AssignDefaultActions();
+            // 何もない所を押しても、選んでいる物が外れないようにする
+            module.deselectOnBackgroundClick = false;
             module.enabled = true;
         }
 

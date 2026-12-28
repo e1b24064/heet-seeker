@@ -10,7 +10,12 @@ namespace HeatSeeker.UI
     {
         [SerializeField, Tooltip("今の言語の文章")] private TextTable _texts;
         [SerializeField, Tooltip("出す文章の名前（TextKeys）")] private string _key;
+        [SerializeField, Tooltip("英語を全部大文字にするか")] private bool _isUpperCase;
 
-        private void OnEnable() => GetComponent<Text>().text = _texts.Get(_key);
+        private void OnEnable()
+        {
+            string text = _texts.Get(_key);
+            GetComponent<Text>().text = _isUpperCase ? text.ToUpperInvariant() : text;
+        }
     }
 }

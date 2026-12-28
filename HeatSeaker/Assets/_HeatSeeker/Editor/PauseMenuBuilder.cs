@@ -3,10 +3,8 @@ using HeatSeeker.Flow;
 using HeatSeeker.Notes;
 using HeatSeeker.UI;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace HeatSeeker.Editor
@@ -17,14 +15,23 @@ namespace HeatSeeker.Editor
     public static class PauseMenuBuilder
     {
         private const string FlowPrefab = "Assets/_HeatSeeker/Resources/GameFlow.prefab";
-        private const string TitleScene = "Assets/_HeatSeeker/Scenes/Title.unity";
         private const string RootName = "Pause";
+        private const float TitleLeft = 120f;
+        // 氷の線の幅（ドット）と、1ドットの画面での大きさ
+        private const float IcicleWidth = 160f;
+        private const float Dot = 3f;
 
         [MenuItem("HeatSeeker/タイトルとポーズの画面を作る")]
         private static void Create()
         {
+            if (Build()) Debug.Log("タイトルとポーズの画面を作った。Titleシーンから再生すると確かめられる");
+        }
+
+        /// <returns>作れたか。メモの文章がなければfalse</returns>
+        internal static bool Build()
+        {
             TextAsset notes = NoteMenu.LoadTexts();
-            if (notes == null) return;
+            if (notes == null) return false;
 
             TextTable texts = HudMenu.LoadOrCreateTexts();
             GameObject flow = PrefabUtility.LoadPrefabContents(FlowPrefab);
@@ -64,18 +71,79 @@ namespace HeatSeeker.Editor
 
             PrefabUtility.SaveAsPrefabAsset(flow, FlowPrefab);
             PrefabUtility.UnloadPrefabContents(flow);
-            TidyTitleScene();
-            Debug.Log("タイトルとポーズの画面を作った。Titleシーンから再生すると確かめられる");
+            return true;
         }
 
+        // 雪景色の左に、上から並べる。選んでいる項目は血の色になり、下に氷の線が引かれる
         private static void BuildTitle(Transform board, PauseView view, TextTable texts)
         {
             Transform page = UiParts.CreateFull(board, "Title");
+            // 氷柱が文字に重ならないように、文字より後ろへ置く
+            AddIcicle(page);
             UiParts.Assign(view, "_titlePage", page.gameObject);
-            UiParts.Assign(view, "_start", UiParts.AddButton(page, texts, TextKeys.StartGame, 0f));
-            UiParts.Assign(view, "_titleNotes", UiParts.AddButton(page, texts, TextKeys.Notes, -80f));
-            UiParts.Assign(view, "_titleSettings", UiParts.AddButton(page, texts, TextKeys.Settings, -160f));
-            UiParts.Assign(view, "_quit", UiParts.AddButton(page, texts, TextKeys.QuitGame, -240f));
+            UiParts.Assign(view, "_start", AddTitleButton(page, texts, TextKeys.StartGame, 0));
+            UiParts.Assign(view, "_titleNotes", AddTitleButton(page, texts, TextKeys.Notes, 1));
+            UiParts.Assign(view, "_titleSettings", AddTitleButton(page, texts, TextKeys.Settings, 2));
+            UiParts.Assign(view, "_quit", AddTitleButton(page, texts, TextKeys.QuitGame, 3));
+        }
+
+        private static Button AddTitleButton(Transform page, TextTable texts, string key, int row)
+        {
+            Text label = UiParts.AddText(page, texts, key, 48, Vector2.zero, Color.white);
+            label.alignment = TextAnchor.MiddleLeft;
+            PlaceFromLeft(label.rectTransform, new Vector2(TitleLeft, 116f - 128f * row), new Vector2(IcicleWidth * Dot, 100f), 0.5f);
+            var localized = new SerializedObject(label.GetComponent<LocalizedText>());
+            localized.FindProperty("_isUpperCase").boolValue = true;
+            localized.ApplyModifiedPropertiesWithoutUndo();
+
+            Button button = UiParts.MakeButton(label);
+            ColorBlock colors = button.colors;
+            // 白い景色の前なので、選んでいない項目は暗い色にする
+            colors.normalColor = colors.highlightedColor = new Color(0.15f, 0.17f, 0.22f);
+            colors.selectedColor = new Color(0.55f, 0.02f, 0.04f);
+            colors.pressedColor = new Color(0.8f, 0.08f, 0.08f);
+            button.colors = colors;
+            button.gameObject.AddComponent<SelectOnHover>();
+            return button;
+        }
+
+        private static void AddIcicle(Transform page)
+        {
+            // 絵の上の5ドットが線、その下が氷柱
+            const float LineHeight = 5f;
+            Texture2D picture = TitleSceneMenu.LoadPicture("Icicle");
+            RectTransform root = UiParts.CreateRect(page, "Icicle", Vector2.zero, Vector2.zero);
+            PlaceFromLeft(root, new Vector2(TitleLeft - 12f, 0f), new Vector2(IcicleWidth, picture.height) * Dot, 1f);
+
+            float split = 1f - LineHeight / picture.height;
+            RawImage line = AddPicture(root, "Line", picture, new Rect(0f, split, 1f, 1f - split));
+            PlaceFromLeft(line.rectTransform, Vector2.zero, new Vector2(IcicleWidth, LineHeight) * Dot, 1f);
+            line.rectTransform.anchorMin = line.rectTransform.anchorMax = new Vector2(0f, 1f);
+            RawImage icicles = AddPicture(root, "Icicles", picture, new Rect(0f, 0f, 1f, split));
+            PlaceFromLeft(icicles.rectTransform, new Vector2(0f, -LineHeight * Dot), new Vector2(IcicleWidth, picture.height - LineHeight) * Dot, 1f);
+            icicles.rectTransform.anchorMin = icicles.rectTransform.anchorMax = new Vector2(0f, 1f);
+
+            var cursor = root.gameObject.AddComponent<IcicleCursor>();
+            UiParts.Assign(cursor, "_line", line);
+            UiParts.Assign(cursor, "_icicles", icicles);
+        }
+
+        internal static RawImage AddPicture(Transform parent, string name, Texture2D picture, Rect area)
+        {
+            var image = UiParts.CreateRect(parent, name, Vector2.zero, Vector2.zero).gameObject.AddComponent<RawImage>();
+            image.texture = picture;
+            image.uvRect = area;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        // 画面の横幅が変わっても、左の端からの距離を保つ
+        private static void PlaceFromLeft(RectTransform rect, Vector2 position, Vector2 size, float pivotHeight)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.pivot = new Vector2(0f, pivotHeight);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
         }
 
         private static void BuildMain(Transform board, PauseView view, TextTable texts)
@@ -131,24 +199,6 @@ namespace HeatSeeker.Editor
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
             UiParts.Assign(view, "_notesBack", UiParts.AddButton(page, texts, TextKeys.Back, -400f));
-        }
-
-        // タイトルのメニューを置けるように、題名を上げて「何かキーを押す」を消す
-        private static void TidyTitleScene()
-        {
-            Scene scene = SceneManager.GetSceneByPath(TitleScene);
-            bool wasOpen = scene.isLoaded;
-            if (!wasOpen) scene = EditorSceneManager.OpenScene(TitleScene, OpenSceneMode.Additive);
-
-            foreach (GameObject root in scene.GetRootGameObjects())
-            {
-                Transform hint = root.transform.Find("Hint");
-                if (hint == null) continue;
-                Object.DestroyImmediate(hint.gameObject);
-                ((RectTransform)root.transform.Find("Title")).anchoredPosition = new Vector2(0f, 220f);
-            }
-            EditorSceneManager.SaveScene(scene);
-            if (!wasOpen) EditorSceneManager.CloseScene(scene, true);
         }
     }
 }
