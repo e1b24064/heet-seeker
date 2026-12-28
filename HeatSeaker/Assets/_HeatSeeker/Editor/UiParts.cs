@@ -14,6 +14,18 @@ namespace HeatSeeker.Editor
         private static readonly Color Faint = new Color(0.25f, 0.26f, 0.28f);
         private static readonly Color Blood = new Color(0.75f, 0.08f, 0.06f);
 
+        /// <summary>画面いっぱいに重ねる、文字を置く土台。</summary>
+        public static GameObject CreateCanvas(string name)
+        {
+            var root = new GameObject(name);
+            root.AddComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = root.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 1f;
+            return root;
+        }
+
         /// <summary>文章の一覧から取り出した文字を出す。</summary>
         public static Text AddText(Transform parent, TextTable texts, string key, int size, Vector2 position, Color color)
         {

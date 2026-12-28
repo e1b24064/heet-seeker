@@ -107,3 +107,17 @@ MonoBehaviour:
     Text: Read
   - Key: note.hint
     Text: '[Wheel] Scroll    [Esc] Close'
+  - Key: inventory.empty
+    Text: Empty
+  - Key: inventory.hint
+    Text: '[A] [D] Switch    [Tab] Close'
+  - Key: cold.fine
+    Text: I can still move.
+  - Key: cold.cold
+    Text: It's cold.
+  - Key: cold.numb
+    Text: I can't feel my fingers.
+  - Key: cold.sleepy
+    Text: So sleepy...
+  - Key: cold.nothing
+    Text: .....

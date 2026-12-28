@@ -63,6 +63,13 @@ namespace HeatSeeker.Editor
             { TextKeys.Notes, "Notes" },
             { TextKeys.QuitGame, "Quit" },
             { TextKeys.ReadNote, "Read" },
+            { TextKeys.EmptySlot, "Empty" },
+            { TextKeys.InventoryHint, "[A] [D] Switch    [Tab] Close" },
+            { TextKeys.FeelsFine, "I can still move." },
+            { TextKeys.FeelsCold, "It's cold." },
+            { TextKeys.FeelsNumb, "I can't feel my fingers." },
+            { TextKeys.FeelsSleepy, "So sleepy..." },
+            { TextKeys.FeelsNothing, "....." },
             { TextKeys.NoteHint, "[Wheel] Scroll    [Esc] Close" },
         };
 

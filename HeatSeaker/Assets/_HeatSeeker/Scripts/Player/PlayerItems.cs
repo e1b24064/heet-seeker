@@ -49,7 +49,8 @@ namespace HeatSeeker.Player
         private void Update()
         {
             // 捕まっている間は、両手で払っている
-            _hand.IsHidden = _capture.IsCaught;
+            // 手のメニューでは、同じ物をメニューの手が持つ
+            _hand.IsHidden = _capture.IsCaught || _input.IsBrowsing;
 
             if (_input.TryGetSelectedSlot(out int slot)) Select(slot);
             else if (_input.WasPlacePressed) Place();
@@ -58,6 +59,14 @@ namespace HeatSeeker.Player
         private void Select(int slot)
         {
             Inventory.Select(slot);
+            RefreshHand();
+        }
+
+        /// <summary>隣の枠の物に持ち替える。</summary>
+        /// <param name="step">1で次、-1で前</param>
+        public void SelectNext(int step)
+        {
+            Inventory.SelectNext(step);
             RefreshHand();
         }
 

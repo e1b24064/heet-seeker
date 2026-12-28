@@ -21,6 +21,10 @@ namespace HeatSeeker.Items
         /// <summary>枠を選ぶ。空の枠も選べる（手ぶらになる）。</summary>
         public void Select(int index) => SelectedIndex = index;
 
+        /// <summary>隣の枠を選ぶ。端まで行くと、反対の端に回る。</summary>
+        /// <param name="step">1で次、-1で前</param>
+        public void SelectNext(int step) => SelectedIndex = (SelectedIndex + step + SlotCount) % SlotCount;
+
         /// <summary>
         /// 拾う。手ぶらなら手に持ち、そうでなければ空いている一番小さい番号の枠に入れる。
         /// 満杯なら、手に持っている物と入れ替える。

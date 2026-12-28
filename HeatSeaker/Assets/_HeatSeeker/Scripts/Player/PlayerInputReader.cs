@@ -23,6 +23,10 @@ namespace HeatSeeker.Player
         private InputAction _place;
         private InputAction[] _slots;
         private InputAction _struggle;
+        private InputAction _inventory;
+        private InputAction _previousItem;
+        private InputAction _nextItem;
+        private InputAction _walkAway;
 
         /// <summary>trueの間は、もがく以外の操作を受け付けない。</summary>
         public bool IsLocked { get; set; }
@@ -30,10 +34,25 @@ namespace HeatSeeker.Player
         /// <summary>メモを読んでいるか。trueの間は、見回すことしかできない。</summary>
         public bool IsReading { get; set; }
 
+        /// <summary>手のメニューを開いているか。trueの間は、見回すことと持ち替えることしかできない。</summary>
+        public bool IsBrowsing { get; set; }
+
+        /// <summary>メモか手のメニューを見ていて、歩くことも物を使うこともできないか。</summary>
+        public bool IsLookingAtHands => IsReading || IsBrowsing;
+
+        /// <summary>このフレームで、手のメニューを開くか閉じるキーを押したか。</summary>
+        public bool WasInventoryPressed => !IsLocked && !IsReading && _inventory.WasPressedThisFrame();
+
+        /// <summary>このフレームで、手のメニューのまま前か後ろへ歩こうとしたか。左右は持ち替えに使う。</summary>
+        public bool WasWalkAwayPressed => _walkAway.WasPressedThisFrame();
+
+        /// <summary>このフレームで、手のメニューで持ち替える向き。1で次、-1で前、0なら押していない。</summary>
+        public int ItemStep => _nextItem.WasPressedThisFrame() ? 1 : _previousItem.WasPressedThisFrame() ? -1 : 0;
+
         /// <summary>このフレームで、メモを閉じるキーを押したか。歩き出しても閉じるので、すぐに逃げられる。</summary>
         public bool WasStopReadingPressed => _move.WasPressedThisFrame() || _use.WasPressedThisFrame();
 
-        private bool IsBusy => IsLocked || IsReading;
+        private bool IsBusy => IsLocked || IsLookingAtHands;
 
         /// <summary>移動。xが左右、yが前後。</summary>
         public Vector2 Move => IsBusy ? Vector2.zero : _move.ReadValue<Vector2>();
@@ -78,15 +97,19 @@ namespace HeatSeeker.Player
                 _map.FindAction("Slot3", throwIfNotFound: true),
             };
             _struggle = _map.FindAction("Struggle", throwIfNotFound: true);
+            _inventory = _map.FindAction("Inventory", throwIfNotFound: true);
+            _previousItem = _map.FindAction("PreviousItem", throwIfNotFound: true);
+            _nextItem = _map.FindAction("NextItem", throwIfNotFound: true);
+            _walkAway = _map.FindAction("WalkAway", throwIfNotFound: true);
         }
 
-        /// <summary>このフレームで枠の番号キーを押したか。</summary>
+        /// <summary>このフレームで枠の番号キーを押したか。手のメニューの中でも使える。</summary>
         /// <param name="index">押した枠。0〜2</param>
         public bool TryGetSelectedSlot(out int index)
         {
             for (index = 0; index < _slots.Length; index++)
             {
-                if (!IsBusy && _slots[index].WasPressedThisFrame()) return true;
+                if (!IsLocked && !IsReading && _slots[index].WasPressedThisFrame()) return true;
             }
             return false;
         }

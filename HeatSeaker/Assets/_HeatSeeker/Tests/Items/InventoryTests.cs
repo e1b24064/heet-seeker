@@ -105,6 +105,17 @@ namespace HeatSeeker.Tests.Items
             Assert.That(_inventory.SelectedIndex, Is.EqualTo(2));
         }
 
+        [Test]
+        public void 端の枠から次を選ぶと反対の端に回る()
+        {
+            _inventory.Select(0);
+            _inventory.SelectNext(-1);
+            Assert.That(_inventory.SelectedIndex, Is.EqualTo(2));
+
+            _inventory.SelectNext(1);
+            Assert.That(_inventory.SelectedIndex, Is.EqualTo(0));
+        }
+
         private void Fill()
         {
             _inventory.PickUp(_lighter);

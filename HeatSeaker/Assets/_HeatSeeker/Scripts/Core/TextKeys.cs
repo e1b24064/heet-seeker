@@ -43,6 +43,13 @@ namespace HeatSeeker.Core
         public const string QuitGame = "menu.quit";
         public const string ReadNote = "note.read";
         public const string NoteHint = "note.hint";
+        public const string EmptySlot = "inventory.empty";
+        public const string InventoryHint = "inventory.hint";
+        public const string FeelsFine = "cold.fine";
+        public const string FeelsCold = "cold.cold";
+        public const string FeelsNumb = "cold.numb";
+        public const string FeelsSleepy = "cold.sleepy";
+        public const string FeelsNothing = "cold.nothing";
         public const string Frozen = "ice.frozen";
         public const string Melt = "ice.melt";
     }
