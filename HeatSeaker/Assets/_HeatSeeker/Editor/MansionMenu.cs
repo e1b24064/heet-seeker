@@ -27,7 +27,7 @@ namespace HeatSeeker.Editor
         private const string MansionScene = SceneFolder + "Mansion.unity";
         private const string PrefabFolder = "Assets/_HeatSeeker/Prefabs/Rooms/";
         private const string FlowPrefab = "Assets/_HeatSeeker/Resources/GameFlow.prefab";
-        private const string ProfilePath = "Assets/_HeatSeeker/Data/DarknessProfile.asset";
+        internal const string ProfilePath = "Assets/_HeatSeeker/Data/DarknessProfile.asset";
         private const string TestRoomName = "DarkRoom";
         private const string RootName = "Mansion";
 

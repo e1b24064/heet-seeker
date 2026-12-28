@@ -19,6 +19,7 @@ fixed4 _Color;
 sampler2D _EmissiveTex;
 fixed4 _EmissionColor;
 float _TextureWarp;
+float _Cutoff;
 
 struct appdata
 {
@@ -130,7 +131,9 @@ fixed4 Finish(float3 color, v2f i)
 
 float3 Albedo(float2 uv)
 {
-    return tex2D(_MainTex, uv).rgb * _Color.rgb;
+    fixed4 color = tex2D(_MainTex, uv);
+    clip(color.a - _Cutoff);
+    return color.rgb * _Color.rgb;
 }
 
 // 環境光と、一番強いDirectional Light、自分で光る色

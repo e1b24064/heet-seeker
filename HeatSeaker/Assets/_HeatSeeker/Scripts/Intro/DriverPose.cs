@@ -12,12 +12,12 @@ namespace HeatSeeker.Intro
         [SerializeField] private Animator _animator;
 
         [Header("体を置く場所。zが車の前")]
-        [SerializeField, Tooltip("腰")] private Transform _seat;
+        [SerializeField, Tooltip("ももの付け根")] private Transform _seat;
         [SerializeField] private Transform _leftHand;
         [SerializeField] private Transform _rightHand;
         [SerializeField] private Transform _leftFoot;
         [SerializeField] private Transform _rightFoot;
-        [SerializeField, Min(0.1f), Tooltip("腰から首の上までの長さ（m）。車の中に収まる大きさにする")] private float _torso = 0.43f;
+        [SerializeField, Min(0.1f), Tooltip("ももの付け根から首の上までの長さ（m）。車の中に収まる大きさにする")] private float _torso = 0.465f;
         [SerializeField, Tooltip("背もたれに寄りかかる角度")] private float _lean = 9f;
 
         [Header("話している時")]
@@ -74,8 +74,7 @@ namespace HeatSeeker.Intro
         private void FitToSeat()
         {
             Transform body = _animator.transform;
-            Transform hips = Bone(HumanBodyBones.Hips);
-            float torso = Vector3.Distance(hips.position, Bone(HumanBodyBones.Head).position);
+            float torso = Vector3.Distance(ThighRoot(), Bone(HumanBodyBones.Head).position);
             body.localScale *= _torso / torso;
 
             Vector3 right = Bone(HumanBodyBones.RightUpperArm).position - Bone(HumanBodyBones.LeftUpperArm).position;
@@ -89,11 +88,11 @@ namespace HeatSeeker.Intro
             foreach (KeyValuePair<Transform, Quaternion> bone in _rest) bone.Key.localRotation = bone.Value;
 
             Turn(HumanBodyBones.Hips, -_lean, _seat.right);
-            _animator.transform.position += _seat.position - Bone(HumanBodyBones.Hips).position;
+            _animator.transform.position += _seat.position - ThighRoot();
 
-            // ひざは上へ、ひじは外の下へ曲げる
-            Bend(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, _leftFoot, _seat.up + _seat.forward * 0.4f - _seat.right * 0.15f);
-            Bend(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, _rightFoot, _seat.up + _seat.forward * 0.4f + _seat.right * 0.1f);
+            // ひざは、ハンドルをよけて外の上へ、ひじは外の下へ曲げる
+            Bend(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, _leftFoot, _seat.up + _seat.forward * 0.4f - _seat.right * 0.4f);
+            Bend(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, _rightFoot, _seat.up + _seat.forward * 0.4f + _seat.right * 0.4f);
             Bend(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, _leftHand, -_seat.up - _seat.right * 0.6f);
             Bend(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, _rightHand, -_seat.up + _seat.right * 0.6f);
             MoveHead();
@@ -134,6 +133,10 @@ namespace HeatSeeker.Intro
             Transform bone = Bone(boneName);
             if (bone != null) bone.rotation = Quaternion.AngleAxis(angle, axis) * bone.rotation;
         }
+
+        // 腰の骨の高さはモデルごとに違うので、座席には、両ももの付け根の真ん中を合わせる
+        private Vector3 ThighRoot() =>
+            (Bone(HumanBodyBones.LeftUpperLeg).position + Bone(HumanBodyBones.RightUpperLeg).position) / 2f;
 
         private Transform Bone(HumanBodyBones bone) => _bones[bone];
     }

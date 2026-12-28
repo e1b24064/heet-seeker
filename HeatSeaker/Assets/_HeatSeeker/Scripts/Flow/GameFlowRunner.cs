@@ -82,7 +82,10 @@ namespace HeatSeeker.Flow
         {
             // タイトルではメニューで選んでもらい、導入は会話が終わってから進む
             if (_isChanging || (Flow.Phase != GamePhase.Frozen && Flow.Phase != GamePhase.Escaped)) return;
-            if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) Flow.Advance();
+            if (Keyboard.current == null || !Keyboard.current.anyKey.wasPressedThisFrame) return;
+
+            SoundPlayer.Play(SoundNames.Submit);
+            Flow.Advance();
         }
 
         private GamePhase PhaseOf(string sceneName)

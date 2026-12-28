@@ -19,8 +19,8 @@ namespace HeatSeeker.Editor
         // 1920×1080の画面での位置と大きさ。体温計は左上、スタミナは左下の角から測る
         private static readonly Vector2 ThermometerPosition = new Vector2(36f, -26f);
         private static readonly Vector2 ThermometerSize = new Vector2(440f, 58f);
-        private static readonly Vector2 StaminaSize = new Vector2(84.5f, 540f);
-        private static readonly Vector2 StaminaPosition = new Vector2(40f, 36f);
+        private static readonly Vector2 StaminaSize = new Vector2(54f, 345f);
+        private static readonly Vector2 StaminaPosition = new Vector2(116f, 63f);
         // 体温計の左端から、丸い所の真ん中まで
         private const float BulbCenter = 29f;
 
@@ -90,9 +90,9 @@ namespace HeatSeeker.Editor
             return label;
         }
 
-        private static void BuildStamina(GameObject root, PlayerMovement movement, PlayerCapture capture)
+        /// <param name="capture">捕まることのない場面では、nullにする</param>
+        internal static void BuildStamina(GameObject root, PlayerMovement movement, PlayerCapture capture)
         {
-            // 逃げながら横目で見るので、大きく出す
             RectTransform gauge = AddCorner(root.transform, "Stamina", Vector2.zero, StaminaPosition, StaminaSize);
             AddImage(gauge, "Tube", "StaminaTube");
             Image fill = AddImage(gauge, "Fill", "StaminaFill");

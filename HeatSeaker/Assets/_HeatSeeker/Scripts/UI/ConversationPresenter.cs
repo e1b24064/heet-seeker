@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using HeatSeeker.Audio;
 using HeatSeeker.Conversations;
 using HeatSeeker.Core;
 using UnityEngine;
@@ -20,6 +21,8 @@ namespace HeatSeeker.UI
 
         private Conversation _conversation;
         private HoldGauge _skip;
+        private readonly LetterBeat _beat = new LetterBeat();
+        private string _voice;
         private bool _isClosed;
 
         /// <summary>セリフの番が来た時に、起こすことを知らせる。文字が出るより前。</summary>
@@ -67,11 +70,21 @@ namespace HeatSeeker.UI
                 return;
             }
 
-            if (WasNextPressed()) _conversation.Press();
+            if (WasNextPressed()) Press();
             _conversation.Tick(Time.deltaTime);
             if (_isClosed || _conversation.Index < 0 || _conversation.IsPausing) return;
             _view.ShowLetters(_conversation.VisibleCount);
+            if (_beat.MoveTo(_conversation.VisibleCount)) SoundPlayer.Play(_voice);
             _view.ShowMarker(_conversation.IsWaiting);
+        }
+
+        // 残りの文字を全部出しただけの時は、決定音を鳴らさない
+        private void Press()
+        {
+            bool isNext = _conversation.IsWaiting;
+            _conversation.Press();
+            if (isNext) SoundPlayer.Play(SoundNames.Submit);
+            else _beat.MoveTo(_conversation.VisibleCount);
         }
 
         private static bool WasNextPressed()
@@ -93,6 +106,8 @@ namespace HeatSeeker.UI
         {
             ConversationScript.Line line = _script.Lines[index];
             _view.SetLine(_texts.Get(line.SpeakerKey), _texts.Get(line.TextKey));
+            _beat.Begin(_texts.Get(line.TextKey));
+            _voice = line.SpeakerKey == TextKeys.SpeakerDaniel ? SoundNames.TalkDaniel : SoundNames.TalkBob;
             SpeakerChanged?.Invoke(line.SpeakerKey);
         }
 

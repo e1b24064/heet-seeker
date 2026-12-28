@@ -586,3 +586,30 @@ MonoBehaviour:
     _volume: 1
     _pitchRange: 0.04
     _farDistance: 0
+  - _name: Talk_Bob
+    _kind: 5
+    _clips:
+    - {fileID: 8300000, guid: 3ab21efe441c0d54ba0a9e2179cfe7b8, type: 3}
+    - {fileID: 8300000, guid: ab1c6feafb8aada46988d551a918ea1d, type: 3}
+    - {fileID: 8300000, guid: c7107d6e5e48c0d469c2d06a5f845aa3, type: 3}
+    - {fileID: 8300000, guid: 4648efb5c6fed0f4fa8b0593aa4f7d73, type: 3}
+    _volume: 0.6
+    _pitchRange: 0.03
+    _farDistance: 0
+  - _name: Talk_Daniel
+    _kind: 5
+    _clips:
+    - {fileID: 8300000, guid: cef3a311e80d45643a8f1afeb57f257a, type: 3}
+    - {fileID: 8300000, guid: ac5375f0e3867774abca13c0a21b3f73, type: 3}
+    - {fileID: 8300000, guid: 29d6c97180e16d74ab465776628307a7, type: 3}
+    - {fileID: 8300000, guid: 9d6717260e9e9c646a0ffa383f9f523f, type: 3}
+    _volume: 0.6
+    _pitchRange: 0.03
+    _farDistance: 0
+  - _name: Talk_Next
+    _kind: 5
+    _clips:
+    - {fileID: 8300000, guid: 0a518603edd63cf46a3f54af7a9afb5e, type: 3}
+    _volume: 0.6
+    _pitchRange: 0
+    _farDistance: 0

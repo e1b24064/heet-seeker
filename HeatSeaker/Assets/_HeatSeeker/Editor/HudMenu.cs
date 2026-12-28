@@ -105,7 +105,7 @@ namespace HeatSeeker.Editor
             Selection.activeGameObject = hud;
         }
 
-        private static CrosshairView BuildCrosshair(GameObject hud)
+        internal static CrosshairView BuildCrosshair(GameObject hud)
         {
             RectTransform root = Rect(hud.transform, "Crosshair", Vector2.zero, Vector2.zero);
             var group = root.gameObject.AddComponent<CanvasGroup>();

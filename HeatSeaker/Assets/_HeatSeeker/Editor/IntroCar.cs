@@ -16,6 +16,7 @@ namespace HeatSeeker.Editor
         private const float CarLength = 4.73f;
         private static readonly Vector3 CarCenter = new Vector3(-0.08f, 0.032f, -0.376f);
 
+        /// <summary>車の外側と内側を置く。原点は車体の真ん中のあたりで、zが前。</summary>
         public static GameObject Build(Transform body)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CarFolder + "source/Car.fbx");
@@ -30,7 +31,6 @@ namespace HeatSeeker.Editor
             PrefabUtility.UnpackPrefabInstance(car, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             Fit(body, car);
             SetMaterials(car);
-            AddWipers(body);
             return car;
         }
 
@@ -59,6 +59,10 @@ namespace HeatSeeker.Editor
             Material paint = IntroRoad.LoadOrCreate("M_IntroCar", "HeatSeeker/Retro Lit");
             paint.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(CarFolder + "textures/Black Car Texture.png");
             paint.SetFloat("_TextureWarp", 0f);
+            // 前と後ろのライトの所だけが光る絵
+            paint.SetTexture("_EmissiveTex", AssetDatabase.LoadAssetAtPath<Texture2D>(CarFolder + "textures/Emissive Texture.png"));
+            paint.SetColor("_EmissionColor", new Color(1f, 0.95f, 0.9f, 1f));
+            EditorUtility.SetDirty(paint);
             Material glass = IntroRoad.LoadOrCreate("M_CarGlass", "HeatSeeker/Car Glass");
 
             foreach (Renderer part in car.GetComponentsInChildren<Renderer>())
@@ -66,7 +70,7 @@ namespace HeatSeeker.Editor
                     .Select(material => material != null && material.name.Contains("window") ? glass : paint).ToArray();
         }
 
-        private static void AddWipers(Transform body)
+        public static void AddWipers(Transform body)
         {
             Material rubber = DoorMenu.LoadOrCreate("M_TempRubber", new Color(0.03f, 0.03f, 0.035f));
             foreach (float x in new[] { -0.6f, 0.03f })
@@ -91,7 +95,7 @@ namespace HeatSeeker.Editor
             AddLight(body, "SnowGlow", new Vector3(-0.1f, 0.62f, 1.1f), new Color(0.62f, 0.7f, 0.95f), 2.1f, 0.5f);
         }
 
-        private static Light AddLight(Transform parent, string name, Vector3 position, Color color, float range, float intensity)
+        internal static Light AddLight(Transform parent, string name, Vector3 position, Color color, float range, float intensity)
         {
             var light = new GameObject(name).AddComponent<Light>();
             light.transform.SetParent(parent, false);

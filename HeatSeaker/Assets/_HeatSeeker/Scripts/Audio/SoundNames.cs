@@ -15,6 +15,8 @@ namespace HeatSeeker.Audio
 
         public const string WalkOnWood = "Step_Wood_Walk";
         public const string RunOnWood = "Step_Wood_Run";
+        public const string WalkOnSnow = "Step_Snow_Walk";
+        public const string RunOnSnow = "Step_Snow_Run";
         public const string StepOnConcrete = "Step_Concrete";
         public const string Crouch = "Player_Crouch";
         public const string BreathAfterRun = "Player_Breath_Run";
@@ -76,11 +78,20 @@ namespace HeatSeeker.Audio
         public const string GrabGulp = "Grab_Gulp";
 
         public const string CarInterior = "Intro_Car";
+        /// <summary>車のドアを閉める音から始まり、そのまま走り去る。</summary>
+        public const string CarLeave = "Intro_CarLeave";
+        public const string OutsideBlizzard = "Amb_Outside_Blizzard";
+        public const string FrontDoor = "Intro_FrontDoor";
         public const string SmokeLight = "Intro_Smoke_Light";
         public const string SmokeExhale = "Intro_Smoke_Exhale";
 
+        /// <summary>会話の文字が出ている間の音。話す人で高さが違う。</summary>
+        public const string TalkBob = "Talk_Bob";
+        public const string TalkDaniel = "Talk_Daniel";
+
         public const string MenuMove = "UI_Move";
-        public const string MenuSubmit = "UI_Submit";
+        /// <summary>何かを決定した時の音。メニュー、会話を次へ進める時、GAME OVERの後で使う。</summary>
+        public const string Submit = "UI_Submit";
         public const string HandMenu = "UI_Hand";
         public const string GameOver = "UI_GameOver";
         public const string TitleLoop = "Title_Loop";

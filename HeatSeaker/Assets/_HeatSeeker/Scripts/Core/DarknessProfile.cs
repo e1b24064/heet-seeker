@@ -22,8 +22,10 @@ namespace HeatSeeker.Core
         [Header("闇（m）")]
         [SerializeField, Min(0f), Tooltip("ここから先が、だんだん見えなくなる")]
         private float _fadeStart = 2f;
-        [SerializeField, Min(0f), Tooltip("ここから先は真っ黒")]
+        [SerializeField, Min(0f), Tooltip("ここから先は何も見えない")]
         private float _fadeEnd = 9f;
+        [SerializeField, Tooltip("見えなくなった先の色")]
+        private Color _fadeColor = Color.black;
 
         /// <summary>今開いているシーンに、この暗さを反映する。</summary>
         public void Apply()
@@ -36,7 +38,7 @@ namespace HeatSeeker.Core
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = Color.black;
+            RenderSettings.fogColor = _fadeColor;
             RenderSettings.fogStartDistance = _fadeStart;
             RenderSettings.fogEndDistance = Mathf.Max(_fadeEnd, _fadeStart + 0.01f);
         }

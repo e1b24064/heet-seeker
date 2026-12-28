@@ -171,7 +171,7 @@ namespace HeatSeeker.UI
         {
             button.onClick.AddListener(() =>
             {
-                SoundPlayer.Play(SoundNames.MenuSubmit);
+                SoundPlayer.Play(SoundNames.Submit);
                 onClicked();
             });
         }

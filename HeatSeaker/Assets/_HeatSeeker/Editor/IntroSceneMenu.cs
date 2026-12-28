@@ -7,46 +7,50 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditorInternal;
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace HeatSeeker.Editor
 {
     /// <summary>
-    /// 導入のシーンを作る。今は、車の中の会話まで。もう一度実行すると、中身を全部作り直す。
-    /// 数字はどれも、車のモデルの原点から測ったm。xが右、zが前。
+    /// 導入のシーンを作る。車の中の会話と、館に着いて扉から入るまで。もう一度実行すると、中身を全部作り直す。
+    /// 車の中の数字はどれも、車のモデルの原点から測ったm。xが右、zが前。
     /// </summary>
     public static class IntroSceneMenu
     {
         private const string IntroScene = "Assets/_HeatSeeker/Scenes/Intro.unity";
         private const string MansionScene = "Assets/_HeatSeeker/Scenes/Mansion.unity";
-        private const string ScriptPath = "Assets/_HeatSeeker/Data/IntroConversation.asset";
+        private const string CarScriptPath = "Assets/_HeatSeeker/Data/IntroConversation.asset";
+        private const string ArrivalScriptPath = "Assets/_HeatSeeker/Data/ArrivalConversation.asset";
         private const string DriverPath = "Assets/ThirdParty/FabPrivate/psxprop_male_character_02_rigged/Driver.prefab";
 
         // 車の原点は、地面からこの高さにある
-        private const float CarHeight = 0.71f;
+        internal const float CarHeight = 0.71f;
         private const float VertexGrid = 250f;
+        internal static readonly Color NightColor = new Color(0.011f, 0.015f, 0.026f);
         private static readonly Vector3 Eye = new Vector3(0.33f, 0.47f, -0.2f);
         private static readonly Vector3 WheelCenter = new Vector3(-0.525f, 0.091f, 0.233f);
         // ハンドルの面を、運転する人の方へ、少し上に向ける角度
         private const float WheelTilt = -25f;
 
-        [MenuItem("HeatSeeker/導入の車内を作る")]
+        [MenuItem("HeatSeeker/導入のシーンを作る")]
         private static void Create()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             Scene scene = EditorSceneManager.OpenScene(IntroScene, OpenSceneMode.Single);
             foreach (GameObject old in scene.GetRootGameObjects()) Object.DestroyImmediate(old);
-            SetDarkness();
+            RenderSettings.skybox = null;
+            RenderSettings.reflectionIntensity = 0f;
 
             var root = new GameObject("CarRide");
+            AddDarkness(root, MansionMenu.ProfilePath);
             Transform road = AddChild(root.transform, "Road", Vector3.zero);
             Transform[] chunks = IntroRoad.Build(road);
             Transform body = AddChild(root.transform, "CarBody", new Vector3(0f, CarHeight, 0f));
             GameObject car = IntroCar.Build(body);
             if (car == null) return;
+            IntroCar.AddWipers(body);
 
             Transform wheel = AddWheel(body, car);
             var ride = root.AddComponent<CarRide>();
@@ -61,30 +65,41 @@ namespace HeatSeeker.Editor
             Cigarette cigarette = IntroCar.AddCigarette(view.transform);
             IntroCar.AddLights(body);
 
-            AddDirector(view, driver, cigarette);
-            CopyRetroCamera(scene, view.gameObject);
+            TextTable texts = HudMenu.LoadOrCreateTexts();
+            HudMenu.WriteTexts(texts, IntroLines.Texts());
+            GameObject canvas = UiParts.CreateCanvas("Conversation");
+            Curtain curtain = AddCurtain(canvas.transform);
+            ConversationView lines = IntroConversationView.Build(canvas.transform, texts);
+
+            ArrivalDirector arrival = IntroArrival.Build(texts, curtain,
+                parent => AddConversation(parent, lines, texts, ArrivalScriptPath, IntroLines.Arrival, IntroLines.InCar.Length + 1));
+            var director = new GameObject("IntroDirector").AddComponent<IntroDirector>();
+            UiParts.Assign(director, "_conversation", AddConversation(director.gameObject, lines, texts, CarScriptPath, IntroLines.InCar, 1));
+            UiParts.Assign(director, "_view", view);
+            UiParts.Assign(director, "_driver", driver);
+            UiParts.Assign(director, "_cigarette", cigarette);
+            UiParts.Assign(director, "_curtain", curtain);
+            UiParts.Assign(director, "_stage", root);
+            UiParts.Assign(director, "_arrival", arrival);
+
+            CopyRetroCamera(scene, view.gameObject, VertexGrid);
+            foreach (Camera camera in arrival.GetComponentsInChildren<Camera>(true)) CopyRetroCamera(scene, camera.gameObject, null);
+            // 車の中が終わったら、進行役が出す
+            arrival.gameObject.SetActive(false);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Selection.activeGameObject = root;
-            Debug.Log("導入の車内ができた。このまま再生すると、会話が始まる");
+            Debug.Log("導入のシーンができた。このまま再生すると、車の中の会話から始まる");
         }
 
-        // 車の中が、かろうじて見える暗さ
-        private static void SetDarkness()
-        {
-            RenderSettings.skybox = null;
-            RenderSettings.fog = false;
-            RenderSettings.reflectionIntensity = 0f;
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.16f, 0.17f, 0.23f);
-            RenderSettings.ambientEquatorColor = new Color(0.1f, 0.1f, 0.13f);
-            RenderSettings.ambientGroundColor = new Color(0.05f, 0.045f, 0.05f);
-        }
+        /// <summary>この物が出ている間の、暗さと霧を決める。場面ごとに1つずつ付ける。</summary>
+        internal static void AddDarkness(GameObject stage, string profilePath) =>
+            UiParts.Assign(stage.AddComponent<Darkness>(), "_profile", AssetDatabase.LoadAssetAtPath<DarknessProfile>(profilePath));
 
         // ハンドルを、真ん中を軸に回せるようにする。手を置く場所も、一緒に回る
-        private static Transform AddWheel(Transform body, GameObject car)
+        internal static Transform AddWheel(Transform body, GameObject car)
         {
             Transform wheel = AddChild(body, "WheelCenter", WheelCenter);
             wheel.localRotation = Quaternion.Euler(WheelTilt, 180f, 0f);
@@ -94,7 +109,7 @@ namespace HeatSeeker.Editor
             return wheel;
         }
 
-        private static DriverPose AddDriver(Transform body, Transform wheel)
+        internal static DriverPose AddDriver(Transform body, Transform wheel)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DriverPath);
             if (prefab == null)
@@ -127,11 +142,11 @@ namespace HeatSeeker.Editor
             Transform rightHand = AddChild(wheel, "RightHand", new Vector3(-0.108f, 0.045f, 0.045f));
             var pose = body.gameObject.AddComponent<DriverPose>();
             UiParts.Assign(pose, "_animator", animator);
-            UiParts.Assign(pose, "_seat", AddChild(body, "Seat", new Vector3(-0.466f, 0.03f, -0.17f)));
+            UiParts.Assign(pose, "_seat", AddChild(body, "Seat", new Vector3(-0.466f, 0f, -0.17f)));
             UiParts.Assign(pose, "_leftHand", leftHand);
             UiParts.Assign(pose, "_rightHand", rightHand);
-            UiParts.Assign(pose, "_leftFoot", AddChild(body, "LeftFoot", new Vector3(-0.56f, -0.28f, 0.3f)));
-            UiParts.Assign(pose, "_rightFoot", AddChild(body, "RightFoot", new Vector3(-0.4f, -0.27f, 0.32f)));
+            UiParts.Assign(pose, "_leftFoot", AddChild(body, "LeftFoot", new Vector3(-0.6f, -0.2f, 0.2f)));
+            UiParts.Assign(pose, "_rightFoot", AddChild(body, "RightFoot", new Vector3(-0.36f, -0.2f, 0.21f)));
             return pose;
         }
 
@@ -154,7 +169,8 @@ namespace HeatSeeker.Editor
         }
 
         // 館のカメラと同じPS1風の効果を、同じ設定で付ける
-        private static void CopyRetroCamera(Scene scene, GameObject target)
+        /// <param name="vertexGrid">頂点の揺れの細かさ。nullなら、館と同じ</param>
+        private static void CopyRetroCamera(Scene scene, GameObject target, float? vertexGrid)
         {
             Scene mansion = EditorSceneManager.OpenScene(MansionScene, OpenSceneMode.Additive);
             Camera source = mansion.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Camera>(true))
@@ -170,10 +186,11 @@ namespace HeatSeeker.Editor
                 // 車の中は物が近いので、頂点の揺れを館より細かくする
                 foreach (MonoBehaviour effect in target.GetComponents<MonoBehaviour>())
                 {
+                    if (vertexGrid == null) break;
                     var serialized = new SerializedObject(effect);
                     SerializedProperty grid = serialized.FindProperty("_VertexGridResolution");
                     if (grid == null) continue;
-                    grid.floatValue = VertexGrid;
+                    grid.floatValue = vertexGrid.Value;
                     serialized.ApplyModifiedPropertiesWithoutUndo();
                 }
             }
@@ -181,47 +198,44 @@ namespace HeatSeeker.Editor
             SceneManager.SetActiveScene(scene);
         }
 
-        private static void AddDirector(PassengerView view, DriverPose driver, Cigarette cigarette)
+        private static Curtain AddCurtain(Transform canvas)
         {
-            TextTable texts = HudMenu.LoadOrCreateTexts();
-            HudMenu.WriteTexts(texts, IntroLines.Texts());
-
-            GameObject canvas = UiParts.CreateCanvas("Conversation");
-            var curtain = UiParts.CreateFull(canvas.transform, "Curtain").gameObject.AddComponent<Image>();
-            curtain.color = Color.black;
-            curtain.raycastTarget = false;
-
-            var presenter = canvas.AddComponent<ConversationPresenter>();
-            UiParts.Assign(presenter, "_view", IntroConversationView.Build(canvas.transform, texts));
-            UiParts.Assign(presenter, "_texts", texts);
-            UiParts.Assign(presenter, "_script", WriteScript());
-
-            var director = new GameObject("IntroDirector").AddComponent<IntroDirector>();
-            UiParts.Assign(director, "_conversation", presenter);
-            UiParts.Assign(director, "_view", view);
-            UiParts.Assign(director, "_driver", driver);
-            UiParts.Assign(director, "_cigarette", cigarette);
-            UiParts.Assign(director, "_curtain", curtain);
+            RectTransform rect = UiParts.CreateFull(canvas, "Curtain");
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = Color.black;
+            image.raycastTarget = false;
+            return rect.gameObject.AddComponent<Curtain>();
         }
 
-        private static ConversationScript WriteScript()
+        /// <param name="firstNumber">最初のセリフの、台本の通し番号</param>
+        private static ConversationPresenter AddConversation(GameObject owner, ConversationView view, TextTable texts,
+            string scriptPath, IntroLines.Line[] lines, int firstNumber)
         {
-            var script = AssetDatabase.LoadAssetAtPath<ConversationScript>(ScriptPath);
+            var presenter = owner.AddComponent<ConversationPresenter>();
+            UiParts.Assign(presenter, "_view", view);
+            UiParts.Assign(presenter, "_texts", texts);
+            UiParts.Assign(presenter, "_script", WriteScript(scriptPath, lines, firstNumber));
+            return presenter;
+        }
+
+        private static ConversationScript WriteScript(string path, IntroLines.Line[] source, int firstNumber)
+        {
+            var script = AssetDatabase.LoadAssetAtPath<ConversationScript>(path);
             if (script == null)
             {
                 script = ScriptableObject.CreateInstance<ConversationScript>();
-                AssetDatabase.CreateAsset(script, ScriptPath);
+                AssetDatabase.CreateAsset(script, path);
             }
 
             var serialized = new SerializedObject(script);
             SerializedProperty lines = serialized.FindProperty("_lines");
-            lines.arraySize = IntroLines.InCar.Length;
-            for (int i = 0; i < IntroLines.InCar.Length; i++)
+            lines.arraySize = source.Length;
+            for (int i = 0; i < source.Length; i++)
             {
-                IntroLines.Line line = IntroLines.InCar[i];
+                IntroLines.Line line = source[i];
                 SerializedProperty target = lines.GetArrayElementAtIndex(i);
                 target.FindPropertyRelative("SpeakerKey").stringValue = line.Speaker;
-                target.FindPropertyRelative("TextKey").stringValue = IntroLines.KeyOf(i);
+                target.FindPropertyRelative("TextKey").stringValue = IntroLines.KeyOf(firstNumber + i);
                 target.FindPropertyRelative("Cue").intValue = (int)line.Cue;
                 target.FindPropertyRelative("Pause").floatValue = line.Pause;
             }
@@ -229,7 +243,7 @@ namespace HeatSeeker.Editor
             return script;
         }
 
-        private static Transform AddChild(Transform parent, string name, Vector3 position)
+        internal static Transform AddChild(Transform parent, string name, Vector3 position)
         {
             Transform child = new GameObject(name).transform;
             child.SetParent(parent, false);
@@ -237,7 +251,7 @@ namespace HeatSeeker.Editor
             return child;
         }
 
-        private static void AssignAll(Object target, string field, Object[] values)
+        internal static void AssignAll(Object target, string field, Object[] values)
         {
             var serialized = new SerializedObject(target);
             SerializedProperty list = serialized.FindProperty(field);

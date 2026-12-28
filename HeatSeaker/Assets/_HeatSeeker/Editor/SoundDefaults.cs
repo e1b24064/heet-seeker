@@ -64,6 +64,10 @@ namespace HeatSeeker.Editor
                 // 飲み込む音を目立たせるため、今は鳴らさない
                 case SoundNames.GrabSuction: return New(name, SoundKind.Tension, 0f);
 
+                // 何度も続けて鳴るので、セリフを読む邪魔にならない大きさにする
+                case SoundNames.TalkBob:
+                case SoundNames.TalkDaniel: return New(name, SoundKind.Screen, 0.6f, 0.03f);
+
                 case SoundNames.TitleLoop: return New(name, SoundKind.Environment, 0.7f);
                 case SoundNames.EndingMusic: return New(name, SoundKind.Environment, 0.8f);
                 default: return CreateByPrefix(name);

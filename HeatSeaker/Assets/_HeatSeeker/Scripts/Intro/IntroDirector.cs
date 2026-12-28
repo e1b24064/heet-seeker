@@ -5,12 +5,11 @@ using HeatSeeker.Core;
 using HeatSeeker.Flow;
 using HeatSeeker.UI;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace HeatSeeker.Intro
 {
     /// <summary>
-    /// 導入の進行役。会話の合図を、カメラ、運転する人、たばこ、暗転に割り振る。
+    /// 導入の前半、車の中の進行役。会話の合図を、カメラ、運転する人、たばこ、暗転に割り振る。
     /// それぞれがどう動くかは知らない。
     /// </summary>
     public sealed class IntroDirector : MonoBehaviour
@@ -19,7 +18,9 @@ namespace HeatSeeker.Intro
         [SerializeField] private PassengerView _view;
         [SerializeField] private DriverPose _driver;
         [SerializeField] private Cigarette _cigarette;
-        [SerializeField, Tooltip("場面を隠す黒い板。文字より後ろに置く")] private Image _curtain;
+        [SerializeField] private Curtain _curtain;
+        [SerializeField, Tooltip("車の中の物の全部。到着したら消す")] private GameObject _stage;
+        [SerializeField, Tooltip("車の中の後に続く場面")] private ArrivalDirector _arrival;
 
         [Header("秒数")]
         [SerializeField, Min(0f), Tooltip("車の音だけが聞こえてから、最初のセリフまで")] private float _startSeconds = 2f;
@@ -32,10 +33,9 @@ namespace HeatSeeker.Intro
 
         private void Awake()
         {
-            Cover(1f);
             _conversation.CueReached += OnCue;
             _conversation.SpeakerChanged += OnSpeakerChanged;
-            _conversation.Finished += () => StartCoroutine(Close());
+            _conversation.Finished += () => StartCoroutine(MoveOn());
             _conversation.Skipped += Leave;
         }
 
@@ -61,7 +61,7 @@ namespace HeatSeeker.Intro
         {
             switch (cue)
             {
-                case ConversationCue.Reveal: StartCoroutine(Fade(1f, 0f, _revealSeconds)); break;
+                case ConversationCue.Reveal: StartCoroutine(_curtain.Open(_revealSeconds)); break;
                 case ConversationCue.LookAtRoad: _view.LookAtRoad(); break;
                 case ConversationCue.LookAtDriver: _view.LookAtDriver(); break;
                 case ConversationCue.LightCigarette: _cigarette.LightUp(); break;
@@ -76,34 +76,21 @@ namespace HeatSeeker.Intro
             if (_isDriverSpeaking && _driver != null) _driver.Glance();
         }
 
-        private IEnumerator Close()
+        private IEnumerator MoveOn()
         {
-            yield return Fade(0f, 1f, _closeSeconds);
+            yield return _curtain.Close(_closeSeconds);
             yield return new WaitForSeconds(_afterSeconds);
             _carSound.Level = 0f;
             yield return new WaitForSeconds(_carSound.FadeOut);
-            Leave();
+
+            _stage.SetActive(false);
+            enabled = false;
+            _arrival.gameObject.SetActive(true);
         }
 
-        private void Leave()
+        private static void Leave()
         {
             if (GameFlowRunner.Current != null) GameFlowRunner.Current.Flow.Advance();
-        }
-
-        private IEnumerator Fade(float from, float to, float seconds)
-        {
-            for (float time = 0f; time < seconds; time += Time.deltaTime)
-            {
-                Cover(Mathf.Lerp(from, to, time / seconds));
-                yield return null;
-            }
-            Cover(to);
-        }
-
-        private void Cover(float amount)
-        {
-            _curtain.color = new Color(0f, 0f, 0f, amount);
-            _curtain.enabled = amount > 0f;
         }
     }
 }

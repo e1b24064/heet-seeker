@@ -187,9 +187,11 @@ UI_GameOver
 UI_Move
     項目を選ぶ：Freesound（ludde44）
 UI_Submit
-    決定する：Kenney
+    決定する：プログラムで合成
 UI_Hand_1〜2
     手のメニュー：Kenney
+Talk_Bob_1〜4、Talk_Daniel_1〜4
+    会話の文字が出ている間：プログラムで合成
 
 ============================================================
 4. 素材のページ

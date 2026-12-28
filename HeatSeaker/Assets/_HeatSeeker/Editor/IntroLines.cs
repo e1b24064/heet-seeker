@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using HeatSeeker.Conversations;
 using HeatSeeker.Core;
 
@@ -50,8 +51,19 @@ namespace HeatSeeker.Editor
             new Line(Daniel, "Thanks, Bob."),
         };
 
-        /// <param name="index">何番目のセリフか。0から数える</param>
-        public static string KeyOf(int index) => $"{TextKeys.IntroLinePrefix}{index + 1:00}";
+        /// <summary>車を降りる前。車を上から見ている。</summary>
+        public static readonly Line[] Arrival =
+        {
+            new Line(Bob, "There she is.", pause: 0.6f),
+            new Line(Daniel, "No lights."),
+            new Line(Bob, "Power's out, then. They keep a flashlight inside the front door."),
+            new Line(Daniel, "You're not coming in?"),
+            new Line(Bob, "Road's closing behind me. Nobody can get up here till morning."),
+            new Line(Bob, "Try to stay warm, Cole.", pause: 1.4f),
+        };
+
+        /// <param name="number">台本の通し番号。1から数える</param>
+        public static string KeyOf(int number) => $"{TextKeys.IntroLinePrefix}{number:00}";
 
         /// <summary>文章の一覧に書く物。</summary>
         public static Dictionary<string, string> Texts()
@@ -62,7 +74,8 @@ namespace HeatSeeker.Editor
                 { Daniel, "Daniel" },
                 { TextKeys.SkipHint, "[Hold Space] Skip" },
             };
-            for (int i = 0; i < InCar.Length; i++) texts[KeyOf(i)] = InCar[i].Text;
+            int number = 1;
+            foreach (Line line in InCar.Concat(Arrival)) texts[KeyOf(number++)] = line.Text;
             return texts;
         }
     }

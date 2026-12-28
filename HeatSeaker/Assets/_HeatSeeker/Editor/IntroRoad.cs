@@ -28,18 +28,18 @@ namespace HeatSeeker.Editor
                 chunks[i].localPosition = new Vector3(0f, 0f, i * RoadsideModel.Length);
             }
 
-            AddRenderer(parent, "Snow", CreateSnow(), LoadOrCreate("M_RoadSnow", "HeatSeeker/Road Snow"));
+            AddRenderer(parent, "Snow", CreateFlakes("RoadSnow", SnowCount), LoadOrCreate("M_RoadSnow", "HeatSeeker/Road Snow"));
             return chunks;
         }
 
-        // 頂点の位置には、動きの元になる0〜1の種を入れる。どこに描くかは、シェーダーが決める
-        private static Mesh CreateSnow()
+        /// <summary>雪の粒のメッシュ。頂点の位置には、動きの元になる0〜1の種を入れる。どこに描くかは、シェーダーが決める。</summary>
+        internal static Mesh CreateFlakes(string name, int count)
         {
             var random = new System.Random(24);
-            var vertices = new Vector3[SnowCount * 4];
-            var uvs = new Vector2[SnowCount * 4];
-            var triangles = new int[SnowCount * 6];
-            for (int i = 0; i < SnowCount; i++)
+            var vertices = new Vector3[count * 4];
+            var uvs = new Vector2[count * 4];
+            var triangles = new int[count * 6];
+            for (int i = 0; i < count; i++)
             {
                 var seed = new Vector3((float)random.NextDouble(), (float)random.NextDouble(), (float)random.NextDouble());
                 int first = i * 4;
@@ -52,7 +52,7 @@ namespace HeatSeeker.Editor
                 for (int j = 0; j < order.Length; j++) triangles[i * 6 + j] = first + order[j];
             }
 
-            Mesh mesh = LoadOrCreateMesh("RoadSnow");
+            Mesh mesh = LoadOrCreateMesh(name);
             mesh.vertices = vertices;
             mesh.uv = uvs;
             mesh.triangles = triangles;
@@ -67,7 +67,7 @@ namespace HeatSeeker.Editor
             EditorUtility.SetDirty(mesh);
         }
 
-        private static Transform AddRenderer(Transform parent, string name, Mesh mesh, Material material)
+        internal static Transform AddRenderer(Transform parent, string name, Mesh mesh, Material material)
         {
             var target = new GameObject(name);
             target.transform.SetParent(parent, false);
@@ -101,7 +101,8 @@ namespace HeatSeeker.Editor
             return material;
         }
 
-        private static Texture2D LoadTexture()
+        /// <summary>道と、道ばたの物の絵。</summary>
+        internal static Texture2D LoadTexture()
         {
             const string Path = ArtFolder + "Roadside.png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(Path);

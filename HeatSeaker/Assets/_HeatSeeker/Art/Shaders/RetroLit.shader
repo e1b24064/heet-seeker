@@ -10,6 +10,7 @@ Shader "HeatSeeker/Retro Lit"
         [HDR] _EmissionColor("Emission Color", Color) = (0, 0, 0, 0)
         _EmissiveTex("Emissive", 2D) = "black" {}
         _TextureWarp("Texture Warp", Range(0, 1)) = 1
+        _Cutoff("Alpha Cutoff", Range(0, 1)) = 0    // 木の絵など、透ける所を切り抜く時だけ上げる
     }
 
     SubShader

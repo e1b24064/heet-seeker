@@ -14,6 +14,8 @@ namespace HeatSeeker.Player
         [SerializeField, Min(0.1f)] private float _crouchStride = 0.75f;
         [SerializeField, Range(0f, 1f), Tooltip("しゃがんで歩く時の大きさ")] private float _crouchLevel = 0.3f;
 
+        [SerializeField, Tooltip("雪の上を歩いているか。導入の、館の外だけ")] private bool _isOnSnow;
+
         private readonly StepCounter _steps = new StepCounter();
         private PlayerMovement _movement;
         private Vector3 _lastPosition;
@@ -42,6 +44,7 @@ namespace HeatSeeker.Player
 
         private string SoundName()
         {
+            if (_isOnSnow) return _movement.IsRunning ? SoundNames.RunOnSnow : SoundNames.WalkOnSnow;
             // 冷気が入り込むのは、床がコンクリートのガレージだけ
             if (ColdAir.IsFrom(ColdSource.Shutter, transform.position)) return SoundNames.StepOnConcrete;
             return _movement.IsRunning ? SoundNames.RunOnWood : SoundNames.WalkOnWood;

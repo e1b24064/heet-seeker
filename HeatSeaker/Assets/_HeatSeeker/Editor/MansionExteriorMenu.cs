@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -12,10 +13,17 @@ namespace HeatSeeker.Editor
         private const string MeshPath = ArtFolder + "MansionExterior.asset";
         private const string PrefabPath = "Assets/_HeatSeeker/Prefabs/MansionExterior.prefab";
 
+        /// <summary>洋館のPrefabを取り出す。なければ作る。</summary>
+        internal static GameObject LoadOrCreate()
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null) Create();
+            return AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        }
+
         [MenuItem("HeatSeeker/洋館の外観を作る")]
         private static void Create()
         {
-            Mesh mesh = SaveMesh(MansionExteriorModel.Build());
+            Mesh mesh = SaveMesh(MansionExteriorModel.Build(), MeshPath);
 
             var root = new GameObject("MansionExterior");
             root.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -30,22 +38,32 @@ namespace HeatSeeker.Editor
             Debug.Log($"洋館の外観を作った：{PrefabPath}");
         }
 
-        // 前に作ったメッシュがあれば中身だけ入れ替え、シーンに置いた館からの参照を残す
-        private static Mesh SaveMesh(ExteriorMesh model)
+        /// <summary>前に作ったメッシュがあれば中身だけ入れ替え、シーンに置いた物からの参照を残す。</summary>
+        /// <param name="isSingle">素材を分けず、全部を1つの素材で塗るか</param>
+        /// <param name="isSmooth">面の境目の角を消して、なだらかに照らすか</param>
+        internal static Mesh SaveMesh(ExteriorMesh model, string path, bool isSingle = false, bool isSmooth = false)
         {
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(MeshPath);
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             bool isNew = mesh == null;
             if (isNew) mesh = new Mesh();
 
             mesh.Clear();
             mesh.SetVertices(model.Vertices);
             mesh.SetUVs(0, model.Uvs);
-            mesh.subMeshCount = ExteriorMesh.SurfaceCount;
-            for (int i = 0; i < ExteriorMesh.SurfaceCount; i++) mesh.SetTriangles(model.TrianglesOf(i), i);
+            if (isSingle)
+            {
+                mesh.SetTriangles(Enumerable.Range(0, ExteriorMesh.SurfaceCount).SelectMany(model.TrianglesOf).ToList(), 0);
+            }
+            else
+            {
+                mesh.subMeshCount = ExteriorMesh.SurfaceCount;
+                for (int i = 0; i < ExteriorMesh.SurfaceCount; i++) mesh.SetTriangles(model.TrianglesOf(i), i);
+            }
             mesh.RecalculateNormals();
+            if (isSmooth) SmoothNormals(mesh);
             mesh.RecalculateBounds();
 
-            if (isNew) AssetDatabase.CreateAsset(mesh, MeshPath);
+            if (isNew) AssetDatabase.CreateAsset(mesh, path);
             else EditorUtility.SetDirty(mesh);
             return mesh;
         }
@@ -69,7 +87,21 @@ namespace HeatSeeker.Editor
             return material;
         }
 
-        private static Texture2D LoadTexture(ExteriorSurface surface)
+        // 面ごとに分かれている同じ場所の頂点の、向きをそろえる
+        private static void SmoothNormals(Mesh mesh)
+        {
+            Vector3[] vertices = mesh.vertices;
+            Vector3[] normals = mesh.normals;
+            var sums = new Dictionary<Vector3, Vector3>();
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                sums.TryGetValue(vertices[i], out Vector3 sum);
+                sums[vertices[i]] = sum + normals[i];
+            }
+            mesh.SetNormals(vertices.Select(vertex => sums[vertex].normalized).ToList());
+        }
+
+        internal static Texture2D LoadTexture(ExteriorSurface surface)
         {
             string path = $"{ArtFolder}Exterior{surface}.png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
