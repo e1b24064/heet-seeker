@@ -8,6 +8,7 @@ namespace HeatSeeker.Audio
     {
         public const string MansionWind = "Amb_Mansion_Wind";
         public const string GarageBlizzard = "Amb_Garage_Blizzard";
+        public const string WindowWind = "Amb_Window";
         public const string GarageShutter = "Amb_Garage_Shutter";
         public const string HouseCreak = "Amb_Creak";
         public const string DistantNoise = "Amb_Distant";

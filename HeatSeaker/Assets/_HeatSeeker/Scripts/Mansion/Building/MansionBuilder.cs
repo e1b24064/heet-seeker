@@ -16,6 +16,11 @@ namespace HeatSeeker.Mansion
     [RequireComponent(typeof(WalkableArea))]
     public sealed class MansionBuilder : MonoBehaviour
     {
+        // 窓の外の、木の並びと山の向き
+        private static readonly int ScenerySeed = Shader.PropertyToID("_ScenerySeed");
+        // 大きすぎると、シェーダーの計算が粗くなる
+        private const int SceneryCount = 100;
+
         [SerializeField, Tooltip("入れると、いつも下のシード値の館になる。同じ館で確かめたい時に使う")]
         private bool _usesFixedSeed;
         [SerializeField, Tooltip("「間取りを見る」の番号と同じ")] private int _seed;
@@ -23,6 +28,9 @@ namespace HeatSeeker.Mansion
         [Header("アイテムの数")]
         [SerializeField, Range(0, 6)] private int _firewoodCount = 4;
         [SerializeField, Range(0, 6), Tooltip("体温が満タンまで戻るので、めったに見つからない数にする")] private int _canCount = 1;
+        [Header("割れた窓の寒さ（1秒に減る体温。%。ガレージは0.8）")]
+        [SerializeField, Min(0f), Tooltip("部屋。中で部品を探す")] private float _coldRoomLoss = 0.5f;
+        [SerializeField, Min(0f), Tooltip("廊下。通り抜けるだけなので、部屋より厳しくする")] private float _coldCorridorLoss = 1.2f;
         [Header("メモ")]
         [SerializeField, Tooltip("Data/Notes_（言語）を入れる")] private TextAsset _notes;
         [SerializeField, Range(0, 8), Tooltip("1回に置く枚数。読んでいない物から置く")] private int _noteCount = 3;
@@ -41,9 +49,16 @@ namespace HeatSeeker.Mansion
             FloorBuilder upper = BuildFloor("Upper", Plan.Upper, isGround: false);
             SetUpEscape(ground.BuildGarage());
 
-            ILookup<RoomKind, ItemSpot> groundSpots = ground.PlaceFurniture(FurniturePlanner.Create(Plan.Ground, Plan.Seed));
-            ILookup<RoomKind, ItemSpot> upperSpots = upper.PlaceFurniture(FurniturePlanner.Create(Plan.Upper, Plan.Seed));
-            List<PlannedItem> items = ItemPlanner.Create(Plan.Seed, _firewoodCount, _canCount);
+            WindowPlan windows = WindowPlanner.Create(Plan);
+            Shader.SetGlobalFloat(ScenerySeed, Plan.Seed % SceneryCount + 0.3f);
+            ground.PlaceWindows(windows.Ground, _coldRoomLoss, _coldCorridorLoss);
+            upper.PlaceWindows(windows.Upper, _coldRoomLoss, _coldCorridorLoss);
+
+            ILookup<RoomKind, ItemSpot> groundSpots =
+                ground.PlaceFurniture(FurniturePlanner.Create(Plan.Ground, windows.Ground.Windows, Plan.Seed));
+            ILookup<RoomKind, ItemSpot> upperSpots =
+                upper.PlaceFurniture(FurniturePlanner.Create(Plan.Upper, windows.Upper.Windows, Plan.Seed));
+            List<PlannedItem> items = ItemPlanner.Create(Plan.Seed, windows.ColdRoom, _firewoodCount, _canCount);
             List<PlannedNote> notes = PlanNotes(items);
             var placer = new ItemPlacer(_parts, Plan.Seed);
             placer.Place(items, notes, groundSpots);

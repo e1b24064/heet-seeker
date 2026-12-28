@@ -43,7 +43,7 @@ namespace HeatSeeker.Player
         private string SoundName()
         {
             // 冷気が入り込むのは、床がコンクリートのガレージだけ
-            if (ColdAir.LossPerSecondAt(transform.position) > 0f) return SoundNames.StepOnConcrete;
+            if (ColdAir.IsFrom(ColdSource.Shutter, transform.position)) return SoundNames.StepOnConcrete;
             return _movement.IsRunning ? SoundNames.RunOnWood : SoundNames.WalkOnWood;
         }
     }

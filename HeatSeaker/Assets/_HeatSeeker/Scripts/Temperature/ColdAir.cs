@@ -11,10 +11,20 @@ namespace HeatSeeker.Temperature
         [SerializeField, Min(0f), Tooltip("中にいる間、1秒で減る量（%）")] private float _lossPerSecond = 0.8f;
         [SerializeField, Tooltip("範囲の大きさ（m）")] private Vector3 _size = Vector3.one;
 
-        /// <summary>範囲の大きさ（m）。</summary>
-        public Vector3 Size
+        /// <summary>今シーンにある冷気の全部。</summary>
+        public static IReadOnlyList<ColdAir> All => Active;
+
+        /// <summary>冷気がどこから入り込んでいるか。</summary>
+        public ColdSource Source { get; private set; }
+
+        /// <summary>館と一緒に、後から作った時に使う。</summary>
+        /// <param name="size">範囲の大きさ（m）</param>
+        /// <param name="lossPerSecond">中にいる間、1秒で減る量（%）</param>
+        public void SetUp(ColdSource source, Vector3 size, float lossPerSecond)
         {
-            set => _size = value;
+            Source = source;
+            _size = size;
+            _lossPerSecond = lossPerSecond;
         }
 
         private void OnEnable() => Active.Add(this);
@@ -28,6 +38,14 @@ namespace HeatSeeker.Temperature
             foreach (ColdAir air in Active)
                 if (air.Contains(position)) loss = Mathf.Max(loss, air._lossPerSecond);
             return loss;
+        }
+
+        /// <summary>その場所に、sourceから冷気が入り込んでいるか。</summary>
+        public static bool IsFrom(ColdSource source, Vector3 position)
+        {
+            foreach (ColdAir air in Active)
+                if (air.Source == source && air.Contains(position)) return true;
+            return false;
         }
 
         private bool Contains(Vector3 position)

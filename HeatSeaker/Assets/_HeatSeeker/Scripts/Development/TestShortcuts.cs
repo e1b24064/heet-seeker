@@ -27,6 +27,9 @@ namespace HeatSeeker.Development
         private const float PartsGap = 0.45f;
         private const float PlayerFromCenter = 2.6f;
 
+        // 冷気の範囲の真ん中は、床からこれだけ高い
+        private const float ColdAirHeight = 1.5f;
+
         private static readonly ItemKind[] Parts =
         {
             ItemKind.Battery, ItemKind.GlowPlug, ItemKind.Antifreeze, ItemKind.DriveBelt
@@ -36,6 +39,7 @@ namespace HeatSeeker.Development
         private PlayerCapture _player;
         private PlayerTemperature _temperature;
         private GuestBrain _guest;
+        private int _coldPlace = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Appear() => DontDestroyOnLoad(new GameObject("TestShortcuts").AddComponent<TestShortcuts>().gameObject);
@@ -50,6 +54,7 @@ namespace HeatSeeker.Development
             if (keys.f3Key.wasPressedThisFrame) _temperature.Change(ColdPercent - _temperature.Percent);
             if (keys.f4Key.wasPressedThisFrame) ToggleGuest();
             if (keys.f5Key.wasPressedThisFrame) CallGuest();
+            if (keys.f6Key.wasPressedThisFrame) GoToColdPlace();
         }
 
         // 死んだ後と、ポーズ中は使わない
@@ -85,6 +90,19 @@ namespace HeatSeeker.Development
             Vector3 place = cat.position + cat.right * PlayerFromCenter;
             if (NavMesh.SamplePosition(place, out NavMeshHit hit, 1f, NavMesh.AllAreas)) place = hit.position;
             MovePlayer(place, Quaternion.LookRotation(-cat.right));
+        }
+
+        // 押すたびに、割れた窓の部屋と廊下を順に回る
+        private void GoToColdPlace()
+        {
+            List<ColdAir> places = ColdAir.All.Where(air => air.Source == ColdSource.Window).ToList();
+            if (places.Count == 0) return;
+
+            LetGo();
+            _coldPlace = (_coldPlace + 1) % places.Count;
+            Vector3 center = places[_coldPlace].transform.position + Vector3.down * ColdAirHeight;
+            if (NavMesh.SamplePosition(center, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+                MovePlayer(hit.position, _player.transform.rotation);
         }
 
         private void MovePlayer(Vector3 position, Quaternion rotation)
@@ -166,7 +184,7 @@ namespace HeatSeeker.Development
 
             if (_style == null) _style = new GUIStyle(GUI.skin.label) { fontSize = 18 };
             string guest = _guest != null && !_guest.gameObject.activeSelf ? "Guestを戻す" : "Guestを消す";
-            GUI.Label(new Rect(16f, 270f, 1000f, 40f), $"F1 ガレージ　F2 体温100%　F3 体温{ColdPercent:F0}%　F4 {guest}　F5 Guestを呼ぶ", _style);
+            GUI.Label(new Rect(16f, 270f, 1000f, 40f), $"F1 ガレージ　F2 体温100%　F3 体温{ColdPercent:F0}%　F4 {guest}　F5 Guestを呼ぶ　F6 寒い場所", _style);
         }
     }
 }

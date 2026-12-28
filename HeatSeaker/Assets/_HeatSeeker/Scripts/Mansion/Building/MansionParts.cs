@@ -31,9 +31,21 @@ namespace HeatSeeker.Mansion
         public EscapeEnding Snowcat;
         [Tooltip("壊れたシャッター。前が部屋の内側を向く")] public GameObject Shutter;
 
+        [Header("窓。前が部屋の内側を向く")]
+        public MansionWindow Window;
+        public MansionWindow BrokenWindow;
+        [Tooltip("サンルームの、床の近くから天井まである窓")] public MansionWindow TallWindow;
+        public MansionWindow BrokenTallWindow;
+
         [Header("アイテム")]
         public ItemData[] Items = Array.Empty<ItemData>();
         public WorldNote Note;
+
+        public MansionWindow WindowOf(in PlacedWindow window)
+        {
+            if (window.IsTall) return window.IsBroken ? BrokenTallWindow : TallWindow;
+            return window.IsBroken ? BrokenWindow : Window;
+        }
 
         /// <summary>扉のない出入り口ではnull。</summary>
         public GameObject DoorOf(DoorKind kind)

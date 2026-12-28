@@ -96,10 +96,26 @@ namespace HeatSeeker.Editor
             Assign(builder, "_parts.Fireplace", LoadOrCreatePrefab("Fireplace", BuildFireplace).GetComponent<Fireplace>());
             Assign(builder, "_parts.Snowcat", LoadOrCreatePrefab("Snowcat", BuildSnowcat).GetComponent<EscapeEnding>());
             Assign(builder, "_parts.Shutter", LoadOrCreatePrefab("BrokenShutter", ShutterModel.Build));
+            AssignWindow(builder, "Window", isTall: false, isBroken: false);
+            AssignWindow(builder, "BrokenWindow", isTall: false, isBroken: true);
+            AssignWindow(builder, "TallWindow", isTall: true, isBroken: false);
+            AssignWindow(builder, "BrokenTallWindow", isTall: true, isBroken: true);
+            AddFlameReflection(player);
             AssignFurniture(builder);
             AssignItems(builder, items.Values);
             Assign(builder, "_parts.Note", NoteMenu.LoadOrCreatePrefab());
             Assign(builder, "_notes", NoteMenu.LoadTexts());
+        }
+
+        private static void AssignWindow(MansionBuilder builder, string name, bool isTall, bool isBroken) =>
+            Assign(builder, "_parts." + name,
+                LoadOrCreatePrefab(name, () => WindowModel.Build(name, isTall, isBroken)).GetComponent<MansionWindow>());
+
+        // 窓ガラスに、ライターの火を映す
+        private static void AddFlameReflection(Transform player)
+        {
+            var lighter = player.GetComponentInChildren<Lighter>(true);
+            if (lighter != null && lighter.GetComponent<FlameReflection>() == null) lighter.gameObject.AddComponent<FlameReflection>();
         }
 
         private static GameObject BuildSnowcat()

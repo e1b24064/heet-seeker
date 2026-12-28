@@ -10,19 +10,23 @@ namespace HeatSeeker.Mansion
     internal sealed class RoomPlacer
     {
         private const int MinHalfLength = 5;
-        private const int MaxCorridorLength = 20;
+        private const int MaxCorridorLength = 26;
+        // 片側に固まると、廊下の半分に何もなくなる
+        private const int MinUpperRows = 3;
 
         // 続けて並べる部屋の組。間に扉が付き、廊下に出ずに通り抜けられる
         private static readonly RoomKind[][] GroundGroups =
         {
             new[] { RoomKind.DiningRoom, RoomKind.Kitchen, RoomKind.StorageRoom },
-            new[] { RoomKind.DrawingRoom },
+            new[] { RoomKind.DrawingRoom, RoomKind.SmokingRoom },
+            new[] { RoomKind.SunRoom },
         };
         private static readonly RoomKind[][] UpperGroups =
         {
-            new[] { RoomKind.MasterBedroom, RoomKind.Bathroom },
-            new[] { RoomKind.Study, RoomKind.GuestRoom },
+            new[] { RoomKind.MasterBedroom, RoomKind.Bathroom, RoomKind.DressingRoom },
+            new[] { RoomKind.Study, RoomKind.Library },
             new[] { RoomKind.TrophyRoom },
+            new[] { RoomKind.GuestRoom },
         };
         private static readonly int[] Bends = { -3, -2, 2, 3 };
 
@@ -85,8 +89,7 @@ namespace HeatSeeker.Mansion
             rooms = _rooms;
 
             List<RoomKind>[] rows = Distribute(UpperGroups);
-            // 片側に固まると、廊下の半分に何もなくなる
-            if (rows.Count(row => row.Count > 0) < UpperGroups.Length) return false;
+            if (rows.Count(row => row.Count > 0) < MinUpperRows) return false;
 
             for (int row = 0; row < rows.Length; row++)
                 if (!TryPlaceRow(corridor, row, rows[row])) return false;

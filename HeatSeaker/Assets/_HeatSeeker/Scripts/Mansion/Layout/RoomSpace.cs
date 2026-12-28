@@ -20,7 +20,12 @@ namespace HeatSeeker.Mansion
         private const float ShutterClearWidth = 3.5f;
         private const float ShutterClearDepth = 1.2f;
 
+        // 割れた窓の前は、吹き込んだ雪が積もる
+        private const float BrokenWindowDepth = 0.9f;
+        private const float WindowDepth = 0.5f;
+
         private readonly List<Rect> _clearAreas = new List<Rect>();
+        private readonly List<Rect> _windowAreas = new List<Rect>();
         private readonly List<Vector2> _entries = new List<Vector2>();
 
         public RoomKind Room { get; }
@@ -31,13 +36,16 @@ namespace HeatSeeker.Mansion
         /// <summary>何も置いてはいけない範囲。</summary>
         public IReadOnlyList<Rect> ClearAreas => _clearAreas;
 
+        /// <summary>窓の前。低い物だけを置ける。</summary>
+        public IReadOnlyList<Rect> WindowAreas => _windowAreas;
+
         /// <summary>互いに歩いて行き来できなければならない場所。扉の内側、暖炉の前、始まりの場所。</summary>
         public IReadOnlyList<Vector2> Entries => _entries;
 
         /// <summary>暖炉を向く角度（度）。暖炉がなければnull。</summary>
         public float? FireplaceAngle { get; }
 
-        public RoomSpace(FloorPlan floor, RoomKind room)
+        public RoomSpace(FloorPlan floor, RoomKind room, IEnumerable<PlacedWindow> windows)
         {
             Room = room;
             RectInt cells = floor.Rooms[room];
@@ -46,6 +54,11 @@ namespace HeatSeeker.Mansion
                 cells.xMax * cell - WallGap, cells.yMax * cell - WallGap);
 
             foreach (Doorway door in floor.Doors.Where(door => door.Touches(room))) KeepDoorClear(door);
+            foreach (PlacedWindow window in windows.Where(window => window.Space == room))
+            {
+                if (window.IsBroken) _clearAreas.Add(InFrontOf(window.Center * cell, window.Inward, cell, BrokenWindowDepth));
+                else _windowAreas.Add(InFrontOf(window.Center * cell, window.Inward, cell, WindowDepth));
+            }
 
             if (RoomCatalog.HasFireplace(room))
             {
@@ -87,10 +100,16 @@ namespace HeatSeeker.Mansion
         /// <param name="entryDepth">行き来を確かめる場所の、壁からの距離</param>
         private void KeepClear(Vector2 wallPoint, Vector2 inward, float width, float depth, float entryDepth)
         {
+            _clearAreas.Add(InFrontOf(wallPoint, inward, width, depth));
+            _entries.Add(wallPoint + inward * entryDepth);
+        }
+
+        // 壁から部屋の内側へ、奥行きの分だけ伸びる範囲
+        private static Rect InFrontOf(Vector2 wallPoint, Vector2 inward, float width, float depth)
+        {
             Vector2 center = wallPoint + inward * (depth / 2f);
             Vector2 size = Mathf.Abs(inward.x) > 0.5f ? new Vector2(depth, width) : new Vector2(width, depth);
-            _clearAreas.Add(new Rect(center.x - size.x / 2f, center.y - size.y / 2f, size.x, size.y));
-            _entries.Add(wallPoint + inward * entryDepth);
+            return new Rect(center.x - size.x / 2f, center.y - size.y / 2f, size.x, size.y);
         }
     }
 }

@@ -26,6 +26,10 @@ namespace HeatSeeker.Mansion
             { RoomKind.MasterBedroom, new Vector2Int(4, 4) },
             { RoomKind.Bathroom, new Vector2Int(2, 3) },
             { RoomKind.GuestRoom, new Vector2Int(3, 3) },
+            { RoomKind.SunRoom, new Vector2Int(5, 3) },
+            { RoomKind.SmokingRoom, new Vector2Int(4, 4) },
+            { RoomKind.Library, new Vector2Int(5, 4) },
+            { RoomKind.DressingRoom, new Vector2Int(3, 3) },
             // 両端の1マスは踊り場。これより短いと、急すぎてGuestが上れない
             { RoomKind.FrontStairs, new Vector2Int(5, 1) },
             { RoomKind.BackStairs, new Vector2Int(5, 1) },

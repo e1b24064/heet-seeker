@@ -21,7 +21,16 @@ namespace HeatSeeker.Tests.Mansion
 
         [SetUp]
         public void SetUp() => _plans = Enumerable.Range(0, 1000)
-            .Select(seed => ItemPlanner.Create(seed, FirewoodCount, CanCount)).ToArray();
+            .Select(seed => ItemPlanner.Create(seed, ColdRoomOf(seed), FirewoodCount, CanCount)).ToArray();
+
+        private static RoomKind ColdRoomOf(int seed) => seed % 2 == 0 ? RoomKind.SunRoom : RoomKind.Library;
+
+        [Test]
+        public void 寒い部屋には部品が必ずある()
+        {
+            Assert.That(Enumerable.Range(0, _plans.Length).All(seed => _plans[seed]
+                .Any(item => item.Room == ColdRoomOf(seed) && Parts.Contains(item.Kind))), Is.True);
+        }
 
         // 鍵も部品もガレージの外にあれば、必ず脱出できる。ほかの部屋へ行けることは、間取りのテストで確かめている
         [Test]

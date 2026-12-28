@@ -19,9 +19,11 @@ namespace HeatSeeker.Mansion
         [SerializeField] private Vector2 _distantDistance = new Vector2(8f, 13f);
 
         [SerializeField, Range(0f, 1f), Tooltip("ガレージの中での、館の風の大きさ")] private float _windInGarage = 0.2f;
+        [SerializeField, Range(0f, 1f), Tooltip("割れた窓のそばでの、吹雪の大きさ。ガレージを1とする")] private float _blizzardAtWindow = 0.6f;
 
         private SoundLoop _wind;
         private SoundLoop _blizzard;
+        private SoundLoop _windowWind;
         private RandomInterval _creak;
         private RandomInterval _distant;
         private RandomInterval _shutter;
@@ -30,6 +32,7 @@ namespace HeatSeeker.Mansion
         {
             _wind = CreateWind(SoundNames.MansionWind);
             _blizzard = CreateWind(SoundNames.GarageBlizzard);
+            _windowWind = CreateWind(SoundNames.WindowWind);
             _creak = new RandomInterval(_creakGap);
             _distant = new RandomInterval(_distantGap);
             _shutter = new RandomInterval(new Vector2(0.5f, 2f));
@@ -37,10 +40,10 @@ namespace HeatSeeker.Mansion
 
         private void Update()
         {
-            // 冷気が入り込むのは、シャッターの壊れたガレージだけ
-            bool isInGarage = ColdAir.LossPerSecondAt(transform.position) > 0f;
+            bool isInGarage = ColdAir.IsFrom(ColdSource.Shutter, transform.position);
             _wind.Level = isInGarage ? _windInGarage : 1f;
-            _blizzard.Level = isInGarage ? 1f : 0f;
+            _blizzard.Level = isInGarage ? 1f : MansionWindow.LoudnessAt(transform.position, isBroken: true) * _blizzardAtWindow;
+            _windowWind.Level = MansionWindow.LoudnessAt(transform.position, isBroken: false);
 
             float deltaTime = Time.deltaTime;
             if (_creak.Tick(deltaTime, _creakGap)) PlayAround(SoundNames.HouseCreak, _creakDistance);

@@ -66,6 +66,7 @@ namespace HeatSeeker.Mansion
                 float y = angle == 0f ? bounds.yMin : angle == 180f ? bounds.yMax - size.y : Range(bounds.yMin, bounds.yMax - size.y);
                 var area = new Rect(x, y, size.x, size.y);
                 if (!IsFree(area) || _aisles.Any(area.Overlaps)) continue;
+                if (!FurnitureCatalog.IsLow(kind) && _space.WindowAreas.Any(area.Overlaps)) continue;
 
                 Placed.Add(new PlacedFurniture(kind, _space.Room, area, angle));
                 return true;

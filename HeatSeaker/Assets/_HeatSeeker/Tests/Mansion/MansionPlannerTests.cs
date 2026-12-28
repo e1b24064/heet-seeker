@@ -14,12 +14,12 @@ namespace HeatSeeker.Tests.Mansion
         private static readonly RoomKind[] GroundRooms =
         {
             RoomKind.EntranceHall, RoomKind.DiningRoom, RoomKind.Kitchen, RoomKind.DrawingRoom, RoomKind.StorageRoom,
-            RoomKind.Garage, RoomKind.FrontStairs, RoomKind.BackStairs,
+            RoomKind.SunRoom, RoomKind.SmokingRoom, RoomKind.Garage, RoomKind.FrontStairs, RoomKind.BackStairs,
         };
         private static readonly RoomKind[] UpperRooms =
         {
             RoomKind.Study, RoomKind.TrophyRoom, RoomKind.MasterBedroom, RoomKind.Bathroom, RoomKind.GuestRoom,
-            RoomKind.FrontStairs, RoomKind.BackStairs,
+            RoomKind.Library, RoomKind.DressingRoom, RoomKind.FrontStairs, RoomKind.BackStairs,
         };
 
         private static MansionPlan[] _plans;

@@ -21,6 +21,9 @@ namespace HeatSeeker.Editor
         private static readonly Color StairsColor = new Color(0.8f, 0.8f, 0.8f);
         private static readonly Color FurnitureColor = new Color(0.62f, 0.52f, 0.42f);
         private static readonly Color WallColor = new Color(0.2f, 0.2f, 0.2f);
+        private static readonly Color ColdColor = new Color(0.72f, 0.87f, 1f);
+        private static readonly Color WindowColor = new Color(0.45f, 0.75f, 0.95f);
+        private static readonly Color BrokenWindowColor = new Color(0.1f, 0.25f, 0.75f);
 
         private static readonly Dictionary<DoorKind, Color> DoorColors = new Dictionary<DoorKind, Color>
         {
@@ -37,12 +40,14 @@ namespace HeatSeeker.Editor
             { RoomKind.DrawingRoom, "応接間" }, { RoomKind.StorageRoom, "物置" }, { RoomKind.Garage, "ガレージ" },
             { RoomKind.Study, "書斎" }, { RoomKind.TrophyRoom, "剥製の部屋" }, { RoomKind.MasterBedroom, "主寝室" },
             { RoomKind.Bathroom, "浴室" }, { RoomKind.GuestRoom, "客室" }, { RoomKind.FrontStairs, "階段" },
-            { RoomKind.BackStairs, "階段" },
+            { RoomKind.BackStairs, "階段" }, { RoomKind.SunRoom, "サンルーム" }, { RoomKind.SmokingRoom, "喫煙室" },
+            { RoomKind.Library, "図書室" }, { RoomKind.DressingRoom, "衣装部屋" },
         };
 
         [SerializeField] private int _seed;
 
         private MansionPlan _plan;
+        private WindowPlan _windows;
         private List<PlacedFurniture> _groundFurniture;
         private List<PlacedFurniture> _upperFurniture;
         private GUIStyle _nameStyle;
@@ -57,25 +62,26 @@ namespace HeatSeeker.Editor
             if (GUILayout.Button("前へ")) _seed--;
             if (GUILayout.Button("次へ")) _seed++;
             EditorGUILayout.EndHorizontal();
-            EditorGUILayout.LabelField("緑：普通　青：凍った　橙：鍵　茶：打ち付けた　灰：扉なし　薄い赤の部屋：暖炉");
+            EditorGUILayout.LabelField("緑：普通　青：凍った　橙：鍵　茶：打ち付けた　灰：扉なし　薄い赤の部屋：暖炉　水色の場所：早く冷える　外側の線：窓（濃い青は割れた窓）");
 
             if (_plan == null || _plan.Seed != _seed) Create();
 
             float halfWidth = position.width / 2f;
             float height = position.height - HeaderHeight;
             RectInt bounds = CalculateBounds();
-            DrawFloor(_plan.Ground, _groundFurniture, "1階", bounds, new Rect(0f, HeaderHeight, halfWidth, height));
-            DrawFloor(_plan.Upper, _upperFurniture, "2階", bounds, new Rect(halfWidth, HeaderHeight, halfWidth, height));
+            DrawFloor(_plan.Ground, _windows.Ground, _groundFurniture, "1階", bounds, new Rect(0f, HeaderHeight, halfWidth, height));
+            DrawFloor(_plan.Upper, _windows.Upper, _upperFurniture, "2階", bounds, new Rect(halfWidth, HeaderHeight, halfWidth, height));
         }
 
         private void Create()
         {
             _plan = MansionPlanner.Create(_seed);
-            _groundFurniture = FurniturePlanner.Create(_plan.Ground, _seed);
-            _upperFurniture = FurniturePlanner.Create(_plan.Upper, _seed);
+            _windows = WindowPlanner.Create(_plan);
+            _groundFurniture = FurniturePlanner.Create(_plan.Ground, _windows.Ground.Windows, _seed);
+            _upperFurniture = FurniturePlanner.Create(_plan.Upper, _windows.Upper.Windows, _seed);
         }
 
-        private void DrawFloor(FloorPlan floor, List<PlacedFurniture> furniture, string title, RectInt bounds, Rect panel)
+        private void DrawFloor(FloorPlan floor, FloorWindows windows, List<PlacedFurniture> furniture, string title, RectInt bounds, Rect panel)
         {
             float cell = Mathf.Min((panel.width - Margin * 2f) / bounds.width, (panel.height - Margin * 2f) / bounds.height);
             // 画面は下へ行くほどyが大きいので、左下ではなく、奥の左の角を基準にする
@@ -83,14 +89,17 @@ namespace HeatSeeker.Editor
             var origin = new Vector2Int(bounds.xMin, bounds.yMax);
 
             foreach (Vector2Int part in floor.Corridor)
-                EditorGUI.DrawRect(ToScreen(new RectInt(part.x, part.y, 1, 1), origin, corner, cell), CorridorColor);
+            {
+                bool isCold = windows.ColdCorridor != null && windows.ColdCorridor.Value.Contains(part);
+                EditorGUI.DrawRect(ToScreen(new RectInt(part.x, part.y, 1, 1), origin, corner, cell), isCold ? ColdColor : CorridorColor);
+            }
 
             foreach (KeyValuePair<RoomKind, RectInt> room in floor.Rooms)
             {
                 Rect outer = ToScreen(room.Value, origin, corner, cell);
                 EditorGUI.DrawRect(outer, WallColor);
                 EditorGUI.DrawRect(new Rect(outer.x + WallThickness, outer.y + WallThickness,
-                    outer.width - WallThickness * 2f, outer.height - WallThickness * 2f), ColorOf(room.Key));
+                    outer.width - WallThickness * 2f, outer.height - WallThickness * 2f), room.Key == windows.ColdRoom ? ColdColor : ColorOf(room.Key));
             }
 
             foreach (PlacedFurniture piece in furniture)
@@ -105,18 +114,23 @@ namespace HeatSeeker.Editor
                 GUI.Label(ToScreen(room.Value, origin, corner, cell), Names[room.Key], NameStyle());
 
             foreach (Doorway door in floor.Doors)
-            {
-                Rect a = ToScreen(new RectInt(door.Cell.x, door.Cell.y, 1, 1), origin, corner, cell);
-                Rect b = ToScreen(new RectInt(door.BeyondCell.x, door.BeyondCell.y, 1, 1), origin, corner, cell);
-                Vector2 middle = (a.center + b.center) * 0.5f;
-                bool isSideways = door.Cell.y == door.BeyondCell.y;
-                float width = isSideways ? DoorThickness : cell * DoorLength;
-                float length = isSideways ? cell * DoorLength : DoorThickness;
-                EditorGUI.DrawRect(new Rect(middle.x - width / 2f, middle.y - length / 2f, width, length),
-                    DoorColors[door.Kind]);
-            }
+                DrawBetween(door.Cell, door.BeyondCell, origin, corner, cell, DoorColors[door.Kind]);
+            foreach (PlacedWindow window in windows.Windows)
+                DrawBetween(window.Cell, window.Outside, origin, corner, cell, window.IsBroken ? BrokenWindowColor : WindowColor);
 
             GUI.Label(new Rect(panel.x + Margin, panel.y, 60f, 20f), title);
+        }
+
+        // 2マスの境目に、扉か窓の線を引く
+        private static void DrawBetween(Vector2Int first, Vector2Int second, Vector2Int origin, Vector2 corner, float cell, Color color)
+        {
+            Rect a = ToScreen(new RectInt(first.x, first.y, 1, 1), origin, corner, cell);
+            Rect b = ToScreen(new RectInt(second.x, second.y, 1, 1), origin, corner, cell);
+            Vector2 middle = (a.center + b.center) * 0.5f;
+            bool isSideways = first.y == second.y;
+            float width = isSideways ? DoorThickness : cell * DoorLength;
+            float length = isSideways ? cell * DoorLength : DoorThickness;
+            EditorGUI.DrawRect(new Rect(middle.x - width / 2f, middle.y - length / 2f, width, length), color);
         }
 
         private static Rect ToScreen(RectInt area, Vector2Int origin, Vector2 corner, float cell) => new Rect(

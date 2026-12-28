@@ -9,21 +9,20 @@ namespace HeatSeeker.Mansion
     {
         private const int Attempts = 30;
 
-        public static List<PlacedFurniture> Create(FloorPlan floor, int seed)
+        public static List<PlacedFurniture> Create(FloorPlan floor, IReadOnlyCollection<PlacedWindow> windows, int seed)
         {
             var random = new Random(seed);
             var furniture = new List<PlacedFurniture>();
             foreach (RoomKind room in floor.Rooms.Keys.Where(room => !RoomCatalog.IsStairs(room)))
-                furniture.AddRange(Furnish(floor, room, random));
+                furniture.AddRange(Furnish(new RoomSpace(floor, room, windows), random));
             return furniture;
         }
 
         // 収まらない時は、後ろの方の無くてもよい物から減らす
-        private static List<PlacedFurniture> Furnish(FloorPlan floor, RoomKind room, Random random)
+        private static List<PlacedFurniture> Furnish(RoomSpace space, Random random)
         {
-            var space = new RoomSpace(floor, room);
-            IReadOnlyList<FurnitureKind> islands = FurnitureCatalog.IslandsOf(room);
-            IReadOnlyList<FurnitureKind> wallPieces = FurnitureCatalog.WallPiecesOf(room);
+            IReadOnlyList<FurnitureKind> islands = FurnitureCatalog.IslandsOf(space.Room);
+            IReadOnlyList<FurnitureKind> wallPieces = FurnitureCatalog.WallPiecesOf(space.Room);
 
             for (int count = islands.Count + wallPieces.Count; count > 0; count--)
             {

@@ -47,6 +47,10 @@ namespace HeatSeeker.Mansion
             { RoomKind.DrawingRoom, new[] { FurnitureKind.Sofa, FurnitureKind.Armchair } },
             { RoomKind.Study, new[] { FurnitureKind.Desk } },
             { RoomKind.TrophyRoom, new[] { FurnitureKind.GlassCase, FurnitureKind.StuffedBear, FurnitureKind.StuffedBear } },
+            { RoomKind.SunRoom, new[] { FurnitureKind.Armchair, FurnitureKind.Armchair } },
+            { RoomKind.SmokingRoom, new[] { FurnitureKind.Armchair, FurnitureKind.Armchair } },
+            // 棚の間を縫って逃げられる
+            { RoomKind.Library, new[] { FurnitureKind.Bookshelf, FurnitureKind.Bookshelf, FurnitureKind.Bookshelf } },
         };
 
         // 壁につけて置く物。無くてはならない物から並べる
@@ -63,10 +67,25 @@ namespace HeatSeeker.Mansion
             { RoomKind.MasterBedroom, new[] { FurnitureKind.DoubleBed, FurnitureKind.Wardrobe, FurnitureKind.Dresser, FurnitureKind.CoatStand } },
             { RoomKind.Bathroom, new[] { FurnitureKind.Bathtub, FurnitureKind.Washstand } },
             { RoomKind.GuestRoom, new[] { FurnitureKind.SingleBed, FurnitureKind.Wardrobe, FurnitureKind.ConsoleTable } },
+            // 窓を塞がないように、低い物だけを置く
+            { RoomKind.SunRoom, new[] { FurnitureKind.ConsoleTable, FurnitureKind.Sideboard } },
+            { RoomKind.SmokingRoom, new[] { FurnitureKind.Sideboard, FurnitureKind.Cabinet, FurnitureKind.GrandfatherClock } },
+            { RoomKind.Library, new[] { FurnitureKind.Desk, FurnitureKind.Bookshelf, FurnitureKind.Bookshelf, FurnitureKind.ConsoleTable } },
+            { RoomKind.DressingRoom, new[] { FurnitureKind.Dresser, FurnitureKind.Wardrobe, FurnitureKind.CoatStand } },
+        };
+
+        // 窓の下に置いても、外が見える高さの物
+        private static readonly HashSet<FurnitureKind> LowPieces = new HashSet<FurnitureKind>
+        {
+            FurnitureKind.ConsoleTable, FurnitureKind.Sideboard, FurnitureKind.Counter, FurnitureKind.Desk, FurnitureKind.Crate,
+            FurnitureKind.DoubleBed, FurnitureKind.SingleBed, FurnitureKind.Bathtub, FurnitureKind.Sofa, FurnitureKind.Armchair,
         };
 
         /// <summary>前から見た幅（x）と奥行き（y）。単位はm。</summary>
         public static Vector2 SizeOf(FurnitureKind kind) => Sizes[kind];
+
+        /// <summary>窓の下に置いてもよいか。</summary>
+        public static bool IsLow(FurnitureKind kind) => LowPieces.Contains(kind);
 
         /// <summary>部屋の中ほどに置く物。</summary>
         public static IReadOnlyList<FurnitureKind> IslandsOf(RoomKind room) => Find(Islands, room);

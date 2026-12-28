@@ -22,6 +22,8 @@ namespace HeatSeeker.Mansion
         private const float DoorWidth = 1.2f;
         private const float DoorHeight = 2.1f;
         private const float OpeningHeight = 2.4f;
+        // 外と同じ寒さ
+        private const float GarageLossPerSecond = 0.8f;
 
         private readonly Transform _parent;
         private readonly MansionParts _parts;
@@ -163,11 +165,31 @@ namespace HeatSeeker.Mansion
             snowcat.transform.localPosition = center;
             snowcat.transform.localRotation = Quaternion.LookRotation(ToPoint(wall.Inward) * -1f);
 
+            Chill(area, ColdSource.Shutter, GarageLossPerSecond);
+            return snowcat;
+        }
+
+        /// <summary>窓を付け、割れた窓のある部屋と廊下を寒くする。</summary>
+        /// <param name="roomLoss">寒い部屋で、1秒に減る体温（%）</param>
+        /// <param name="corridorLoss">寒い廊下で、1秒に減る体温（%）</param>
+        public void PlaceWindows(FloorWindows windows, float roomLoss, float corridorLoss)
+        {
+            foreach (PlacedWindow window in windows.Windows)
+            {
+                Transform placed = Object.Instantiate(_parts.WindowOf(window), _parent).transform;
+                placed.localPosition = ToPoint(window.Center * Cell);
+                placed.localRotation = Quaternion.LookRotation(ToPoint(window.Inward));
+            }
+            if (windows.ColdRoom != RoomKind.None) Chill(_plan.Rooms[windows.ColdRoom], ColdSource.Window, roomLoss);
+            if (windows.ColdCorridor != null) Chill(windows.ColdCorridor.Value, ColdSource.Window, corridorLoss);
+        }
+
+        private void Chill(RectInt area, ColdSource source, float lossPerSecond)
+        {
             var cold = new GameObject("ColdAir").AddComponent<ColdAir>();
             cold.transform.SetParent(_parent, false);
-            cold.transform.localPosition = center + Vector3.up * (CeilingHeight / 2f);
-            cold.Size = new Vector3(area.width * Cell, CeilingHeight, area.height * Cell);
-            return snowcat;
+            cold.transform.localPosition = ToPoint(area.center * Cell) + Vector3.up * (CeilingHeight / 2f);
+            cold.SetUp(source, new Vector3(area.width * Cell, CeilingHeight, area.height * Cell), lossPerSecond);
         }
     }
 }

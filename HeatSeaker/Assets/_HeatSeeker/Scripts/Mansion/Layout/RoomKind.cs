@@ -17,6 +17,11 @@ namespace HeatSeeker.Mansion
         MasterBedroom,
         Bathroom,
         GuestRoom,
+        /// <summary>外に面した壁が、全部窓の部屋</summary>
+        SunRoom,
+        SmokingRoom,
+        Library,
+        DressingRoom,
         /// <summary>玄関側の階段</summary>
         FrontStairs,
         /// <summary>奥の階段</summary>

@@ -43,6 +43,14 @@ namespace HeatSeeker.Tests.Mansion
         }
 
         [Test]
+        public void 背の高い家具が窓を塞がない()
+        {
+            Assert.That(_rooms.All(room => !room.Furniture.Any(piece => !FurnitureCatalog.IsLow(piece.Kind)
+                && !FurnitureCatalog.IslandsOf(room.Space.Room).Contains(piece.Kind)
+                && room.Space.WindowAreas.Any(piece.Area.Overlaps))), Is.True);
+        }
+
+        [Test]
         public void 部屋のどの扉からもほかの扉と暖炉へ歩いて行ける()
         {
             Assert.That(_rooms.All(room => WalkCheck.AreConnected(room.Space.Bounds,
@@ -63,19 +71,25 @@ namespace HeatSeeker.Tests.Mansion
         [Test]
         public void 同じシード値なら同じ並びになる()
         {
-            FloorPlan floor = MansionPlanner.Create(7).Ground;
-            Assert.That(FurniturePlanner.Create(floor, 7).SequenceEqual(FurniturePlanner.Create(floor, 7)), Is.True);
+            MansionPlan plan = MansionPlanner.Create(7);
+            IReadOnlyList<PlacedWindow> windows = WindowPlanner.Create(plan).Ground.Windows;
+            Assert.That(FurniturePlanner.Create(plan.Ground, windows, 7)
+                .SequenceEqual(FurniturePlanner.Create(plan.Ground, windows, 7)), Is.True);
         }
 
         private static IEnumerable<FurnishedRoom> FurnishAll(int seed)
         {
             MansionPlan plan = MansionPlanner.Create(seed);
-            foreach (FloorPlan floor in new[] { plan.Ground, plan.Upper })
-            {
-                ILookup<RoomKind, PlacedFurniture> furniture = FurniturePlanner.Create(floor, seed).ToLookup(piece => piece.Room);
-                foreach (RoomKind room in floor.Rooms.Keys.Where(room => !RoomCatalog.IsStairs(room)))
-                    yield return new FurnishedRoom(new RoomSpace(floor, room), furniture[room].ToList());
-            }
+            WindowPlan windows = WindowPlanner.Create(plan);
+            return Furnish(plan.Ground, windows.Ground, seed).Concat(Furnish(plan.Upper, windows.Upper, seed));
+        }
+
+        private static IEnumerable<FurnishedRoom> Furnish(FloorPlan floor, FloorWindows windows, int seed)
+        {
+            ILookup<RoomKind, PlacedFurniture> furniture =
+                FurniturePlanner.Create(floor, windows.Windows, seed).ToLookup(piece => piece.Room);
+            foreach (RoomKind room in floor.Rooms.Keys.Where(room => !RoomCatalog.IsStairs(room)))
+                yield return new FurnishedRoom(new RoomSpace(floor, room, windows.Windows), furniture[room].ToList());
         }
 
         private sealed class FurnishedRoom
