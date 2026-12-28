@@ -138,9 +138,23 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
 # Asset Storeの素材は公開しない
+/[Aa]ssets/ThirdParty/AssetStore/
+/[Aa]ssets/ThirdParty/AssetStore.meta
 /[Aa]ssets/ThirdParty/PSXShaderKit/
 /[Aa]ssets/ThirdParty/PSXShaderKit.meta
 
 # 再配布が禁止の音は公開しない
 /[Aa]ssets/_HeatSeeker/Audio/Licensed/
 /[Aa]ssets/_HeatSeeker/Audio/Licensed.meta
+
+# Fab標準ライセンスの素材は、単体での再配布が禁止なので公開しない
+/[Aa]ssets/ThirdParty/FabPrivate/
+/[Aa]ssets/ThirdParty/FabPrivate.meta
+
+# 素材のzipは、中身を出した物だけを入れる
+/[Aa]ssets/ThirdParty/**/*.zip
+/[Aa]ssets/ThirdParty/**/*.zip.meta
+
+# 出どころを確かめるまで、公開しない
+/[Aa]ssets/ThirdParty/Fab/psx-old-abandoned-mansion/
+/[Aa]ssets/ThirdParty/Fab/psx-old-abandoned-mansion.meta

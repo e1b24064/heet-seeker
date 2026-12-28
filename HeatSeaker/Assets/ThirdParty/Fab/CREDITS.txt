@@ -1,0 +1,33 @@
+3Dモデルの出どころ
+==================
+
+必ず表記する物（CC BY 4.0。ゲームにも、このクレジットを入れる）
+----------------------------------------------------------------
+
+"Retro Car With Interior - PSX asset (Free)" by Bricchi Games
+https://www.fab.com/listings/bfedc6b4-0896-40b8-b2b0-f97060a0ec06
+Licensed under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Changes: none yet
+
+"PSX Old Abandoned Mansion" by Shazly
+https://www.fab.com/listings/3e8a22f3-8976-48c7-b84e-981a04223b86
+Licensed under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Changes: none yet
+
+モデルや絵を変えたら、Changesに何を変えたかを書く。
+
+
+表記は必須ではない物（素材だけを配るのは禁止。リポジトリには入れない）
+----------------------------------------------------------------------
+
+"PSXprop - Male Character 02 (Rigged)" by Wardster
+https://www.fab.com/listings/9912b7d2-f12f-492c-adfe-e49a409b1ef9
+Fab標準ライセンス。Assets/ThirdParty/FabPrivate/ に置く
+
+"Flashlight" (Unity Asset Store)
+https://assetstore.unity.com/packages/3d/props/electronics/flashlight-18972
+Standard Unity Asset Store EULA。Assets/ThirdParty/AssetStore/ に置く
+
+どちらも、ゲームに組み込んで配るのはよい。
