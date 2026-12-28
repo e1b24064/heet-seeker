@@ -86,8 +86,8 @@ namespace HeatSeeker.Editor
 
             RectTransform gameOver = CreateRect(root.transform, "GameOver");
             Stretch(gameOver);
-            AddText(gameOver, "Title", texts, TextKeys.GameOver, 96, 40f, Blood);
-            AddText(gameOver, "Hint", texts, TextKeys.PressAnyKey, 26, -80f, Pale);
+            AddText(gameOver, "Title", texts, TextKeys.GameOver, 72, 40f, Blood);
+            AddText(gameOver, "Hint", texts, TextKeys.PressAnyKey, 24, -80f, Pale);
 
             var runner = root.AddComponent<GameFlowRunner>();
             Assign(runner, "_cover", cover);
@@ -112,8 +112,8 @@ namespace HeatSeeker.Editor
             cameraObject.AddComponent<AudioListener>();
 
             GameObject canvas = CreateCanvas("Screen");
-            AddText(canvas.transform, "Title", texts, titleKey, 80, 40f, color);
-            AddText(canvas.transform, "Hint", texts, hintKey, 26, -80f, color);
+            AddText(canvas.transform, "Title", texts, titleKey, 72, 40f, color);
+            AddText(canvas.transform, "Hint", texts, hintKey, 24, -80f, color);
             EditorSceneManager.SaveScene(scene, path);
         }
 
@@ -136,7 +136,7 @@ namespace HeatSeeker.Editor
             rect.sizeDelta = new Vector2(1600f, 160f);
 
             var text = rect.gameObject.AddComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = UiParts.LoadDotFont();
             text.fontSize = size;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = color;

@@ -115,12 +115,12 @@ namespace HeatSeeker.Editor
             var view = canvas.AddComponent<InventoryView>();
             UiParts.Assign(view, "_group", group);
             // 左に体、右に持ち物。真ん中は手のために空けておく
-            UiParts.Assign(view, "_temperature", AddLabel(root, "Temperature", 92, new Vector2(-560f, -170f), UiParts.Pale));
-            UiParts.Assign(view, "_feeling", AddLabel(root, "Feeling", 30, new Vector2(-560f, -260f), UiParts.Pale));
-            UiParts.Assign(view, "_itemName", AddLabel(root, "ItemName", 48, new Vector2(560f, -170f), UiParts.Pale));
+            UiParts.Assign(view, "_temperature", AddLabel(root, "Temperature", 64, new Vector2(-560f, -170f), UiParts.Pale));
+            UiParts.Assign(view, "_feeling", AddLabel(root, "Feeling", 24, new Vector2(-560f, -260f), UiParts.Pale));
+            UiParts.Assign(view, "_itemName", AddLabel(root, "ItemName", 32, new Vector2(560f, -170f), UiParts.Pale));
             AddSlots(root, view);
 
-            Text hint = UiParts.AddText(root, texts, TextKeys.InventoryHint, 22, new Vector2(560f, -330f), Faint);
+            Text hint = UiParts.AddText(root, texts, TextKeys.InventoryHint, 16, new Vector2(560f, -330f), Faint);
             hint.rectTransform.sizeDelta = new Vector2(600f, 60f);
             AddShadow(hint);
 
@@ -140,7 +140,7 @@ namespace HeatSeeker.Editor
             for (int i = 0; i < Inventory.SlotCount; i++)
             {
                 float x = 560f + (i - (Inventory.SlotCount - 1) / 2f) * Spacing;
-                Text number = AddLabel(root, $"Slot{i + 1}", 34, new Vector2(x, -255f), Color.white);
+                Text number = AddLabel(root, $"Slot{i + 1}", 24, new Vector2(x, -255f), Color.white);
                 number.text = $"{i + 1}";
                 slots.GetArrayElementAtIndex(i).objectReferenceValue = number;
             }

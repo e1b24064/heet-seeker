@@ -43,6 +43,8 @@ namespace HeatSeeker.Editor
             Text hint = UiParts.AddText(paper, texts, TextKeys.NoteHint, 22, new Vector2(0f, -435f), Color.white);
             hint.rectTransform.sizeDelta = new Vector2(TextWidth, 44f);
 
+            foreach (Text text in paper.GetComponentsInChildren<Text>()) text.font = UiParts.LoadReadingFont();
+
             var view = root.gameObject.AddComponent<NoteView>();
             UiParts.Assign(view, "_paper", paper);
             UiParts.Assign(view, "_title", title);

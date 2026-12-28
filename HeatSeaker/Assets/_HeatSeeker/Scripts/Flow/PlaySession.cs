@@ -17,8 +17,12 @@ namespace HeatSeeker.Flow
         [SerializeField, Min(0f), Tooltip("凍死してから、画面が暗くなり始めるまでの秒数。飲み込まれる演出が終わるまで待つ")]
         private float _freezeSeconds = 1.8f;
 
+        private float _startTime;
+
         private void Start()
         {
+            // ポーズ中は時刻も止まるので、遊んでいた時間だけが数えられる。死んで遊び直すと、0から数え直す
+            _startTime = Time.time;
             _temperature.Frozen += OnFrozen;
             foreach (Snowcat snowcat in Snowcat.All) snowcat.Departed += OnDeparted;
         }
@@ -35,7 +39,7 @@ namespace HeatSeeker.Flow
 
         private void OnDeparted()
         {
-            if (GameFlowRunner.Current != null) GameFlowRunner.Current.Flow.Escape();
+            if (GameFlowRunner.Current != null) GameFlowRunner.Current.Flow.Escape(Time.time - _startTime);
         }
     }
 }

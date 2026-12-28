@@ -44,6 +44,7 @@ namespace HeatSeeker.Editor
             { TextKeys.Board, "Get In" },
             { TextKeys.Escaped, "You Escaped" },
             { TextKeys.Frozen, "Frozen" },
+            { TextKeys.ClearTime, "Clear Time  {0}" },
             { TextKeys.GameTitle, "HEAT SEEKER" },
             { TextKeys.IntroPlaceholder, "(Intro)" },
             { TextKeys.GameOver, "GAME OVER" },
@@ -120,8 +121,8 @@ namespace HeatSeeker.Editor
 
             RectTransform labelRect = Rect(root, "Label", new Vector2(0f, -38f), new Vector2(600f, 40f));
             var label = labelRect.gameObject.AddComponent<Text>();
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 24;
+            label.font = UiParts.LoadDotFont();
+            label.fontSize = 16;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = new Color(0.9f, 0.9f, 0.88f, 0.9f);
             label.raycastTarget = false;

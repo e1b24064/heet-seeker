@@ -10,6 +10,9 @@ namespace HeatSeeker.Flow
     {
         public GamePhase Phase { get; private set; }
 
+        /// <summary>館に入ってから、脱出するまでの秒数。まだ脱出していなければnull。</summary>
+        public float? ClearSeconds { get; private set; }
+
         /// <summary>段階が変わった時に呼ばれる。</summary>
         public event Action<GamePhase> Changed;
 
@@ -36,9 +39,13 @@ namespace HeatSeeker.Flow
         }
 
         /// <summary>脱出した。</summary>
-        public void Escape()
+        /// <param name="seconds">館に入ってから、ここまでにかかった秒数</param>
+        public void Escape(float seconds)
         {
-            if (Phase == GamePhase.Playing) ChangeTo(GamePhase.Escaped);
+            if (Phase != GamePhase.Playing) return;
+
+            ClearSeconds = seconds;
+            ChangeTo(GamePhase.Escaped);
         }
 
         /// <summary>途中でやめて、タイトルに戻る。</summary>

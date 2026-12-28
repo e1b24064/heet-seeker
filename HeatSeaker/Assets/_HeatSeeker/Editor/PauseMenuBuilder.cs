@@ -81,7 +81,7 @@ namespace HeatSeeker.Editor
         private static void BuildMain(Transform board, PauseView view, TextTable texts)
         {
             Transform page = UiParts.CreateFull(board, "Main");
-            UiParts.AddText(page, texts, TextKeys.PauseTitle, 64, new Vector2(0f, 220f), UiParts.Pale);
+            UiParts.AddText(page, texts, TextKeys.PauseTitle, 48, new Vector2(0f, 220f), UiParts.Pale);
             UiParts.Assign(view, "_mainPage", page.gameObject);
             UiParts.Assign(view, "_continue", UiParts.AddButton(page, texts, TextKeys.Continue, 60f));
             UiParts.Assign(view, "_notes", UiParts.AddButton(page, texts, TextKeys.Notes, -20f));
@@ -92,7 +92,7 @@ namespace HeatSeeker.Editor
         private static void BuildSettings(Transform board, PauseView view, TextTable texts)
         {
             Transform page = UiParts.CreateFull(board, "Settings");
-            UiParts.AddText(page, texts, TextKeys.Settings, 64, new Vector2(0f, 220f), UiParts.Pale);
+            UiParts.AddText(page, texts, TextKeys.Settings, 48, new Vector2(0f, 220f), UiParts.Pale);
             UiParts.Assign(view, "_settingsPage", page.gameObject);
             UiParts.Assign(view, "_volume", UiParts.AddSlider(page, texts, TextKeys.Volume, 80f));
             UiParts.Assign(view, "_sensitivity", UiParts.AddSlider(page, texts, TextKeys.Sensitivity, 0f));
@@ -103,7 +103,7 @@ namespace HeatSeeker.Editor
         private static void BuildConfirm(Transform board, PauseView view, TextTable texts)
         {
             Transform page = UiParts.CreateFull(board, "Confirm");
-            UiParts.AddText(page, texts, TextKeys.LoseProgress, 44, new Vector2(0f, 150f), UiParts.Pale);
+            UiParts.AddText(page, texts, TextKeys.LoseProgress, 32, new Vector2(0f, 150f), UiParts.Pale);
             UiParts.Assign(view, "_confirmPage", page.gameObject);
             UiParts.Assign(view, "_cancel", UiParts.AddButton(page, texts, TextKeys.Cancel, 20f));
             UiParts.Assign(view, "_confirm", UiParts.AddButton(page, texts, TextKeys.ReturnToTitle, -70f));
@@ -115,7 +115,7 @@ namespace HeatSeeker.Editor
             const float Spacing = 66f;
 
             Transform page = UiParts.CreateFull(board, "Notes");
-            UiParts.AddText(page, texts, TextKeys.Notes, 64, new Vector2(0f, 370f), UiParts.Pale);
+            UiParts.AddText(page, texts, TextKeys.Notes, 48, new Vector2(0f, 370f), UiParts.Pale);
             UiParts.Assign(view, "_notesPage", page.gameObject);
 
             var serialized = new SerializedObject(view);
@@ -124,6 +124,7 @@ namespace HeatSeeker.Editor
             for (int i = 0; i < count; i++)
             {
                 Text label = UiParts.AddPlainText(page, $"Note{i + 1}", 32, new Vector2(0f, Top - Spacing * i), new Vector2(900f, 60f), Color.white);
+                label.font = UiParts.LoadReadingFont();
                 // 題名の長さが違っても、番号の位置をそろえる
                 label.alignment = TextAnchor.MiddleLeft;
                 buttons.GetArrayElementAtIndex(i).objectReferenceValue = UiParts.MakeButton(label);

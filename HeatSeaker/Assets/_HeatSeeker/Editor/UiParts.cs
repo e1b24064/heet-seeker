@@ -9,6 +9,8 @@ namespace HeatSeeker.Editor
     /// <summary>画面の文字、ボタン、つまみを作る。位置は、どれも親の真ん中から測る。</summary>
     internal static class UiParts
     {
+        private const string DotFontPath = "Assets/_HeatSeeker/Art/Fonts/PressStart2P-Regular.ttf";
+
         public static readonly Color Pale = new Color(0.8f, 0.82f, 0.85f);
         private static readonly Color Dim = new Color(0.5f, 0.52f, 0.56f);
         private static readonly Color Faint = new Color(0.25f, 0.26f, 0.28f);
@@ -38,12 +40,31 @@ namespace HeatSeeker.Editor
             return text;
         }
 
+        /// <summary>
+        /// 画面の文字に使う、ドット文字の書体。8ドット四方なので、大きさは8の倍数にすると形が崩れない。
+        /// 1文字の幅は、大きさと同じになる。
+        /// </summary>
+        public static Font LoadDotFont()
+        {
+            var importer = (TrueTypeFontImporter)AssetImporter.GetAtPath(DotFontPath);
+            // 角をぼかさず、ドットのまま出す
+            if (importer.fontRenderingMode != FontRenderingMode.HintedRaster)
+            {
+                importer.fontRenderingMode = FontRenderingMode.HintedRaster;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Font>(DotFontPath);
+        }
+
+        /// <summary>メモのような、長い文章を読むための書体。</summary>
+        public static Font LoadReadingFont() => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
         /// <summary>中身を後から入れる文字。</summary>
         public static Text AddPlainText(Transform parent, string name, int fontSize, Vector2 position, Vector2 size, Color color)
         {
             RectTransform rect = CreateRect(parent, name, position, size);
             var text = rect.gameObject.AddComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = LoadDotFont();
             text.fontSize = fontSize;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = color;
@@ -54,7 +75,7 @@ namespace HeatSeeker.Editor
         /// <summary>文字だけのボタン。選んでいる間は血の色になる。</summary>
         public static Button AddButton(Transform parent, TextTable texts, string key, float y)
         {
-            Text label = AddText(parent, texts, key, 38, new Vector2(0f, y), Color.white);
+            Text label = AddText(parent, texts, key, 32, new Vector2(0f, y), Color.white);
             label.rectTransform.sizeDelta = new Vector2(560f, 70f);
             return MakeButton(label);
         }
@@ -70,7 +91,7 @@ namespace HeatSeeker.Editor
 
         public static Slider AddSlider(Transform parent, TextTable texts, string key, float y)
         {
-            Text label = AddText(parent, texts, key, 32, new Vector2(-260f, y), Pale);
+            Text label = AddText(parent, texts, key, 24, new Vector2(-260f, y), Pale);
             label.rectTransform.sizeDelta = new Vector2(440f, 60f);
             label.alignment = TextAnchor.MiddleRight;
 

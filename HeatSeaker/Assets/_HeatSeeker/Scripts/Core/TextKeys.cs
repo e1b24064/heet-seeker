@@ -24,6 +24,7 @@ namespace HeatSeeker.Core
         public const string WarmingUp = "snowcat.warmingUp";
         public const string Board = "snowcat.board";
         public const string Escaped = "snowcat.escaped";
+        public const string ClearTime = "ending.clearTime";
         public const string GameTitle = "flow.title";
         public const string IntroPlaceholder = "flow.intro";
         public const string SpeakerBob = "speaker.bob";

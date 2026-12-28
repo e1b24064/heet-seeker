@@ -37,10 +37,19 @@ namespace HeatSeeker.Tests.Flow
         public void 脱出したらタイトルに戻る()
         {
             var flow = new GameFlow(GamePhase.Playing);
-            flow.Escape();
+            flow.Escape(60f);
             Assert.That(flow.Phase == GamePhase.Escaped, Is.True);
             flow.Advance();
             Assert.That(flow.Phase == GamePhase.Title, Is.True);
+        }
+
+        [Test]
+        public void 脱出した時だけ_かかった時間が残る()
+        {
+            var flow = new GameFlow(GamePhase.Playing);
+            Assert.That(flow.ClearSeconds == null, Is.True);
+            flow.Escape(90f);
+            Assert.That(flow.ClearSeconds == 90f, Is.True);
         }
 
         [Test]
@@ -64,7 +73,7 @@ namespace HeatSeeker.Tests.Flow
         public void 脱出した後に凍死はしない()
         {
             var flow = new GameFlow(GamePhase.Playing);
-            flow.Escape();
+            flow.Escape(60f);
             flow.Freeze();
             Assert.That(flow.Phase == GamePhase.Escaped, Is.True);
         }
