@@ -8,7 +8,7 @@ namespace HeatSeeker.Guest
     /// </summary>
     [RequireComponent(typeof(GuestPerception), typeof(GuestMover))]
     [RequireComponent(typeof(GuestAnimation), typeof(GuestHead), typeof(GuestGrabSound))]
-    [RequireComponent(typeof(GuestTension))]
+    [RequireComponent(typeof(GuestTension), typeof(GuestFeeding))]
     public sealed class GuestBrain : MonoBehaviour
     {
         [SerializeField, Tooltip("捕まえる相手。Playerを入れる")]
@@ -31,7 +31,8 @@ namespace HeatSeeker.Guest
 
             var body = new GuestBody(
                 GetComponent<GuestMover>(), GetComponent<GuestAnimation>(), GetComponent<GuestHead>(),
-                GetComponent<GuestGrabSound>(), GetComponent<GuestTension>());
+                GetComponent<GuestGrabSound>(), GetComponent<GuestTension>(),
+                GetComponent<GuestFeeding>());
 
             _decision = new GuestDecision(memory, new GuestBehaviours
             {

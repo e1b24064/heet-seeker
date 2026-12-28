@@ -102,7 +102,11 @@ namespace HeatSeeker.Guest
             if (_captive.HasPushed) Swat();
             _struggle.Tick(deltaTime);
             // 口が近いほど、速く吸われる
-            _captive.Drain(Mathf.Lerp(_tuning.DrainPerSecondFar, _tuning.DrainPerSecondNear, _struggle.Threat) * deltaTime);
+            float percent = Mathf.Lerp(_tuning.DrainPerSecondFar, _tuning.DrainPerSecondNear, _struggle.Threat) * deltaTime;
+            _captive.Drain(percent, _struggle.Threat);
+            _body.Feeding.Feed(_struggle.Threat);
+            // 口が近いほど、夢中になって激しく振る
+            _body.Head.Frenzy = Mathf.Lerp(0.65f, 1f, _struggle.Threat);
             _body.GrabSound.SetSuction(_struggle.Threat);
             // 目を合わせている間も少しのけぞっているので、そこから始める
             _captive.SetPressure(Mathf.Lerp(StarePressure, 1f, _struggle.Threat));
@@ -123,7 +127,9 @@ namespace HeatSeeker.Guest
         public void Exit()
         {
             _body.Head.Release();
+            _body.Head.Frenzy = 0f;
             _body.GrabSound.StopSuction();
+            _body.Feeding.Stop();
             _captive.End();
         }
 
@@ -190,7 +196,14 @@ namespace HeatSeeker.Guest
         // 体温がなくなった。もう払えず、口がゆっくり来て、目の前が真っ暗になる
         private void Swallow(float deltaTime)
         {
-            if (_swallowed <= 0f) _body.GrabSound.PlayStick();
+            if (_swallowed >= 1f) return;
+            if (_swallowed <= 0f)
+            {
+                _body.GrabSound.PlayStick();
+                _body.Feeding.Stop();
+                _body.Head.Frenzy = 0f;
+                _captive.StopDrain();
+            }
             _swallowed = Mathf.MoveTowards(_swallowed, 1f, deltaTime / _tuning.SwallowSeconds);
 
             float amount = Mathf.SmoothStep(0f, 1f, _swallowed);
@@ -203,6 +216,7 @@ namespace HeatSeeker.Guest
             // 真っ暗になった瞬間に、全部の音がなくなる
             _body.GrabSound.StopSuction();
             _body.Tension.Silence();
+            _body.Feeding.Finish();
         }
 
         private void HoldBody(float deltaTime)

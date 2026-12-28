@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -62,6 +63,14 @@ namespace HeatSeeker.Guest
         [SerializeField, Range(0f, 15f), Tooltip("1秒に振る回数")]
         private float _wobbleFrequency = 7f;
 
+        [Header("吸っている間は、もっと大きくブンブン振る")]
+        [SerializeField, Tooltip("振る角度（度）。xが縦、yが横、zが傾き")]
+        private Vector3 _frenzyDegrees = new Vector3(10f, 24f, 16f);
+        [SerializeField, Range(0f, 15f), Tooltip("1秒に振る回数")]
+        private float _frenzyFrequency = 5f;
+        [SerializeField, Min(0.01f), Tooltip("振り方が変わるまでの秒数")]
+        private float _frenzySeconds = 0.35f;
+
         private Transform _headBone;
         private Renderer[] _tornRenderers;
         private ShadowCastingMode[] _shadowModes;
@@ -75,6 +84,7 @@ namespace HeatSeeker.Guest
         private bool _isPressing;
         private bool _isHeld;
         private float _wobblePhase;
+        private float _frenzy;
         private float _roll;
         private float _targetRoll;
         private float _nextSnapTime;
@@ -93,6 +103,15 @@ namespace HeatSeeker.Guest
 
         /// <summary>体に付いている時の、頭の場所。</summary>
         public Vector3 Position => _headBone.position;
+
+        /// <summary>首をブンブン振る激しさ。0〜1。0なら、小刻みに震えるだけ。</summary>
+        public float Frenzy { get; set; }
+
+        /// <summary>裂けた口がある場所。</summary>
+        public Vector3 MouthPosition => _tornHead.TransformPoint(_lips);
+
+        /// <summary>裂けた頭を描いている部品。</summary>
+        public IReadOnlyList<Renderer> TornRenderers => _tornRenderers;
 
         /// <summary>どれだけ相手の前まで伸びているか。0が体に付いた状態、1が伸びきった状態。</summary>
         public float PressAmount { get; private set; }
@@ -201,13 +220,14 @@ namespace HeatSeeker.Guest
         private void Wobble(ref Vector3 position, ref Quaternion rotation, float blend)
         {
             // 速さと大きさを不規則に変えて、機械の振動に見えないようにする
-            _wobblePhase += Time.deltaTime * 2f * Mathf.PI * _wobbleFrequency
+            _frenzy = Mathf.MoveTowards(_frenzy, Frenzy, Time.deltaTime / _frenzySeconds);
+            _wobblePhase += Time.deltaTime * 2f * Mathf.PI * Mathf.Lerp(_wobbleFrequency, _frenzyFrequency, _frenzy)
                 * Mathf.Lerp(0.75f, 1.25f, Mathf.PerlinNoise(15.3f, Time.time * 2f));
-            float size = blend * Mathf.Lerp(0.45f, 1.2f, Mathf.PerlinNoise(17.3f, Time.time * 1.7f))
+            float size = blend * Mathf.Lerp(Mathf.Lerp(0.45f, 0.7f, _frenzy), 1.2f, Mathf.PerlinNoise(17.3f, Time.time * 1.7f))
                 // 飲み込まれる時は顔が近すぎて、振ると中が見えてしまう
                 * Mathf.InverseLerp(0.06f, 0.16f, _hold.Distance);
 
-            Vector3 degrees = _wobbleDegrees * size;
+            Vector3 degrees = Vector3.Lerp(_wobbleDegrees, _frenzyDegrees, _frenzy) * size;
             Quaternion shaken = rotation * Quaternion.Euler(
                 degrees.x * Mathf.Sin(_wobblePhase),
                 degrees.y * Mathf.Cos(_wobblePhase),

@@ -53,7 +53,7 @@ namespace HeatSeeker.Editor
         }
 
         // 画面の効果は、上に付いている物から順にかかる
-        private static void MoveAboveRetroEffect(GameObject view, ColdVision vision)
+        internal static void MoveAboveRetroEffect(GameObject view, Component vision)
         {
             while (IndexOf(view, component => component == vision)
                 > IndexOf(view, component => component != null && component.GetType().Name == RetroEffectName))

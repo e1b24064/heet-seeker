@@ -64,6 +64,9 @@ namespace HeatSeeker.Player
 
         public bool IsFrozen => _temperature.IsFrozen;
 
+        /// <summary>体温を吸われている強さ。0〜1。0なら吸われていない。画面と音で使う。</summary>
+        public float Suction { get; private set; }
+
         /// <summary>頭の位置。のけぞりは含み、震えやひねりは含まない。顔を置く時の基準にする。</summary>
         public Vector3 HeadPosition => transform.TransformPoint(RestPosition + LeanOffset);
 
@@ -97,12 +100,23 @@ namespace HeatSeeker.Player
         public void End()
         {
             IsCaught = false;
+            StopDrain();
             _input.IsLocked = false;
             _pressure = 0f;
         }
 
-        /// <summary>体温を奪う（%）。</summary>
-        public void Drain(float percent) => _temperature.Change(-percent);
+        /// <summary>体温を奪う。</summary>
+        /// <param name="percent">奪う量（%）</param>
+        /// <param name="closeness">口の近さ。0〜1</param>
+        public void Drain(float percent, float closeness)
+        {
+            _temperature.Change(-percent);
+            // 口が遠い時も、吸われていることは分かるようにする
+            Suction = Mathf.Lerp(0.45f, 1f, closeness);
+        }
+
+        /// <summary>体温を奪うのをやめる。</summary>
+        public void StopDrain() => Suction = 0f;
 
         /// <summary>どれだけ迫られているか。0〜1。大きいほど、のけぞって激しく震える。</summary>
         public void SetPressure(float pressure) => _pressure = pressure;

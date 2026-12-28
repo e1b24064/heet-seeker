@@ -8,15 +8,17 @@ namespace HeatSeeker.Guest
         public GuestHead Head { get; }
         public GuestGrabSound GrabSound { get; }
         public GuestTension Tension { get; }
+        public GuestFeeding Feeding { get; }
 
         public GuestBody(GuestMover mover, GuestAnimation animation, GuestHead head,
-            GuestGrabSound grabSound, GuestTension tension)
+            GuestGrabSound grabSound, GuestTension tension, GuestFeeding feeding)
         {
             Mover = mover;
             Animation = animation;
             Head = head;
             GrabSound = grabSound;
             Tension = tension;
+            Feeding = feeding;
         }
     }
 }

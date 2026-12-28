@@ -812,6 +812,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a4b14c30e15c0544daae89d220a5f9f6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1154102645}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a4b14c30e15c0544daae89d220a5f9f6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1154102646}
   m_SourcePrefab: {fileID: 100100000, guid: a4b14c30e15c0544daae89d220a5f9f6, type: 3}
 --- !u!1 &437575698
 GameObject:
@@ -834,6 +837,7 @@ GameObject:
   - component: {fileID: 437575710}
   - component: {fileID: 437575711}
   - component: {fileID: 437575712}
+  - component: {fileID: 437575713}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1058,6 +1062,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40d37da509b30a046822901c7a3762b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &437575713
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 437575698}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c125b44d5123591498b21005d70258c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _beat: {fileID: 8300000, guid: 20c4081295fc7154d8638c5e43053571, type: 3}
+  _volume: 0.9
+  _fadeIn: 0.4
+  _fadeOut: 5
 --- !u!4 &460834780 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5195361023871652565, guid: a4b14c30e15c0544daae89d220a5f9f6, type: 3}
@@ -1774,6 +1794,7 @@ GameObject:
   - component: {fileID: 963194226}
   - component: {fileID: 963194231}
   - component: {fileID: 963194232}
+  - component: {fileID: 963194233}
   - component: {fileID: 963194230}
   m_Layer: 0
   m_Name: Main Camera
@@ -1920,6 +1941,23 @@ MonoBehaviour:
   _chill: {fileID: 437575711}
   _shader: {fileID: 4800000, guid: 4dd07a50dca93c240ae1ea80bdeed872, type: 3}
   _frost: {fileID: 2800000, guid: 23c139aaa095c324a9a0710f8128daed, type: 3}
+--- !u!114 &963194233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963194225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4325f663c99e3a547a540ae93bd2e087, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _capture: {fileID: 437575707}
+  _head: {fileID: 1154102633}
+  _shader: {fileID: 4800000, guid: da3d82a7ea56b22488ce6a735bef2f46, type: 3}
+  _lossSeconds: 6
+  _recoverySeconds: 6
 --- !u!1 &992535598
 GameObject:
   m_ObjectHideFlags: 0
@@ -2107,6 +2145,9 @@ MonoBehaviour:
   _swayDegrees: 5
   _wobbleDegrees: {x: 3.5, y: 4.5, z: 3}
   _wobbleFrequency: 7
+  _frenzyDegrees: {x: 10, y: 24, z: 16}
+  _frenzyFrequency: 5
+  _frenzySeconds: 0.35
 --- !u!114 &1154102634
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2284,7 +2325,7 @@ MonoBehaviour:
   _lunge: {fileID: 8300000, guid: 3abd052c0c8a24647808c47f409d3aee, type: 3}
   _scare: {fileID: 8300000, guid: 042d9fca40b4ffc459871d7553555f46, type: 3}
   _stick: {fileID: 8300000, guid: 3e22bbf9fcb463e43b60952a804b5d4f, type: 3}
-  _suction: {fileID: 8300000, guid: adc25b3599a190e4d92dd5a1f990b720, type: 3}
+  _suction: {fileID: 0}
   _swat: {fileID: 8300000, guid: d02eceee7d4029647a6e4262107d0fd0, type: 3}
   _rip: {fileID: 8300000, guid: 45c299e27dff4a7409124d2c323694d1, type: 3}
   _volume: 0.8
@@ -2391,6 +2432,31 @@ MonoBehaviour:
   _openSeconds: 1.2
   _slamSeconds: 0.25
   _slamSpeed: 2.5
+--- !u!114 &1154102646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1154102628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d9e34b9b1cafdd45b22b007d68ec145, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _gulps:
+  - {fileID: 8300000, guid: 446614ef2429dd14d8677980fedae7be, type: 3}
+  - {fileID: 8300000, guid: 6550881366c79d34db948fabbb1dad1a, type: 3}
+  - {fileID: 8300000, guid: 710149afeb0f26949b4a1444fe753778, type: 3}
+  _volume: 0.9
+  _slowSeconds: 1.7
+  _fastSeconds: 0.95
+  _lastDelay: 0.4
+  _color: {r: 1, g: 0.16, b: 0.05, a: 1}
+  _baseGlow: 0.35
+  _gulpGlow: 0.9
+  _pulseSeconds: 0.7
+  _fadeSeconds: 0.8
 --- !u!1 &1520272438
 GameObject:
   m_ObjectHideFlags: 0
@@ -2478,7 +2544,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 48
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -7787,7 +7853,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 92
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
