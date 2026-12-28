@@ -10,6 +10,8 @@ namespace HeatSeeker.Items
     {
         [SerializeField] private ItemData _data;
 
+        public ItemKind Kind => _data.Kind;
+
         public bool IsHold => false;
 
         public bool CanInteract(IHand hand) => true;

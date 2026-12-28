@@ -23,6 +23,9 @@ namespace HeatSeeker.Guest
             _animator.applyRootMotion = false;
         }
 
+        // 消えている間に、Animatorは最初の動きに戻る。覚えている動きも合わせる
+        private void OnEnable() => Current = GuestPose.Stand;
+
         public void Play(GuestPose pose) => Play(pose, _blendSeconds);
 
         /// <param name="blendSeconds">次の動きに移るまでの秒数。大きいほどゆっくり変わる</param>
