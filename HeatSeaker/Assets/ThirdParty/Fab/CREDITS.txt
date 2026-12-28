@@ -10,12 +10,6 @@ Licensed under CC BY 4.0
 https://creativecommons.org/licenses/by/4.0/
 Changes: none yet
 
-"PSX Old Abandoned Mansion" by Shazly
-https://www.fab.com/listings/3e8a22f3-8976-48c7-b84e-981a04223b86
-Licensed under CC BY 4.0
-https://creativecommons.org/licenses/by/4.0/
-Changes: none yet
-
 モデルや絵を変えたら、Changesに何を変えたかを書く。
 
 
