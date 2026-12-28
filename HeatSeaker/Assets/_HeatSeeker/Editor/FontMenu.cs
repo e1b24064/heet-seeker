@@ -17,13 +17,11 @@ namespace HeatSeeker.Editor
     {
         private const string SceneFolder = "Assets/_HeatSeeker/Scenes/";
         private const string FlowPrefab = "Assets/_HeatSeeker/Resources/GameFlow.prefab";
-        private const string EndingScene = SceneFolder + "Ending.unity";
-        private const string ClearTimeName = "ClearTime";
         private const int DotSize = 8;
 
         private static readonly string[] Scenes =
         {
-            SceneFolder + "Title.unity", SceneFolder + "Intro.unity", SceneFolder + "Mansion.unity", EndingScene,
+            SceneFolder + "Title.unity", SceneFolder + "Intro.unity", SceneFolder + "Mansion.unity", SceneFolder + "Ending.unity",
         };
 
         // ドット文字は1文字の幅が広いので、前の書体の大きさから、はみ出さない大きさに替える
@@ -49,7 +47,6 @@ namespace HeatSeeker.Editor
             {
                 Scene scene = EditorSceneManager.OpenScene(path);
                 foreach (GameObject root in scene.GetRootGameObjects()) count += Restyle(root);
-                if (path == EndingScene) AddClearTime();
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }
@@ -82,16 +79,5 @@ namespace HeatSeeker.Editor
         }
 
         private static int RoundToDots(int size) => Mathf.Max(DotSize, Mathf.RoundToInt(size * 0.75f / DotSize) * DotSize);
-
-        private static void AddClearTime()
-        {
-            GameObject canvas = GameObject.Find("Screen");
-            if (canvas == null || canvas.transform.Find(ClearTimeName) != null) return;
-
-            Text text = UiParts.AddPlainText(canvas.transform, ClearTimeName, 32, new Vector2(0f, -60f), new Vector2(1400f, 60f), Color.black);
-            UiParts.Assign(text.gameObject.AddComponent<ClearTimeText>(), "_texts", HudMenu.LoadOrCreateTexts());
-            Transform hint = canvas.transform.Find("Hint");
-            if (hint != null) ((RectTransform)hint).anchoredPosition = new Vector2(0f, -180f);
-        }
     }
 }

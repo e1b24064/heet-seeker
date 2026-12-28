@@ -3,6 +3,7 @@
     "rootNamespace": "HeatSeeker.Editor",
     "references": [
         "HeatSeeker.Runtime",
+        "Unity.Timeline",
         "UnityEngine.UI"
     ],
     "includePlatforms": [

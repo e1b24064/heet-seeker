@@ -17,7 +17,7 @@ namespace HeatSeeker.Editor
         private const string TracksName = "Tracks";
         private const float CleatHalfWidth = 0.21f;
         private const float WheelWidth = 0.34f;
-        private const float SteeringTilt = 35f;
+        internal const float SteeringTilt = 35f;
 
         [MenuItem("HeatSeeker/除雪車の見た目を作る")]
         private static void Create()
@@ -32,8 +32,28 @@ namespace HeatSeeker.Editor
             Debug.Log($"除雪車の見た目を作った：{PrefabPath}");
         }
 
-        /// <summary>除雪車に、見た目を付ける。前の見た目は消す。</summary>
+        /// <summary>見た目の中で、外から動かす部品。</summary>
+        internal struct Look
+        {
+            public Transform Body;
+            public Transform SteeringWheel;
+            public List<Object> Lenses;
+            public List<Object> Lamps;
+            public SnowcatTracks Tracks;
+        }
+
+        /// <summary>館に置く除雪車に、見た目を付ける。前の見た目は消す。</summary>
         internal static void Dress(GameObject root)
+        {
+            Look look = Build(root);
+            var snowcat = root.GetComponent<Snowcat>();
+            UiParts.Assign(snowcat, "_body", look.Body);
+            AssignList(snowcat, "_lamps", look.Lamps);
+            AssignList(snowcat, "_lenses", look.Lenses);
+        }
+
+        /// <summary>見た目だけを作る。</summary>
+        internal static Look Build(GameObject root)
         {
             Transform body = Empty(root.transform, BodyName);
             Transform tracks = Empty(root.transform, TracksName);
@@ -66,14 +86,10 @@ namespace HeatSeeker.Editor
                 lamps.Add(placed);
             }
 
-            AddTracks(root, tracks, paint);
-            var snowcat = root.GetComponent<Snowcat>();
-            UiParts.Assign(snowcat, "_body", body);
-            AssignList(snowcat, "_lamps", lamps);
-            AssignList(snowcat, "_lenses", lenses);
+            return new Look { Body = body, SteeringWheel = steering, Lenses = lenses, Lamps = lamps, Tracks = AddTracks(root, tracks, paint) };
         }
 
-        private static void AddTracks(GameObject root, Transform parent, Material paint)
+        private static SnowcatTracks AddTracks(GameObject root, Transform parent, Material paint)
         {
             Mesh belt = SaveMesh("Belt", SnowcatModel.BuildBelt());
             Mesh cleat = SaveMesh("Cleats", SnowcatModel.BuildCleats(CleatHalfWidth));
@@ -99,6 +115,7 @@ namespace HeatSeeker.Editor
             if (rolling == null) rolling = root.AddComponent<SnowcatTracks>();
             AssignList(rolling, "_cleats", cleats);
             AssignList(rolling, "_wheels", wheels);
+            return rolling;
         }
 
         // 同じ名前の子があれば中を空にし、なければ作る
@@ -117,7 +134,7 @@ namespace HeatSeeker.Editor
         private static MeshRenderer AddPart(Transform parent, string name, AtlasMesh model, Material material) =>
             AddPart(parent, name, SaveMesh(name, model), material);
 
-        private static MeshRenderer AddPart(Transform parent, string name, Mesh mesh, Material material)
+        internal static MeshRenderer AddPart(Transform parent, string name, Mesh mesh, Material material)
         {
             var part = new GameObject(name);
             part.transform.SetParent(parent, false);
@@ -128,9 +145,10 @@ namespace HeatSeeker.Editor
         }
 
         // 前に作った物があれば中身だけを入れ替えて、参照を残す
-        private static Mesh SaveMesh(string name, AtlasMesh model)
+        private static Mesh SaveMesh(string name, AtlasMesh model) => SaveMeshAt($"{ArtFolder}Snowcat{name}.asset", model);
+
+        internal static Mesh SaveMeshAt(string path, AtlasMesh model)
         {
-            string path = $"{ArtFolder}Snowcat{name}.asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             bool isNew = mesh == null;
             if (isNew) mesh = new Mesh();
@@ -147,7 +165,7 @@ namespace HeatSeeker.Editor
             return mesh;
         }
 
-        private static Material LoadMaterial()
+        internal static Material LoadMaterial()
         {
             const string TexturePath = ArtFolder + "Snowcat.png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(TexturePath);
@@ -178,7 +196,7 @@ namespace HeatSeeker.Editor
             return material;
         }
 
-        private static void AssignList(Object target, string field, List<Object> values)
+        internal static void AssignList(Object target, string field, List<Object> values)
         {
             var serialized = new SerializedObject(target);
             SerializedProperty list = serialized.FindProperty(field);

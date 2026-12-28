@@ -1,6 +1,10 @@
 // 館の外の吹雪。粒はカメラの前の箱の中だけにあり、端まで来たら反対側へ回す。車のライトに入った粒は光る。
 Shader "HeatSeeker/Blizzard"
 {
+    Properties
+    {
+        _HiddenDistance("Hidden Distance", Float) = 0
+    }
     SubShader
     {
         Tags { "RenderType" = "Transparent" "Queue" = "Transparent" }
@@ -17,6 +21,8 @@ Shader "HeatSeeker/Blizzard"
             #include "UnityCG.cginc"
             #include "Blizzard.cginc"
 
+            float _HiddenDistance;   // カメラからこの距離までの粒は出さない。車の中から見る時に使う
+
             struct v2f
             {
                 float4 position : SV_POSITION;
@@ -30,7 +36,8 @@ Shader "HeatSeeker/Blizzard"
                 float3 at = FlakePoint(v.vertex.xyz, _WorldSpaceCameraPos + view * 15.0, _Time.y);
                 o.color = FlakeLight(at, _WorldSpaceCameraPos);
                 at += FlakeCorner(v.texcoord.xy - 0.5, at - _WorldSpaceCameraPos);
-                o.position = mul(UNITY_MATRIX_VP, float4(at, 1.0));
+                bool isHidden = dot(at - _WorldSpaceCameraPos, view) < _HiddenDistance;
+                o.position = isHidden ? float4(2.0, 2.0, 2.0, 1.0) : mul(UNITY_MATRIX_VP, float4(at, 1.0));
                 return o;
             }
 

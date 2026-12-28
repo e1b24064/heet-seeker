@@ -25,11 +25,15 @@ namespace HeatSeeker.Editor
             UiParts.Assign(view, "_speaker", speaker);
             UiParts.Assign(view, "_body", body);
             UiParts.Assign(view, "_marker", marker);
-            AddSkip(root, view, texts);
+            AddSkip(root, texts, out CanvasGroup skip, out RectTransform gauge);
+            UiParts.Assign(view, "_skip", skip);
+            UiParts.Assign(view, "_skipGauge", gauge);
             return view;
         }
 
-        private static void AddSkip(RectTransform root, ConversationView view, TextTable texts)
+        /// <summary>右上に、長押しで飛ばせることを知らせる案内を作る。</summary>
+        /// <param name="gauge">長押しで伸びる線</param>
+        internal static void AddSkip(Transform root, TextTable texts, out CanvasGroup group, out RectTransform gauge)
         {
             RectTransform skip = UiParts.CreateRect(root, "Skip", new Vector2(-40f, -36f), new Vector2(300f, 34f));
             skip.anchorMin = skip.anchorMax = skip.pivot = Vector2.one;
@@ -37,13 +41,12 @@ namespace HeatSeeker.Editor
             label.rectTransform.sizeDelta = new Vector2(300f, 24f);
             label.alignment = TextAnchor.MiddleRight;
 
-            RectTransform gauge = UiParts.CreateRect(skip, "Gauge", new Vector2(150f, -14f), new Vector2(272f, 4f));
+            gauge = UiParts.CreateRect(skip, "Gauge", new Vector2(150f, -14f), new Vector2(272f, 4f));
             gauge.pivot = new Vector2(1f, 0.5f);
             var line = gauge.gameObject.AddComponent<Image>();
             line.color = Paper;
             line.raycastTarget = false;
-            UiParts.Assign(view, "_skip", skip.gameObject.AddComponent<CanvasGroup>());
-            UiParts.Assign(view, "_skipGauge", gauge);
+            group = skip.gameObject.AddComponent<CanvasGroup>();
         }
 
         private static Text AddText(Transform parent, string name, int fontSize, Vector2 position, Vector2 size)

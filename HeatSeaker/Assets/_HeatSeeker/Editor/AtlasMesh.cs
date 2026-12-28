@@ -63,10 +63,36 @@ namespace HeatSeeker.Editor
             {
                 Vector2 p = OnCircle(i, sides), q = OnCircle(i + 1, sides);
                 Vector3 near = (right * p.x + up * p.y) * radius, far = (right * q.x + up * q.y) * radius;
-                Quad(from + near, from + far, to + far, to + near, area);
+                Quad(from + far, from + near, to + near, to + far, area);
                 Triangle(to, to + near, to + far, cap, p, q);
                 Triangle(from, from + far, from + near, cap, q, p);
             }
+        }
+
+        /// <summary>太さの変わる筒。輪を順につなぐ。手や服のような、曲がった形に使う。</summary>
+        /// <param name="rings">輪の真ん中</param>
+        /// <param name="sizes">輪の半径。xが横、yが厚みの向き</param>
+        /// <param name="thick">厚みの向き</param>
+        public void Loft(Vector3[] rings, Vector2[] sizes, Vector3 thick, int sides, Rect area)
+        {
+            for (int ring = 0; ring + 1 < rings.Length; ring++)
+            {
+                for (int i = 0; i < sides; i++)
+                {
+                    var part = new Rect(area.x + area.width * i / sides, area.y + area.height * ring / rings.Length, area.width / sides, area.height / rings.Length);
+                    Quad(OnRing(rings, sizes, thick, ring, i + 1, sides), OnRing(rings, sizes, thick, ring, i, sides),
+                        OnRing(rings, sizes, thick, ring + 1, i, sides), OnRing(rings, sizes, thick, ring + 1, i + 1, sides), part);
+                }
+            }
+        }
+
+        private static Vector3 OnRing(Vector3[] rings, Vector2[] sizes, Vector3 thick, int ring, int index, int sides)
+        {
+            Vector3 axis = rings[Mathf.Min(ring + 1, rings.Length - 1)] - rings[Mathf.Max(ring - 1, 0)];
+            Vector3 side = Vector3.Cross(axis, thick).normalized;
+            Vector3 up = Vector3.Cross(side, axis).normalized;
+            Vector2 point = OnCircle(index, sides);
+            return rings[ring] + up * (point.x * sizes[ring].y) + side * (point.y * sizes[ring].x);
         }
 
         private void Triangle(Vector3 center, Vector3 a, Vector3 b, Rect area, Vector2 uvA, Vector2 uvB)

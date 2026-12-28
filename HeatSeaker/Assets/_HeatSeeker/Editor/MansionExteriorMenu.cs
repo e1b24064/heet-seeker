@@ -88,7 +88,7 @@ namespace HeatSeeker.Editor
         }
 
         // 面ごとに分かれている同じ場所の頂点の、向きをそろえる
-        private static void SmoothNormals(Mesh mesh)
+        internal static void SmoothNormals(Mesh mesh)
         {
             Vector3[] vertices = mesh.vertices;
             Vector3[] normals = mesh.normals;

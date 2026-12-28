@@ -10,8 +10,8 @@ namespace HeatSeeker.Editor
     internal static class SnowcatModel
     {
         private static readonly Rect Paint = Area(0, 0, 128, 128);
-        private static readonly Rect Steel = Area(128, 0, 64, 64);
-        private static readonly Rect Rubber = Area(192, 0, 64, 64);
+        internal static readonly Rect Steel = Area(128, 0, 64, 64);
+        internal static readonly Rect Rubber = Area(192, 0, 64, 64);
         private static readonly Rect Panel = Area(128, 64, 64, 64);
         private static readonly Rect Gauges = Area(192, 64, 64, 32);
         private static readonly Rect Vinyl = Area(192, 96, 64, 32);
@@ -23,9 +23,12 @@ namespace HeatSeeker.Editor
         private static readonly Rect CleatSteel = Area(128, 128, 64, 64);
         private static readonly Rect Belt = Area(192, 128, 64, 64);
         private static readonly Rect WheelDisc = Area(0, 192, 64, 64);
-        private static readonly Rect Snow = Area(64, 192, 64, 64);
+        private static readonly Rect Snow = Area(64, 192, 64, 32);
         private static readonly Rect Beacon = Area(128, 192, 32, 32);
         private static readonly Rect Hole = Area(160, 192, 32, 32);
+        internal static readonly Rect Shutter = Area(64, 224, 64, 32);
+        internal static readonly Rect Glove = Area(192, 192, 64, 32);
+        internal static readonly Rect Coat = Area(192, 224, 64, 32);
 
         private const float HullSide = 0.75f;
         private const float HullBottom = 0.58f;
@@ -183,7 +186,7 @@ namespace HeatSeeker.Editor
 
             mesh.Box(P(0f, 0.84f, -0.62f), P(0.46f, 0.24f, 0.44f), Rubber);
             mesh.Box(P(0f, 1f, -0.6f), P(0.52f, 0.1f, 0.5f), Vinyl);
-            mesh.Hexahedron(P(-0.25f, 1.05f, -0.92f), P(0.25f, 1.05f, -0.92f), P(0.25f, 1.05f, -0.82f), P(-0.25f, 1.05f, -0.82f), P(0f, 0.52f, -0.07f), Vinyl);
+            mesh.Hexahedron(P(-0.25f, 1.05f, -0.92f), P(0.25f, 1.05f, -0.92f), P(0.25f, 1.05f, -0.82f), P(-0.25f, 1.05f, -0.82f), P(0f, 0.36f, -0.05f), Vinyl);
             foreach (int side in new[] { -1, 1 })
             {
                 // 排土板のレバーと、ペダル

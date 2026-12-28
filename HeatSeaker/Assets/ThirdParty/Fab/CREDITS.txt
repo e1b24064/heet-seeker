@@ -8,7 +8,7 @@
 https://www.fab.com/listings/bfedc6b4-0896-40b8-b2b0-f97060a0ec06
 Licensed under CC BY 4.0
 https://creativecommons.org/licenses/by/4.0/
-Changes: none yet
+Changes: materials were changed for this game
 
 モデルや絵を変えたら、Changesに何を変えたかを書く。
 

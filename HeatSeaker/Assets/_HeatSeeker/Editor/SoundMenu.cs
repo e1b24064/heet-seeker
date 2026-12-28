@@ -47,7 +47,9 @@ namespace HeatSeeker.Editor
             Debug.Log($"音を{count}種類、一覧に入れた。大きさは {CatalogPath} で変えられる");
         }
 
-        private static int UpdateCatalog()
+        /// <summary>音のファイルを、一覧に入れる。</summary>
+        /// <returns>音の種類の数</returns>
+        internal static int UpdateCatalog()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<SoundCatalog>(CatalogPath);
             if (catalog == null)

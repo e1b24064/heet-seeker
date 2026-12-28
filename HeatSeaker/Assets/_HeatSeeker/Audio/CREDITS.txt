@@ -180,6 +180,14 @@ Intro_FirstSight
     最初にGuestを見た時：プログラムで合成
 Title_Loop
     タイトルの曲：Freesound（klangfabrik, toiletrolltube） ＋ プログラムで合成
+Ending_DoorSlam, Ending_Bang_1〜4, Ending_Skid_1〜2, Ending_Fall
+    扉を閉める、窓を叩く、横滑りする、雪に落ちる：プログラムで合成
+Ending_Stall
+    エンジンが止まる：Freesound（fastson） ＋ プログラムで合成
+Ending_Crank, Ending_Start
+    エンジンをかけ直す：Kenney ＋ Freesound（ibirdfilm, ReadeOnly）
+Ending_Crash
+    シャッターを突き破る：プログラムで合成
 Ending_Music
     エンディングの曲：プログラムで合成
 UI_GameOver

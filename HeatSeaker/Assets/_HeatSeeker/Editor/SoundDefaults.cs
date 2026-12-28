@@ -70,6 +70,14 @@ namespace HeatSeeker.Editor
 
                 case SoundNames.TitleLoop: return New(name, SoundKind.Environment, 0.7f);
                 case SoundNames.EndingMusic: return New(name, SoundKind.Environment, 0.8f);
+                case SoundNames.EndingBang: return New(name, SoundKind.Environment, 1f, 0.07f);
+                case SoundNames.CabDoorSlam:
+                case SoundNames.EngineStall:
+                case SoundNames.EngineCrank:
+                case SoundNames.EngineStart:
+                case SoundNames.Skid:
+                case SoundNames.GuestFall:
+                case SoundNames.ShutterCrash: return New(name, SoundKind.Environment, 1f);
                 default: return CreateByPrefix(name);
             }
         }

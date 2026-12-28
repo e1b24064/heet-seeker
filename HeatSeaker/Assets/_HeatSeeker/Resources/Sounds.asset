@@ -599,3 +599,63 @@ MonoBehaviour:
     _volume: 0.6
     _pitchRange: 0.03
     _farDistance: 0
+  - _name: Ending_Crash
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 6241974e751908e40a75fd5f358af5da, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Ending_Bang
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 96a36023f250b27499a160cec63fc842, type: 3}
+    - {fileID: 8300000, guid: 9ee6875d6a4bebd46b7d0cf72d79eb23, type: 3}
+    - {fileID: 8300000, guid: aaa19f064898b5b4cbba962edeb237b9, type: 3}
+    - {fileID: 8300000, guid: baf03dbe7ddda3d4c93c0b152200a880, type: 3}
+    _volume: 1
+    _pitchRange: 0.07
+    _farDistance: 0
+  - _name: Ending_Crank
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: f2fe940bb75137f4aba2d3009b0602cd, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Ending_DoorSlam
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: d2a1cc5ce07f87849b0ac72dc964fb96, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Ending_Fall
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 611c111126640d345925b6d5cee2a768, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Ending_Skid
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 99dcb41b8b27a384e8e8943b38d885cd, type: 3}
+    - {fileID: 8300000, guid: b3267f954feba7846a41d429da8c797a, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Ending_Stall
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 6e09d0b775f185542800df764ec3cec0, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Ending_Start
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 2deda35c0d66dfc44b066f629d98779a, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0

@@ -98,5 +98,19 @@ namespace HeatSeeker.Audio
         public const string GameOver = "UI_GameOver";
         public const string TitleLoop = "Title_Loop";
         public const string EndingMusic = "Ending_Music";
+        /// <summary>除雪車が、ガレージのシャッターを突き破る。</summary>
+        public const string ShutterCrash = "Ending_Crash";
+        /// <summary>除雪車の扉を、力まかせに閉める。</summary>
+        public const string CabDoorSlam = "Ending_DoorSlam";
+        /// <summary>Guestが、外から窓を叩く。</summary>
+        public const string EndingBang = "Ending_Bang";
+        public const string EngineStall = "Ending_Stall";
+        /// <summary>エンジンをかけようとして、失敗する。</summary>
+        public const string EngineCrank = "Ending_Crank";
+        /// <summary>もう一度かけて、かかる。かかるのは、鳴り始めてから約1.4秒後。</summary>
+        public const string EngineStart = "Ending_Start";
+        public const string Skid = "Ending_Skid";
+        /// <summary>Guestが、雪の上に落ちる。</summary>
+        public const string GuestFall = "Ending_Fall";
     }
 }

@@ -24,14 +24,21 @@ namespace HeatSeeker.Editor
 
         private readonly List<Vector3> _road = new List<Vector3>();
         private readonly System.Random _random = new System.Random(1931);
+        private bool _hasGarage;
 
         public ExteriorMesh Ground { get; } = new ExteriorMesh();
         public ExteriorMesh Tracks { get; } = new ExteriorMesh();
         public ExteriorMesh Trees { get; } = new ExteriorMesh();
 
-        public static ArrivalModel Build()
+        /// <param name="driveway">ガレージから出ていく道。エンディングの時だけ渡す。その通り道を平らにして、ガレージの床の下は低くする</param>
+        public static ArrivalModel Build(IEnumerable<Vector3> driveway = null)
         {
             var model = new ArrivalModel();
+            if (driveway != null)
+            {
+                model._road.AddRange(driveway);
+                model._hasGarage = true;
+            }
             model.AddTracks(Approach);
             model.AddTracks(Departure);
             model.AddGround();
@@ -82,6 +89,10 @@ namespace HeatSeeker.Editor
         // 道と館の前は平らで、離れるほど盛り上がる
         private float HeightAt(float x, float z)
         {
+            Vector3 garage = EndingShots.Garage;
+            // 床と同じ高さだと、ちらつく
+            if (_hasGarage && Mathf.Abs(x - garage.x) < 3.6f && z < garage.z - 0.4f && z > 0f) return -0.3f;
+
             float away = DistanceToOpen(x, z);
             float bumps = Mathf.PerlinNoise(x * 0.13f + 50f, z * 0.13f + 50f) * 1.6f + Mathf.PerlinNoise(x * 0.37f + 90f, z * 0.37f + 90f) * 0.6f - 0.6f;
             return Mathf.SmoothStep(0f, 1f, (away - 3f) / 14f) * 3.2f + bumps * Mathf.Clamp((away - 2f) / 6f, 0f, 1f);

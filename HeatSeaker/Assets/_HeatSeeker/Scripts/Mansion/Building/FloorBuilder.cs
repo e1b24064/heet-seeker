@@ -60,7 +60,8 @@ namespace HeatSeeker.Mansion
             foreach (KeyValuePair<RoomKind, RectInt> room in _plan.Rooms)
             {
                 if (RoomCatalog.IsStairs(room.Key)) BuildStairwell(room.Value);
-                else BuildSlabs(room.Key.ToString(), room.Value, room.Key == RoomKind.Garage ? _parts.Concrete : _parts.Floor);
+                else if (room.Key == RoomKind.Garage) BuildGarageRoom(room.Value);
+                else BuildSlabs(room.Key.ToString(), room.Value, _parts.Floor);
 
                 if (RoomCatalog.HasFireplace(room.Key)) PlaceFireplace(room.Key);
             }
@@ -75,10 +76,58 @@ namespace HeatSeeker.Mansion
             group cell.y by cell.x into column
             select new RectInt(column.Key, column.Min(), 1, column.Max() - column.Min() + 1);
 
-        private void BuildSlabs(string name, RectInt area, Material floor)
+        /// <returns>床と天井</returns>
+        private GameObject[] BuildSlabs(string name, RectInt area, Material floor) => new[]
         {
-            Slab($"{name}Floor", floor, area, -SlabThickness);
-            Slab($"{name}Ceiling", _parts.Wall, area, CeilingHeight);
+            Slab($"{name}Floor", floor, area, -SlabThickness),
+            Slab($"{name}Ceiling", _parts.Wall, area, CeilingHeight),
+        };
+
+        // 床と天井は、当たり判定だけを残す。見た目は、シャッターと一緒に置く内装が受け持つ
+        private void BuildGarageRoom(RectInt area)
+        {
+            foreach (GameObject slab in BuildSlabs("Garage", area, _parts.Concrete)) slab.GetComponent<Renderer>().enabled = false;
+
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var triangles = new List<int>();
+            Vector2 outerInward = OuterWall.Find(_plan, RoomKind.Garage).Inward;
+            foreach (Vector2 inward in new[] { Vector2.right, Vector2.left, Vector2.up, Vector2.down })
+            {
+                // シャッターのある壁は、内装と一緒に作ってある
+                if (inward == outerInward) continue;
+
+                int cells = inward.x == 0f ? area.width : area.height;
+                Vector2 wall = area.center - new Vector2(inward.x * area.width, inward.y * area.height) / 2f;
+                List<Rect> areas = WallPanels.FindAreas(cells, FindDoorCell(wall, inward, cells), new Vector2(DoorWidth, DoorHeight), CeilingHeight);
+                WallPanels.Add(vertices, uvs, triangles, areas, ToPoint(wall * Cell), ToPoint(inward), cells * Cell, CeilingHeight);
+            }
+
+            var mesh = new Mesh { name = "GarageWalls" };
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            var panels = new GameObject("GarageWalls");
+            panels.transform.SetParent(_parent, false);
+            panels.AddComponent<MeshFilter>().sharedMesh = mesh;
+            panels.AddComponent<MeshRenderer>().sharedMaterial = _parts.GarageWall;
+        }
+
+        /// <param name="wall">壁の真ん中の場所。マスで数える</param>
+        /// <returns>部屋の中から見て、左から何マス目に扉があるか。なければ-1</returns>
+        private int FindDoorCell(Vector2 wall, Vector2 inward, int cells)
+        {
+            var right = new Vector2(-inward.y, inward.x);
+            foreach (Doorway door in _plan.Doors)
+            {
+                if (!door.Touches(RoomKind.Garage)) continue;
+
+                // 2マスの真ん中が、扉の場所になる
+                Vector2 offset = new Vector2(door.Cell.x + door.BeyondCell.x + 1f, door.Cell.y + door.BeyondCell.y + 1f) / 2f - wall;
+                if (Mathf.Abs(Vector2.Dot(offset, inward)) < 0.1f) return Mathf.FloorToInt(Vector2.Dot(offset, right) + cells / 2f);
+            }
+            return -1;
         }
 
         // 階段は1階から2階の天井まで吹き抜けにして、2階には上りきった所の床だけを作る
@@ -94,7 +143,7 @@ namespace HeatSeeker.Mansion
             Slab("StairsCeiling", _parts.Wall, area, CeilingHeight);
         }
 
-        private void Slab(string name, Material material, RectInt area, float bottom) =>
+        private GameObject Slab(string name, Material material, RectInt area, float bottom) =>
             Boxes.Create(_parent, name, material,
                 new Vector3(area.xMin * Cell, bottom, area.yMin * Cell),
                 new Vector3(area.xMax * Cell, bottom + SlabThickness, area.yMax * Cell));

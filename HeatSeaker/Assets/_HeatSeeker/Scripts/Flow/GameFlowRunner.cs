@@ -26,17 +26,18 @@ namespace HeatSeeker.Flow
         [SerializeField, Tooltip("画面全体を覆う1枚")] private Image _cover;
         [SerializeField, Tooltip("GAME OVERの表示")] private GameObject _gameOver;
         [SerializeField, Min(0.01f)] private float _fadeSeconds = 0.8f;
-        [SerializeField, Min(0.01f), Tooltip("脱出した時に、白くなる秒数")] private float _escapeFadeSeconds = 2.5f;
 
         private bool _isChanging;
         private float _coverAmount;
         private SoundLoop _titleSound;
-        private SoundLoop _endingSound;
 
         /// <summary>今動いているもの。プレハブがない時はnull。</summary>
         public static GameFlowRunner Current { get; private set; }
 
         public GameFlow Flow { get; private set; }
+
+        /// <summary>画面を暗くして、シーンを替えている途中か。</summary>
+        public bool IsChanging => _isChanging;
 
         /// <summary>遊んでいる途中で、止めてもよい時か。</summary>
         public bool CanPause => Flow != null && Flow.Phase == GamePhase.Playing && !_isChanging;
@@ -62,9 +63,8 @@ namespace HeatSeeker.Flow
             _gameOver.SetActive(false);
             _titleSound = SoundPlayer.CreateLoop(SoundNames.TitleLoop, transform);
             _titleSound.FadeIn = 3f;
-            _endingSound = SoundPlayer.CreateLoop(SoundNames.EndingMusic, transform, isLoop: false);
             PlaySoundOf(Flow.Phase);
-            Cover(Color.black, 0f);
+            Cover(0f);
         }
 
         private void OnEnable() => GameSettings.Changed += UpdateVolume;
@@ -80,8 +80,8 @@ namespace HeatSeeker.Flow
 
         private void Update()
         {
-            // タイトルではメニューで選んでもらい、導入は会話が終わってから進む
-            if (_isChanging || (Flow.Phase != GamePhase.Frozen && Flow.Phase != GamePhase.Escaped)) return;
+            // タイトル、導入、エンディングは、それぞれの画面が自分で進める
+            if (_isChanging || Flow.Phase != GamePhase.Frozen) return;
             if (Keyboard.current == null || !Keyboard.current.anyKey.wasPressedThisFrame) return;
 
             SoundPlayer.Play(SoundNames.Submit);
@@ -103,10 +103,8 @@ namespace HeatSeeker.Flow
         {
             _isChanging = true;
 
-            bool isEscaping = phase == GamePhase.Escaped;
             // GAME OVERの後は、もう真っ暗になっている
-            if (!_gameOver.activeSelf)
-                yield return Fade(isEscaping ? Color.white : Color.black, 0f, 1f, isEscaping ? _escapeFadeSeconds : _fadeSeconds);
+            if (!_gameOver.activeSelf) yield return Fade(0f, 1f);
 
             _gameOver.SetActive(phase == GamePhase.Frozen);
             if (phase == GamePhase.Frozen) SoundPlayer.Play(SoundNames.GameOver);
@@ -116,7 +114,7 @@ namespace HeatSeeker.Flow
                 yield return SceneManager.LoadSceneAsync(SceneOf(phase));
                 // ポーズからタイトルに戻る時は、止めたまま暗くして、次のシーンで動かし始める
                 SetTimeStopped(false);
-                yield return Fade(_cover.color, 1f, 0f, _fadeSeconds);
+                yield return Fade(1f, 0f);
             }
 
             _isChanging = false;
@@ -125,7 +123,6 @@ namespace HeatSeeker.Flow
         private void PlaySoundOf(GamePhase phase)
         {
             _titleSound.Level = phase == GamePhase.Title ? 1f : 0f;
-            _endingSound.Level = phase == GamePhase.Escaped ? 1f : 0f;
         }
 
         private string SceneOf(GamePhase phase)
@@ -139,21 +136,20 @@ namespace HeatSeeker.Flow
             }
         }
 
-        private IEnumerator Fade(Color color, float from, float to, float seconds)
+        private IEnumerator Fade(float from, float to)
         {
-            for (float elapsed = 0f; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
+            for (float elapsed = 0f; elapsed < _fadeSeconds; elapsed += Time.unscaledDeltaTime)
             {
-                Cover(color, Mathf.Lerp(from, to, elapsed / seconds));
+                Cover(Mathf.Lerp(from, to, elapsed / _fadeSeconds));
                 yield return null;
             }
-            Cover(color, to);
+            Cover(to);
         }
 
         // 画面が見えなくなるのに合わせて、音も消す
-        private void Cover(Color color, float amount)
+        private void Cover(float amount)
         {
-            color.a = amount;
-            _cover.color = color;
+            _cover.color = new Color(0f, 0f, 0f, amount);
             _cover.enabled = amount > 0f;
             _coverAmount = amount;
             UpdateVolume();

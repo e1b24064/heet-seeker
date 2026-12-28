@@ -451,6 +451,7 @@ MonoBehaviour:
     - {fileID: 8862990495576211516, guid: a42afaed71ebadf4d93406c72ddd6cbc, type: 3}
     Snowcat: {fileID: 8675116186098584760, guid: 747f8fc4b4f0418468a01396999992c4, type: 3}
     Shutter: {fileID: 6580519592085747284, guid: ceba1112171c7c143b98f97c7b2557cd, type: 3}
+    GarageWall: {fileID: 2100000, guid: 0faf33a236f2f614d89cc7bc8d861112, type: 2}
     Flashlight: {fileID: 8319033623665623643, guid: b03332173793272488bc5d6274bb35b1, type: 3}
     LightSwitch: {fileID: 3280453967115035903, guid: d38f97106226dd5499ee694a8eb72494, type: 3}
     Window: {fileID: 8562097034460583192, guid: 4d7e76105ebad64429fe395b6007a9c2, type: 3}

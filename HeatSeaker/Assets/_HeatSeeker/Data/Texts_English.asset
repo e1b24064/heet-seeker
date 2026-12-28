@@ -183,3 +183,5 @@ MonoBehaviour:
     Text: Flashlight
   - Key: entrance.lightSwitch
     Text: Light Switch
+  - Key: ending.clearTime
+    Text: Clear Time  {0}

@@ -1,0 +1,84 @@
+# HEAT SEEKER
+
+
+## GAME DESIGN, PROGRAMMING, STORY
+HIBIKI TSUJI
+
+
+## 3D MODELS
+
+Retro Car With Interior - PSX asset
+by Bricchi Games
+Materials were changed for this game.
+Licensed under CC BY 4.0
+fab.com/listings/
+bfedc6b4-0896-40b8-b2b0-f97060a0ec06
+creativecommons.org/licenses/by/4.0
+
+PSXprop - Male Character 02
+by Wardster
+
+Flashlight
+Unity Asset Store
+
+The Guest
+Generated with Meshy
+
+
+## VOICE OF THE GUEST
+Generated with Pocket TTS by Kyutai,
+from the developer's own voice.
+Pitch, speed, breath and tremble
+were modified.
+Licensed under CC BY 4.0
+huggingface.co/kyutai/pocket-tts
+creativecommons.org/licenses/by/4.0
+
+## VOICE OF DANIEL
+Recorded by the developer
+
+
+## MUSIC
+Synthesized for this game
+
+
+## SOUND EFFECTS
+Sound Effect Lab
+soundeffect-lab.info
+
+dragon-studio / Pixabay
+
+Kenney
+kenney.nl
+
+Freesound (CC0)
+Adam_N    Bratok999    cidchili
+edhutschek    Everard    fastson
+Filipe Chagas    ibirdfilm    JL_barrett
+kingsrow    klangfabrik    l3ardoc
+laribum    lovretta    ludde44
+lwdickens    mlsulli    morosopher
+Mydo1    odditonic    ReadeOnly
+RutgerMuller    Ryding    SGAK
+stijnjobse    tec studios    timgormly
+toiletrolltube    tompallant
+UncleSigmund    Vurca
+
+
+## FONT
+Press Start 2P
+The Press Start 2P Project Authors
+SIL Open Font License 1.1
+
+
+## SHADERS
+PSX Shader Kit
+
+
+## MADE WITH
+Unity
+
+
+
+
+# THANK YOU FOR PLAYING

@@ -24,8 +24,13 @@ namespace HeatSeeker.Audio
         // こもりは音源のあるオブジェクトの全部に効くので、1つずつ分ける
         public static SoundSource Create(Transform parent)
         {
-            var source = new GameObject("Sound").AddComponent<SoundSource>();
-            source.transform.SetParent(parent, false);
+            // 出したまま付けると、鳴らす物がないうちに自動で鳴り始めて、警告が出る
+            var target = new GameObject("Sound");
+            target.SetActive(false);
+            target.transform.SetParent(parent, false);
+            target.AddComponent<AudioSource>().playOnAwake = false;
+            var source = target.AddComponent<SoundSource>();
+            target.SetActive(true);
             return source;
         }
 

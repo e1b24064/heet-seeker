@@ -116,7 +116,7 @@ namespace HeatSeeker.Escape
                 return;
             }
             _engine.Depart();
-            SoundPlayer.Play(SoundNames.SnowcatDepart);
+            // 乗り込んだ後の音は、エンディングの場面で鳴らす
             Departed?.Invoke();
         }
 

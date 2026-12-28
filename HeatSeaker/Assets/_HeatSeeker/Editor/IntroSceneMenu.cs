@@ -19,14 +19,14 @@ namespace HeatSeeker.Editor
     public static class IntroSceneMenu
     {
         private const string IntroScene = "Assets/_HeatSeeker/Scenes/Intro.unity";
-        private const string MansionScene = "Assets/_HeatSeeker/Scenes/Mansion.unity";
+        internal const string MansionScene = "Assets/_HeatSeeker/Scenes/Mansion.unity";
         private const string CarScriptPath = "Assets/_HeatSeeker/Data/IntroConversation.asset";
         private const string ArrivalScriptPath = "Assets/_HeatSeeker/Data/ArrivalConversation.asset";
         private const string DriverPath = "Assets/ThirdParty/FabPrivate/psxprop_male_character_02_rigged/Driver.prefab";
 
         // 車の原点は、地面からこの高さにある
         internal const float CarHeight = 0.71f;
-        private const float VertexGrid = 250f;
+        internal const float VertexGrid = 250f;
         internal static readonly Color NightColor = new Color(0.011f, 0.015f, 0.026f);
         private static readonly Vector3 Eye = new Vector3(0.33f, 0.47f, -0.2f);
         private static readonly Vector3 WheelCenter = new Vector3(-0.525f, 0.091f, 0.233f);
@@ -170,7 +170,7 @@ namespace HeatSeeker.Editor
 
         // 館のカメラと同じPS1風の効果を、同じ設定で付ける
         /// <param name="vertexGrid">頂点の揺れの細かさ。nullなら、館と同じ</param>
-        private static void CopyRetroCamera(Scene scene, GameObject target, float? vertexGrid)
+        internal static void CopyRetroCamera(Scene scene, GameObject target, float? vertexGrid)
         {
             Scene mansion = EditorSceneManager.OpenScene(MansionScene, OpenSceneMode.Additive);
             Camera source = mansion.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Camera>(true))
@@ -198,7 +198,7 @@ namespace HeatSeeker.Editor
             SceneManager.SetActiveScene(scene);
         }
 
-        private static Curtain AddCurtain(Transform canvas)
+        internal static Curtain AddCurtain(Transform canvas)
         {
             RectTransform rect = UiParts.CreateFull(canvas, "Curtain");
             var image = rect.gameObject.AddComponent<Image>();

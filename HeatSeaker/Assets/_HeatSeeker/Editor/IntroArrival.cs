@@ -27,7 +27,8 @@ namespace HeatSeeker.Editor
         public static ArrivalDirector Build(TextTable texts, Curtain curtain, Func<GameObject, ConversationPresenter> addConversation)
         {
             var root = new GameObject("Arrival");
-            SaveDarkness();
+            // 館の中より遠くまで見えるようにして、その先は吹雪に沈める
+            SaveDarkness(ProfilePath, new Color(0.24f, 0.28f, 0.38f), new Color(0.15f, 0.16f, 0.21f), new Color(0.07f, 0.07f, 0.08f), 14f, 80f);
             IntroSceneMenu.AddDarkness(root, ProfilePath);
             var mansion = (GameObject)PrefabUtility.InstantiatePrefab(MansionExteriorMenu.LoadOrCreate(), root.transform);
             mansion.transform.localPosition = Vector3.zero;
@@ -54,21 +55,23 @@ namespace HeatSeeker.Editor
             return director;
         }
 
-        // 館の中より遠くまで見えるようにして、その先は吹雪に沈める。一度作った後は、手で変えた値を残す
-        private static void SaveDarkness()
+        /// <summary>場面の暗さを作る。一度作った後は、手で変えた値を残す。</summary>
+        /// <param name="fadeStart">ここから先が、だんだん見えなくなる（m）</param>
+        /// <param name="fadeEnd">ここから先は、夜の色に沈む（m）</param>
+        internal static void SaveDarkness(string path, Color up, Color side, Color down, float fadeStart, float fadeEnd)
         {
-            if (AssetDatabase.LoadAssetAtPath<DarknessProfile>(ProfilePath) != null) return;
+            if (AssetDatabase.LoadAssetAtPath<DarknessProfile>(path) != null) return;
 
             var profile = ScriptableObject.CreateInstance<DarknessProfile>();
             var values = new SerializedObject(profile);
-            values.FindProperty("_up").colorValue = new Color(0.24f, 0.28f, 0.38f);
-            values.FindProperty("_side").colorValue = new Color(0.15f, 0.16f, 0.21f);
-            values.FindProperty("_down").colorValue = new Color(0.07f, 0.07f, 0.08f);
-            values.FindProperty("_fadeStart").floatValue = 14f;
-            values.FindProperty("_fadeEnd").floatValue = 80f;
+            values.FindProperty("_up").colorValue = up;
+            values.FindProperty("_side").colorValue = side;
+            values.FindProperty("_down").colorValue = down;
+            values.FindProperty("_fadeStart").floatValue = fadeStart;
+            values.FindProperty("_fadeEnd").floatValue = fadeEnd;
             values.FindProperty("_fadeColor").colorValue = IntroSceneMenu.NightColor;
             values.ApplyModifiedPropertiesWithoutUndo();
-            AssetDatabase.CreateAsset(profile, ProfilePath);
+            AssetDatabase.CreateAsset(profile, path);
         }
 
         private static void AddLand(Transform root)
@@ -102,7 +105,7 @@ namespace HeatSeeker.Editor
         private static void AddWall(Transform parent, Vector3 center, Vector3 size) =>
             IntroSceneMenu.AddChild(parent, "Border", center).gameObject.AddComponent<BoxCollider>().size = size;
 
-        private static Material LoadMaterial(string name, Texture2D texture)
+        internal static Material LoadMaterial(string name, Texture2D texture)
         {
             Material material = IntroRoad.LoadOrCreate(name, "HeatSeeker/Retro Lit");
             material.mainTexture = texture;
@@ -158,7 +161,7 @@ namespace HeatSeeker.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static GameObject AddCamera(Transform parent, string name, Vector3 position, float fieldOfView)
+        internal static GameObject AddCamera(Transform parent, string name, Vector3 position, float fieldOfView)
         {
             GameObject target = IntroSceneMenu.AddChild(parent, name, position).gameObject;
             target.tag = "MainCamera";
