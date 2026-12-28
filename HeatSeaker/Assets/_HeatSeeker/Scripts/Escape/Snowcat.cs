@@ -37,6 +37,7 @@ namespace HeatSeeker.Escape
         [SerializeField] private Color _missingColor = new Color(0.9f, 0.08f, 0.04f);
         [SerializeField] private Color _installedColor = new Color(0.1f, 0.9f, 0.25f);
         [SerializeField, Tooltip("前を照らす光。暖まるほど明るくなる")] private Light _headlight;
+        [SerializeField, Tooltip("前のライトのガラス。光と一緒に明るくなる")] private Renderer[] _lenses = Array.Empty<Renderer>();
 
         private Engine _engine;
         private Thaw _installing;
@@ -44,6 +45,7 @@ namespace HeatSeeker.Escape
         private Vector3 _bodyPosition;
         private float _headlightIntensity;
         private MaterialPropertyBlock _block;
+        private MaterialPropertyBlock _lensBlock;
         private SoundLoop _installSound;
         private SoundLoop _engineSound;
 
@@ -66,7 +68,10 @@ namespace HeatSeeker.Escape
             _headlightIntensity = _headlight.intensity;
             _block = new MaterialPropertyBlock();
             _block.SetTexture(EmissiveTexture, Texture2D.whiteTexture);
+            _lensBlock = new MaterialPropertyBlock();
+            _lensBlock.SetTexture(EmissiveTexture, Texture2D.whiteTexture);
             ShowLamps();
+            ShowLenses(0f);
 
             _installSound = SoundPlayer.CreateLoop(SoundNames.SnowcatInstall, transform, isLoop: false);
             _engineSound = SoundPlayer.CreateLoop(SoundNames.SnowcatIdle, transform);
@@ -144,12 +149,24 @@ namespace HeatSeeker.Escape
             }
         }
 
+        private void ShowLenses(float brightness)
+        {
+            Color color = _headlight.color * brightness;
+            color.a = 1f;
+            _lensBlock.SetColor(EmissionColor, color);
+            foreach (Renderer lens in _lenses) lens.SetPropertyBlock(_lensBlock);
+        }
+
         private void ShowEngine()
         {
             _headlight.enabled = IsRunning;
             _body.localPosition = _bodyPosition;
             _engineSound.Level = 0f;
-            if (!IsRunning) return;
+            if (!IsRunning)
+            {
+                ShowLenses(0f);
+                return;
+            }
 
             // かかり始めは大きく揺れて明かりも不安定で、暖まるほど落ち着く。待つ間の目安になる
             float warm = _engine.WarmProgress;
@@ -157,7 +174,9 @@ namespace HeatSeeker.Escape
             if (warm * _warmSeconds > IdleDelay) _engineSound.Level = 1f;
             // 初めは今にも止まりそうに揺らぎ、暖まるほど安定する
             _engineSound.Pitch = 0.92f + 0.1f * warm + (flicker - 0.5f) * 0.18f * (1f - warm);
-            _headlight.intensity = _headlightIntensity * Mathf.Lerp(flicker * 0.6f, 1f, warm);
+            float brightness = Mathf.Lerp(flicker * 0.6f, 1f, warm);
+            _headlight.intensity = _headlightIntensity * brightness;
+            ShowLenses(brightness);
             float shake = _shake * Mathf.Lerp(1.6f, 0.7f, warm);
             _body.localPosition += new Vector3(Shake(1.1f), Shake(5.3f), 0f) * shake;
         }

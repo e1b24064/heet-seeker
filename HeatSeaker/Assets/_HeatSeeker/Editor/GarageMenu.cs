@@ -80,41 +80,16 @@ namespace HeatSeeker.Editor
 
         internal static GameObject BuildSnowcat(Transform parent)
         {
-            Material paint = Load("M_TempSnowcat", new Color(0.55f, 0.13f, 0.06f));
-            Material black = Load("M_TempRubber", new Color(0.08f, 0.08f, 0.08f));
-            Material metal = Load("M_TempBlade", new Color(0.4f, 0.4f, 0.38f));
-            Material glass = Load("M_TempGlass", new Color(0.12f, 0.16f, 0.18f));
-
             var root = new GameObject("Snowcat");
             root.transform.SetParent(parent, false);
             root.transform.localPosition = new Vector3(-6.6f, 0f, 12.6f);
             // 前を、入口のある南へ向ける
             root.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
-            // 当たり判定。見た目は揺らすので、分けておく
+            // 当たり判定。見た目は揺らすので、分けておく。形はSnowcatModelとそろえる
             Hit(root, new Vector3(0f, 0.55f, 0f), new Vector3(1.9f, 1.1f, 3.3f));
             Hit(root, new Vector3(0f, 1.5f, -0.35f), new Vector3(1.4f, 0.9f, 1.6f));
             Hit(root, new Vector3(0f, 0.35f, 1.95f), new Vector3(2f, 0.65f, 0.2f));
-
-            Transform body = new GameObject("Body").transform;
-            body.SetParent(root.transform, false);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                Box(body, "Track", black, new Vector3(side * 0.74f, 0.27f, 0f), new Vector3(0.42f, 0.54f, 3.2f));
-                Box(body, "SideWindow", glass, new Vector3(side * 0.7f, 1.6f, -0.35f), new Vector3(0.03f, 0.5f, 1.2f));
-                Box(body, "HeadlightCase", metal, new Vector3(side * 0.5f, 0.82f, 1.62f), new Vector3(0.24f, 0.2f, 0.08f));
-            }
-            Box(body, "Hull", paint, new Vector3(0f, 0.8f, 0f), new Vector3(1.5f, 0.6f, 3.2f));
-            Box(body, "Cab", paint, new Vector3(0f, 1.5f, -0.35f), new Vector3(1.38f, 0.88f, 1.5f));
-            Box(body, "FrontWindow", glass, new Vector3(0f, 1.6f, 0.41f), new Vector3(1.1f, 0.5f, 0.03f));
-            Box(body, "Blade", metal, new Vector3(0f, 0.36f, 1.95f), new Vector3(2f, 0.6f, 0.08f));
-            Box(body, "BladeArm", metal, new Vector3(0f, 0.36f, 1.75f), new Vector3(0.5f, 0.12f, 0.35f));
-            Box(body, "Panel", black, new Vector3(0f, 1.12f, 0.75f), new Vector3(0.8f, 0.05f, 0.22f));
-
-            var lamps = new Renderer[4];
-            for (int i = 0; i < lamps.Length; i++)
-                lamps[i] = Box(body, "Lamp", black, new Vector3(-0.27f + 0.18f * i, 1.16f, 0.75f), new Vector3(0.09f, 0.05f, 0.09f))
-                    .GetComponent<MeshRenderer>();
 
             var lightObject = new GameObject("Headlight");
             lightObject.transform.SetParent(root.transform, false);
@@ -130,13 +105,8 @@ namespace HeatSeeker.Editor
             light.renderMode = LightRenderMode.ForcePixel;
 
             var snowcat = root.AddComponent<Snowcat>();
-            Assign(snowcat, "_body", body);
             Assign(snowcat, "_headlight", light);
-            var serialized = new SerializedObject(snowcat);
-            SerializedProperty list = serialized.FindProperty("_lamps");
-            list.arraySize = lamps.Length;
-            for (int i = 0; i < lamps.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = lamps[i];
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            SnowcatMenu.Dress(root);
             return root;
         }
 
@@ -145,19 +115,6 @@ namespace HeatSeeker.Editor
             var hit = root.AddComponent<BoxCollider>();
             hit.center = center;
             hit.size = size;
-        }
-
-        // 見た目だけの箱
-        private static GameObject Box(Transform parent, string name, Material material, Vector3 center, Vector3 size)
-        {
-            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            box.name = name;
-            box.transform.SetParent(parent, false);
-            box.transform.localPosition = center;
-            box.transform.localScale = size;
-            box.GetComponent<MeshRenderer>().sharedMaterial = material;
-            Object.DestroyImmediate(box.GetComponent<Collider>());
-            return box;
         }
 
         // 当たり判定のある、壁や床
