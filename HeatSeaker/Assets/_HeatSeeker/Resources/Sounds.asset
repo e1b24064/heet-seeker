@@ -1,0 +1,569 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd8c3656ecddd114086de5bdc03b2668, type: 3}
+  m_Name: Sounds
+  m_EditorClassIdentifier: 
+  _environment: 1
+  _action: 1
+  _guest: 1
+  _body: 1
+  _tension: 1
+  _screen: 1
+  _sounds:
+  - _name: Door_Close
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 03b136c6908496f4384c964457ddec7e, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Door_Locked
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: d31849dc9e115f947850bea1dd61896f, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Door_Open
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: e427da8d4ea60214f9e3369ce2186493, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Door_Unlock
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 369012c0177000c44bb4fa5e47f51649, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Ice_Melt
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 208b51c5720cb414899eaf236df4781a, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Amb_Creak
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: d54775e754a2dfe4dae6fab4a75aec0c, type: 3}
+    - {fileID: 8300000, guid: 08ea66f852be214408fea1db0f9c59af, type: 3}
+    - {fileID: 8300000, guid: 6a9f90fe3e5094646b867c22d75c1306, type: 3}
+    - {fileID: 8300000, guid: 4bbe6dac7230196428dcb10af58a369b, type: 3}
+    - {fileID: 8300000, guid: caa1fb1381ea05846817cdd791dbeaea, type: 3}
+    - {fileID: 8300000, guid: d3c7a7470f1c539459d39f37c32aa3ba, type: 3}
+    _volume: 0.6
+    _pitchRange: 0.08
+    _farDistance: 14
+  - _name: Amb_Distant
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 1c2b3046ae10b7f49b3b7b01bfb87cce, type: 3}
+    - {fileID: 8300000, guid: 39a0edeb03bf32b4296a141049eb5f93, type: 3}
+    _volume: 0.9
+    _pitchRange: 0.06
+    _farDistance: 22
+  - _name: Amb_Garage_Shutter
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: f4494ee6ea4e5b84db13c002ad7a1f71, type: 3}
+    - {fileID: 8300000, guid: de0ac69562b9d5545a9a6306ff792310, type: 3}
+    - {fileID: 8300000, guid: 9a90f68e91dbb7540808fa0a00bce2c8, type: 3}
+    _volume: 0.5
+    _pitchRange: 0.05
+    _farDistance: 0
+  - _name: Fire_Burn
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 2045158275ae8df4ebe2e0636e1da70e, type: 3}
+    _volume: 0.75
+    _pitchRange: 0
+    _farDistance: 12
+  - _name: Fire_Ignite
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: f73463b23c03aab41b8cebb61ee72143, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Fire_Out
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: e55fc442c136da54097a227cdb658c7f, type: 3}
+    _volume: 0.9
+    _pitchRange: 0
+    _farDistance: 16
+  - _name: Lighter_Off
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 6b8d95e6c13d3cf46b645cd868a534be, type: 3}
+    - {fileID: 8300000, guid: 36d4f667ded7d5a48afabb6afeb9c2cf, type: 3}
+    _volume: 0.6
+    _pitchRange: 0.03
+    _farDistance: 0
+  - _name: Lighter_On
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: c0bf1282c82554a4b90b47df828a9fcd, type: 3}
+    - {fileID: 8300000, guid: 5f3540f9850a94a438eb742c084fced6, type: 3}
+    - {fileID: 8300000, guid: a9700c9879ded774dbb622759359a9e9, type: 3}
+    _volume: 0.6
+    _pitchRange: 0.03
+    _farDistance: 0
+  - _name: Grab_Gulp
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: 446614ef2429dd14d8677980fedae7be, type: 3}
+    - {fileID: 8300000, guid: 6550881366c79d34db948fabbb1dad1a, type: 3}
+    - {fileID: 8300000, guid: 710149afeb0f26949b4a1444fe753778, type: 3}
+    _volume: 0.9
+    _pitchRange: 0.07
+    _farDistance: 0
+  - _name: Grab_Lunge
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: 3abd052c0c8a24647808c47f409d3aee, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Grab_Rip
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: 45c299e27dff4a7409124d2c323694d1, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Grab_Scare
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: 042d9fca40b4ffc459871d7553555f46, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Grab_Stick
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: 3e22bbf9fcb463e43b60952a804b5d4f, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Grab_Suction
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: adc25b3599a190e4d92dd5a1f990b720, type: 3}
+    _volume: 0
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Grab_Swat
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: d02eceee7d4029647a6e4262107d0fd0, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Guest_Grab
+    _kind: 2
+    _clips:
+    - {fileID: 8300000, guid: 0e91612c9dacec34492fd9033cf8024b, type: 3}
+    - {fileID: 8300000, guid: e2da3c3a9cde52f4aa4c2d69506fe061, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 16
+  - _name: Guest_Jaw
+    _kind: 2
+    _clips:
+    - {fileID: 8300000, guid: cfeeebf05d5286a4b894bbbdb683ad68, type: 3}
+    - {fileID: 8300000, guid: ebd565b2df678494ba6e17915205de20, type: 3}
+    - {fileID: 8300000, guid: 161df05fa1e14244e84c364883dec164, type: 3}
+    - {fileID: 8300000, guid: 50c963f5acaddb0429189fdd49cd7e49, type: 3}
+    - {fileID: 8300000, guid: 33047b46addc85744849fc1d38d9100b, type: 3}
+    _volume: 1
+    _pitchRange: 0.08
+    _farDistance: 16
+  - _name: Guest_Search
+    _kind: 2
+    _clips:
+    - {fileID: 8300000, guid: ded28a50cf1fed947a8e7554ed4346f6, type: 3}
+    - {fileID: 8300000, guid: 76418a9cdfdbcac40b2305752c99384b, type: 3}
+    - {fileID: 8300000, guid: 7de3f7d858add444c846d930bb30bb08, type: 3}
+    - {fileID: 8300000, guid: 82d942bbf468a844dbe4913690f5d35f, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 16
+  - _name: Guest_Spot
+    _kind: 2
+    _clips:
+    - {fileID: 8300000, guid: 2a880bdba345f284195cae1d1b9bbb5f, type: 3}
+    - {fileID: 8300000, guid: 82cffa8fe99e09148b5663167c3e0913, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 16
+  - _name: Guest_Wander
+    _kind: 2
+    _clips:
+    - {fileID: 8300000, guid: 775f5b94669162043bcf641bb4400ef1, type: 3}
+    - {fileID: 8300000, guid: 47087a01e1f5c4a40844019e88a66014, type: 3}
+    - {fileID: 8300000, guid: ba0f1b2cf2551ff45a580be1d5ae477f, type: 3}
+    - {fileID: 8300000, guid: 82e140f600627e74cbaace9ded052033, type: 3}
+    - {fileID: 8300000, guid: 4ecc1cc94a23bd74083687941d2c2fe1, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 16
+  - _name: Guest_Warm
+    _kind: 2
+    _clips:
+    - {fileID: 8300000, guid: 2c04696f8be04af4ba66475df8747672, type: 3}
+    - {fileID: 8300000, guid: 264d92388cc73844a8da931fd6f9ee75, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 16
+  - _name: Tension_Dissonance
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: 3d751819b5d998b4b9b697edfb797942, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Tension_High
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: 6207884ac10fb4e4d8d37649dc728e3c, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Tension_Hit
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: 9d5b1d1ec0cfc9a4a82942e8dd75d41d, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Tension_Jaw
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: ce60a597f28c04f4cad936579fd6fef3, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Tension_Low
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: e310f061d10014949b85662ef2a0786c, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Tension_Rise
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: b96774b9961aa2d4a97545275deb7c7b, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Intro_Car
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: a773f2e9af8562747a263eff11e0c9b2, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Intro_CarLeave
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 9421d8db72fb5c4449d041eab9d03541, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Intro_FirstSight
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 38214160a3fcbea46b4013e4db597432, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Intro_FrontDoor
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 7505c455d5e08944fac60fd9ff7b2740, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Intro_Smoke_Exhale
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 34346db6f5381ed419bbe9090ebff5ff, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Intro_Smoke_Light
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 422d4555c80ecb343b721108e9f9ad2c, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Intro_Switch
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 3dc97f5723bfa1a42bfe184c725524ba, type: 3}
+    - {fileID: 8300000, guid: 7d9a995e5cf9d5444a62479851bf96f1, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Item_Bottle
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 531dcb45dc0c2c942b7b8b9b56fa5b6a, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Item_Can
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 70feaa525d8ee9240bb60a25b30df40e, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Item_Drink
+    _kind: 3
+    _clips:
+    - {fileID: 8300000, guid: a5b39dab383c7024095c4857729de82c, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Item_Metal
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 81ecbcbb67072d44cbf24f718add11a0, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Item_Rubber
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 2cf8e752fced0c94cb338c8565934ddd, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Item_Swap
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: fe9877825ab33d046aed2c97d25dc473, type: 3}
+    _volume: 0.45
+    _pitchRange: 0.06
+    _farDistance: 0
+  - _name: Item_Wood
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: f41cbf337c4148c449734df2b9d5d97f, type: 3}
+    - {fileID: 8300000, guid: 95fe9c17b6656af4197768603ee7d7d1, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Note_Close
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 0529e450043bb1d46a7b3244ebff2745, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.04
+    _farDistance: 0
+  - _name: Note_Open
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: a26815ba1f5cbb14a92bc8aec8810b17, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.04
+    _farDistance: 0
+  - _name: Amb_Garage_Blizzard
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 355334f7f36ad25478e7f8d967a46dd1, type: 3}
+    _volume: 0.75
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Amb_Mansion_Wind
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 85541851a10721249918d5f08aaff2bb, type: 3}
+    _volume: 0.4
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Amb_Outside_Blizzard
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: c03f7e2a7985ab74f8ca0e59cbf9434e, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Amb_Window
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 601e72538d3db0d4fbc2412f090b5ab8, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Heartbeat
+    _kind: 3
+    _clips:
+    - {fileID: 8300000, guid: 20c4081295fc7154d8638c5e43053571, type: 3}
+    _volume: 0.9
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Player_Breath_Cold
+    _kind: 3
+    _clips:
+    - {fileID: 8300000, guid: beabb7cb20c515a4aa0bb5b5ced9c768, type: 3}
+    - {fileID: 8300000, guid: 00fe5875b6103744e82aa58d5987223d, type: 3}
+    - {fileID: 8300000, guid: 20d001ed9a374674487b4ab96d2c100c, type: 3}
+    - {fileID: 8300000, guid: a18b3e55b39ed554fb34cf6c4ec7b462, type: 3}
+    _volume: 0.6
+    _pitchRange: 0.04
+    _farDistance: 0
+  - _name: Player_Breath_Run
+    _kind: 3
+    _clips:
+    - {fileID: 8300000, guid: 15c6d059590767e48a113fdf0ee0b5f0, type: 3}
+    _volume: 0.5
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Player_Crouch
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: b0eedeb52306b6d4aa95495e989014a2, type: 3}
+    - {fileID: 8300000, guid: 8dd7cc2fc9982724da8e5a1f30ab4bfa, type: 3}
+    _volume: 0.45
+    _pitchRange: 0.06
+    _farDistance: 0
+  - _name: Player_Gasp
+    _kind: 3
+    _clips:
+    - {fileID: 8300000, guid: 01e172abcca43ca428cac997d4c2af32, type: 3}
+    _volume: 0.6
+    _pitchRange: 0.03
+    _farDistance: 0
+  - _name: Step_Carpet
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: b29e98b517d38bc4eb98ad30a200e7b1, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Step_Concrete
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 263f6ad9fccbbf442ac46903348a617d, type: 3}
+    - {fileID: 8300000, guid: c1386956857c2d44888600c2ce473bd3, type: 3}
+    - {fileID: 8300000, guid: 39a2af1885edc6a48b63a742dde3cf1d, type: 3}
+    _volume: 0.5
+    _pitchRange: 0.06
+    _farDistance: 0
+  - _name: Step_Snow_Run
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 907525f39bff4984a93c64944579cc0f, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Step_Snow_Walk
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 2034d6945a3e29a4b83cf0a5d98d8b5f, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Step_Wood_Run
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 7d6e72271b0da184ca8c922d17af504e, type: 3}
+    _volume: 0.45
+    _pitchRange: 0.1
+    _farDistance: 0
+  - _name: Step_Wood_Walk
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: f44c02e91c54bcd40bc5db8867ee84e1, type: 3}
+    _volume: 0.35
+    _pitchRange: 0.1
+    _farDistance: 0
+  - _name: Ending_Music
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: bc9890604cecea34599be15bfcc41b28, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Title_Loop
+    _kind: 0
+    _clips:
+    - {fileID: 8300000, guid: 7d6ce35abb704d546b03859ea95e8945, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: UI_GameOver
+    _kind: 5
+    _clips:
+    - {fileID: 8300000, guid: 4c2f39fe3db44ef43926975e921b5266, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: UI_Hand
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 7fee7410b08485040a8d1aa48ba04410, type: 3}
+    - {fileID: 8300000, guid: 4f734a6e90ad49e4da3ffd44577c4d9f, type: 3}
+    _volume: 0.45
+    _pitchRange: 0.06
+    _farDistance: 0
+  - _name: UI_Move
+    _kind: 5
+    _clips:
+    - {fileID: 8300000, guid: 293e290662952d44ea88d610a098be1b, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: UI_Submit
+    _kind: 5
+    _clips:
+    - {fileID: 8300000, guid: 4aae91cbd75756643b3117d3f7b8d3b6, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Snowcat_Depart
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 574e5a744afeee643bcae4dab7d72b6f, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Snowcat_Idle
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 0d185502961c60342901a315c1c3f828, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 30
+  - _name: Snowcat_Install
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 88bc08191c6a2c847b28f2b11c8f87ff, type: 3}
+    - {fileID: 8300000, guid: 53200f0c889899845b30426ac89c2983, type: 3}
+    _volume: 0.7
+    _pitchRange: 0.05
+    _farDistance: 12
+  - _name: Snowcat_Start
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 6b60c3e61a7d4e04b8b0a9aed74bc642, type: 3}
+    _volume: 0.8
+    _pitchRange: 0
+    _farDistance: 30

@@ -1,3 +1,4 @@
+using HeatSeeker.Audio;
 using HeatSeeker.Core;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace HeatSeeker.Interaction
 
         private Thaw _thaw;
         private Vector3 _fullScale;
+        private SoundLoop _melting;
 
         public bool IsMelted => _thaw.IsDone;
 
@@ -22,6 +24,7 @@ namespace HeatSeeker.Interaction
         {
             _thaw = new Thaw(_thawSeconds);
             _fullScale = _visual.localScale;
+            _melting = SoundPlayer.CreateLoop(SoundNames.IceMelt, transform);
         }
 
         public bool CanInteract(IHand hand) => !IsMelted && hand.HasFire;
@@ -32,6 +35,7 @@ namespace HeatSeeker.Interaction
         public void Interact(IHand hand, float deltaTime)
         {
             _thaw.Heat(deltaTime);
+            _melting.Hold();
             _visual.localScale = _fullScale * Mathf.Lerp(1f, _smallest, _thaw.Progress);
             if (IsMelted) gameObject.SetActive(false);
         }

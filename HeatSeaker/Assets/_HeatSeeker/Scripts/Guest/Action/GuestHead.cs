@@ -116,6 +116,9 @@ namespace HeatSeeker.Guest
         /// <summary>どれだけ相手の前まで伸びているか。0が体に付いた状態、1が伸びきった状態。</summary>
         public float PressAmount { get; private set; }
 
+        // Guestの体を大きくした時に、頭の位置を決める長さも同じだけ伸ばす
+        private float Size => transform.lossyScale.y;
+
         private void Awake()
         {
             _headBone = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head);
@@ -172,7 +175,7 @@ namespace HeatSeeker.Guest
                 : transform.rotation * Quaternion.Euler(IsLying ? -_lyingFaceUp : 0f, 0f, 0f);
             _facing = Quaternion.Slerp(_facing, goal, 1f - Mathf.Exp(-_lookSpeed * LookSpeedScale * Time.deltaTime));
             Quaternion rotation = _facing * Quaternion.Euler(Tremble(0f), Tremble(10f), _roll + Tremble(20f));
-            Vector3 position = _headBone.position + rotation * _offset;
+            Vector3 position = _headBone.position + rotation * _offset * Size;
 
             PressAmount = Mathf.MoveTowards(PressAmount, _isPressing ? 1f : 0f, Time.deltaTime / _pressSeconds);
             if (PressAmount > 0f) BlendToHeld(ref position, ref rotation);
@@ -200,7 +203,7 @@ namespace HeatSeeker.Guest
             var center = new Vector3(_hold.Aside.x, _hold.Aside.y, _hold.Distance);
             var sway = new Vector3(Sway(7.3f), Sway(9.3f), Sway(12.3f)) * _swayDistance;
             Vector3 goal = _viewpoint + _view * (center + sway)
-                - facing * Vector3.Lerp(_lips, _betweenEyes, _hold.Focus);
+                - facing * Vector3.Lerp(_lips, _betweenEyes, _hold.Focus) * Size;
 
             // 相手が動いても、顔は少し遅れて付いてくる
             float follow = 1f - Mathf.Exp(-_followSpeed * Time.deltaTime);
@@ -233,7 +236,7 @@ namespace HeatSeeker.Guest
                 degrees.y * Mathf.Cos(_wobblePhase),
                 degrees.z * Mathf.Sin(_wobblePhase * 0.5f));
 
-            Vector3 neck = -_offset;
+            Vector3 neck = -_offset * Size;
             position += rotation * neck - shaken * neck;
             rotation = shaken;
         }

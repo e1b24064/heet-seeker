@@ -140,3 +140,7 @@ crashlytics-build.properties
 # Asset Storeの素材は公開しない
 /[Aa]ssets/ThirdParty/PSXShaderKit/
 /[Aa]ssets/ThirdParty/PSXShaderKit.meta
+
+# 再配布が禁止の音は公開しない
+/[Aa]ssets/_HeatSeeker/Audio/Licensed/
+/[Aa]ssets/_HeatSeeker/Audio/Licensed.meta

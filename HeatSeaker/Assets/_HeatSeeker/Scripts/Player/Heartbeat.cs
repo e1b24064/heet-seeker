@@ -1,3 +1,4 @@
+using HeatSeeker.Audio;
 using UnityEngine;
 
 namespace HeatSeeker.Player
@@ -6,23 +7,14 @@ namespace HeatSeeker.Player
     [RequireComponent(typeof(PlayerCapture))]
     public sealed class Heartbeat : MonoBehaviour
     {
-        [SerializeField, Tooltip("心臓が1回打つ音")] private AudioClip _beat;
-        [SerializeField, Range(0f, 1f)] private float _volume = 0.9f;
         [SerializeField, Min(0.01f), Tooltip("吸われ始めてから、聞こえるまでの秒数")] private float _fadeIn = 0.4f;
         [SerializeField, Min(0.01f), Tooltip("剥がしてから、聞こえなくなるまでの秒数")] private float _fadeOut = 5f;
 
         private PlayerCapture _capture;
-        private AudioSource _source;
         private float _level;
         private float _untilNext;
 
-        private void Awake()
-        {
-            _capture = GetComponent<PlayerCapture>();
-            _source = gameObject.AddComponent<AudioSource>();
-            _source.playOnAwake = false;
-            _source.spatialBlend = 0f;
-        }
+        private void Awake() => _capture = GetComponent<PlayerCapture>();
 
         private void Update()
         {
@@ -35,7 +27,7 @@ namespace HeatSeeker.Player
             if (_level <= 0f || _untilNext > 0f) return;
 
             _untilNext = HeartRate.SecondsAt(_capture.Percent);
-            _source.PlayOneShot(_beat, _volume * _level * HeartRate.VolumeAt(_capture.Percent));
+            SoundPlayer.Play(SoundNames.Heartbeat, _level * HeartRate.VolumeAt(_capture.Percent));
         }
     }
 }

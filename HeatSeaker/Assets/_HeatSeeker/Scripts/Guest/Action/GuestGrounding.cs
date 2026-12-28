@@ -41,7 +41,8 @@ namespace HeatSeeker.Guest
         private void LateUpdate()
         {
             FindFloor();
-            float lowestSole = Mathf.Min(_leftFoot.position.y, _rightFoot.position.y) - _ankleHeight;
+            float lowestSole = Mathf.Min(_leftFoot.position.y, _rightFoot.position.y)
+                - _ankleHeight * transform.lossyScale.y;
             _hips.position += Vector3.up * (FloorHeight - lowestSole);
         }
 

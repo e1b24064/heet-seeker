@@ -40,6 +40,8 @@ namespace HeatSeeker.Player
             if (!_input.IsUseHeld || canInteract) _isUsingHand = false;
             else if (_input.WasUsePressed) _isUsingHand = true;
 
+            if (!canInteract && _input.WasUsePressed && target is IRefusable refusable) refusable.Refuse();
+
             HandMotion motion = HandMotion.Hold;
             if (_input.IsUseHeld)
             {

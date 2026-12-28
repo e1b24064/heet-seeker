@@ -95,7 +95,6 @@ namespace HeatSeeker.Guest
             if (!_isSucking)
             {
                 _isSucking = true;
-                _body.GrabSound.StartSuction();
                 _body.Tension.StartStruggle();
             }
 

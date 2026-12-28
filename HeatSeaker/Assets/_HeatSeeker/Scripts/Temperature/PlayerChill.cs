@@ -4,7 +4,7 @@ namespace HeatSeeker.Temperature
 {
     /// <summary>
     /// 体温から、今の症状を決める。急に切り替わらないよう、少しずつ変える。
-    /// 画面、息、手の震えは、どれもここだけを見て動く。
+    /// 画面、息、手の震え、音のこもりは、どれもここだけを見て動く。
     /// </summary>
     [RequireComponent(typeof(PlayerTemperature))]
     public sealed class PlayerChill : MonoBehaviour

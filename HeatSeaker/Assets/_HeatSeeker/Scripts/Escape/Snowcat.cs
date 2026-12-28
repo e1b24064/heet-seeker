@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HeatSeeker.Audio;
 using HeatSeeker.Core;
 using HeatSeeker.Interaction;
 using HeatSeeker.Items;
@@ -18,6 +19,9 @@ namespace HeatSeeker.Escape
         {
             ItemKind.Battery, ItemKind.GlowPlug, ItemKind.Antifreeze, ItemKind.DriveBelt
         };
+
+        // 始動の音の中で、エンジンが回り始めるまでの秒数
+        private const float IdleDelay = 3f;
 
         private static readonly List<Snowcat> Active = new List<Snowcat>();
         private static readonly int EmissiveTexture = Shader.PropertyToID("_EmissiveTex");
@@ -40,6 +44,8 @@ namespace HeatSeeker.Escape
         private Vector3 _bodyPosition;
         private float _headlightIntensity;
         private MaterialPropertyBlock _block;
+        private SoundLoop _installSound;
+        private SoundLoop _engineSound;
 
         /// <summary>今シーンにある除雪車の全部。</summary>
         public static IReadOnlyList<Snowcat> All => Active;
@@ -61,6 +67,10 @@ namespace HeatSeeker.Escape
             _block = new MaterialPropertyBlock();
             _block.SetTexture(EmissiveTexture, Texture2D.whiteTexture);
             ShowLamps();
+
+            _installSound = SoundPlayer.CreateLoop(SoundNames.SnowcatInstall, transform, isLoop: false);
+            _engineSound = SoundPlayer.CreateLoop(SoundNames.SnowcatIdle, transform);
+            _engineSound.FadeIn = 2.5f;
         }
 
         private void OnEnable() => Active.Add(this);
@@ -69,7 +79,10 @@ namespace HeatSeeker.Escape
 
         private void Update()
         {
+            bool wasWarming = _engine.Phase == EnginePhase.Warming;
             _engine.Tick(Time.deltaTime);
+            // 館のどこを逃げていても、乗れるようになったと分からせる
+            if (wasWarming && _engine.Phase == EnginePhase.Ready) SoundPlayer.PlayAt(SoundNames.SnowcatReady, transform.position);
             ShowEngine();
         }
 
@@ -98,6 +111,7 @@ namespace HeatSeeker.Escape
                 return;
             }
             _engine.Depart();
+            SoundPlayer.Play(SoundNames.SnowcatDepart);
             Departed?.Invoke();
         }
 
@@ -111,11 +125,13 @@ namespace HeatSeeker.Escape
             }
 
             _installing.Heat(deltaTime);
+            _installSound.Hold();
             if (!_installing.IsDone) return;
 
             _installing = null;
             hand.Consume();
             _engine.Install(part);
+            if (IsRunning) SoundPlayer.PlayAt(SoundNames.SnowcatStart, transform.position);
             ShowLamps();
         }
 
@@ -132,11 +148,15 @@ namespace HeatSeeker.Escape
         {
             _headlight.enabled = IsRunning;
             _body.localPosition = _bodyPosition;
+            _engineSound.Level = 0f;
             if (!IsRunning) return;
 
             // かかり始めは大きく揺れて明かりも不安定で、暖まるほど落ち着く。待つ間の目安になる
             float warm = _engine.WarmProgress;
             float flicker = Mathf.PerlinNoise(3.7f, Time.time * 9f);
+            if (warm * _warmSeconds > IdleDelay) _engineSound.Level = 1f;
+            // 初めは今にも止まりそうに揺らぎ、暖まるほど安定する
+            _engineSound.Pitch = 0.92f + 0.1f * warm + (flicker - 0.5f) * 0.18f * (1f - warm);
             _headlight.intensity = _headlightIntensity * Mathf.Lerp(flicker * 0.6f, 1f, warm);
             float shake = _shake * Mathf.Lerp(1.6f, 0.7f, warm);
             _body.localPosition += new Vector3(Shake(1.1f), Shake(5.3f), 0f) * shake;

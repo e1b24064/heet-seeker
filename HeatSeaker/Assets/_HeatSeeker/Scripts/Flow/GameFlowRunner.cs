@@ -1,4 +1,5 @@
 using System.Collections;
+using HeatSeeker.Audio;
 using HeatSeeker.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -29,6 +30,8 @@ namespace HeatSeeker.Flow
 
         private bool _isChanging;
         private float _coverAmount;
+        private SoundLoop _titleSound;
+        private SoundLoop _endingSound;
 
         /// <summary>今動いているもの。プレハブがない時はnull。</summary>
         public static GameFlowRunner Current { get; private set; }
@@ -57,6 +60,10 @@ namespace HeatSeeker.Flow
             Flow = new GameFlow(PhaseOf(SceneManager.GetActiveScene().name));
             Flow.Changed += OnChanged;
             _gameOver.SetActive(false);
+            _titleSound = SoundPlayer.CreateLoop(SoundNames.TitleLoop, transform);
+            _titleSound.FadeIn = 3f;
+            _endingSound = SoundPlayer.CreateLoop(SoundNames.EndingMusic, transform, isLoop: false);
+            PlaySoundOf(Flow.Phase);
             Cover(Color.black, 0f);
         }
 
@@ -99,6 +106,8 @@ namespace HeatSeeker.Flow
                 yield return Fade(isEscaping ? Color.white : Color.black, 0f, 1f, isEscaping ? _escapeFadeSeconds : _fadeSeconds);
 
             _gameOver.SetActive(phase == GamePhase.Frozen);
+            if (phase == GamePhase.Frozen) SoundPlayer.Play(SoundNames.GameOver);
+            PlaySoundOf(phase);
             if (phase != GamePhase.Frozen)
             {
                 yield return SceneManager.LoadSceneAsync(SceneOf(phase));
@@ -108,6 +117,12 @@ namespace HeatSeeker.Flow
             }
 
             _isChanging = false;
+        }
+
+        private void PlaySoundOf(GamePhase phase)
+        {
+            _titleSound.Level = phase == GamePhase.Title ? 1f : 0f;
+            _endingSound.Level = phase == GamePhase.Escaped ? 1f : 0f;
         }
 
         private string SceneOf(GamePhase phase)

@@ -1,6 +1,5 @@
-using System;
+using HeatSeeker.Audio;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace HeatSeeker.Guest
 {
@@ -11,13 +10,7 @@ namespace HeatSeeker.Guest
     [RequireComponent(typeof(GuestBrain), typeof(GuestHead))]
     public sealed class GuestVoice : MonoBehaviour
     {
-        [Header("セリフ")]
-        [SerializeField, Tooltip("彷徨っている時の独り言")] private AudioClip[] _wanderLines = Array.Empty<AudioClip>();
-        [SerializeField, Tooltip("怪しんで探している時")] private AudioClip[] _searchLines = Array.Empty<AudioClip>();
-        [SerializeField, Tooltip("暖炉の前で震えている時")] private AudioClip[] _warmLines = Array.Empty<AudioClip>();
-        [SerializeField, Tooltip("見つけた瞬間に、一言だけ")] private AudioClip[] _spotLines = Array.Empty<AudioClip>();
-        [SerializeField, Tooltip("捕まえて目が合っている時に、一言だけ")] private AudioClip[] _grabLines = Array.Empty<AudioClip>();
-        [SerializeField, Range(0f, 1f)] private float _lineVolume = 0.8f;
+        [Header("セリフの間隔")]
         [SerializeField, Tooltip("独り言の間隔（秒）。xが最短、yが最長")]
         private Vector2 _wanderGap = new Vector2(7f, 16f);
         [SerializeField, Tooltip("怪しんでいる時の間隔（秒）")]
@@ -30,16 +23,11 @@ namespace HeatSeeker.Guest
         private float _spotChance = 0.6f;
 
         [Header("顎の震え（xとyは、次に鳴るまでの最短と最長の秒数。zは大きさ）")]
-        [SerializeField] private AudioClip[] _jaw = Array.Empty<AudioClip>();
         [SerializeField] private Vector3 _jawWander = new Vector3(1.2f, 4f, 0.4f);
         [SerializeField] private Vector3 _jawSearch = new Vector3(0.8f, 2.2f, 0.45f);
         [SerializeField] private Vector3 _jawWarmHands = new Vector3(0.05f, 0.35f, 0.85f);
         [SerializeField] private Vector3 _jawGrab = new Vector3(0.05f, 0.4f, 0.9f);
         [SerializeField] private Vector3 _jawStunned = new Vector3(0f, 0.15f, 1f);
-
-        [Header("聞こえる範囲")]
-        [SerializeField, Min(0.1f), Tooltip("これより近いと、大きさが変わらない（m）")] private float _nearDistance = 1.2f;
-        [SerializeField, Min(1f), Tooltip("これより遠いと、聞こえない（m）")] private float _farDistance = 16f;
 
         // 次が来ない間隔。その行動の間に、一言だけ言う
         private static readonly Vector2 Once = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
@@ -47,10 +35,8 @@ namespace HeatSeeker.Guest
         private GuestBrain _brain;
         private GuestHead _head;
         private Transform _mouth;
-        private AudioSource _lineSource;
-        private AudioSource _jawSource;
-        private AudioClip _lastLine;
-        private AudioClip _lastJaw;
+        private SoundSource _lineSource;
+        private SoundSource _jawSource;
         private string _action;
         private float _nextLineTime;
         private float _nextJawTime;
@@ -61,8 +47,8 @@ namespace HeatSeeker.Guest
             _head = GetComponent<GuestHead>();
             _mouth = new GameObject("Mouth").transform;
             _mouth.SetParent(transform, false);
-            _lineSource = CreateSource();
-            _jawSource = CreateSource();
+            _lineSource = SoundPlayer.CreateSource(_mouth);
+            _jawSource = SoundPlayer.CreateSource(_mouth);
         }
 
         private void Update()
@@ -91,39 +77,35 @@ namespace HeatSeeker.Guest
 
         private void UpdateLine()
         {
-            if (Time.time < _nextLineTime || _lineSource.isPlaying) return;
+            if (Time.time < _nextLineTime || IsSpeaking) return;
 
-            AudioClip[] lines;
+            string line;
             Vector2 gap;
             switch (_action)
             {
-                case GuestDecision.Wander: lines = _wanderLines; gap = _wanderGap; break;
-                case GuestDecision.Search: lines = _searchLines; gap = _searchGap; break;
-                case GuestDecision.WarmHands: lines = _warmLines; gap = _warmGap; break;
-                case GuestDecision.Chase: lines = _spotLines; gap = Once; break;
-                case GuestDecision.Grab: lines = _grabLines; gap = Once; break;
+                case GuestDecision.Wander: line = SoundNames.GuestWander; gap = _wanderGap; break;
+                case GuestDecision.Search: line = SoundNames.GuestSearch; gap = _searchGap; break;
+                case GuestDecision.WarmHands: line = SoundNames.GuestWarm; gap = _warmGap; break;
+                case GuestDecision.Chase: line = SoundNames.GuestSpot; gap = Once; break;
+                case GuestDecision.Grab: line = SoundNames.GuestGrab; gap = Once; break;
                 default: return;
             }
-            if (lines.Length == 0) return;
 
-            _lastLine = Pick(lines, _lastLine);
-            _lineSource.PlayOneShot(_lastLine, _lineVolume);
-            _nextLineTime = Time.time + _lastLine.length + (float.IsInfinity(gap.x) ? float.PositiveInfinity : Random.Range(gap.x, gap.y));
+            float length = Speak(_lineSource, line, 1f);
+            _nextLineTime = Time.time + length + (float.IsInfinity(gap.x) ? float.PositiveInfinity : Random.Range(gap.x, gap.y));
         }
 
         private void UpdateJaw()
         {
-            if (Time.time < _nextJawTime || _jaw.Length == 0) return;
+            if (Time.time < _nextJawTime) return;
             // 追っている間は、GuestTensionが鼓動に合わせて鳴らす。重ねると拍が崩れる
             if (_action == GuestDecision.Chase) return;
 
             Vector3 rhythm = JawRhythm();
-            _lastJaw = Pick(_jaw, _lastJaw);
-            _jawSource.pitch = Random.Range(0.92f, 1.08f);
             // 話している間は、言葉が聞こえるように小さくする
-            float volume = rhythm.z * (_lineSource.isPlaying ? 0.4f : 1f);
-            _jawSource.PlayOneShot(_lastJaw, volume * Random.Range(0.75f, 1f));
-            _nextJawTime = Time.time + _lastJaw.length + Random.Range(rhythm.x, rhythm.y);
+            float volume = rhythm.z * (IsSpeaking ? 0.4f : 1f);
+            float length = Speak(_jawSource, SoundNames.GuestJaw, volume * Random.Range(0.75f, 1f));
+            _nextJawTime = Time.time + length + Random.Range(rhythm.x, rhythm.y);
         }
 
         private Vector3 JawRhythm()
@@ -138,24 +120,16 @@ namespace HeatSeeker.Guest
             }
         }
 
-        // 同じ音が続くと、録音だと気づかれてしまう
-        private static AudioClip Pick(AudioClip[] clips, AudioClip last)
-        {
-            int index = Random.Range(0, clips.Length);
-            if (clips[index] == last) index = (index + 1) % clips.Length;
-            return clips[index];
-        }
+        private bool IsSpeaking => Time.time < _lineSource.EndTime;
 
-        private AudioSource CreateSource()
+        /// <returns>鳴り終わるまでの秒数</returns>
+        private static float Speak(SoundSource source, string soundName, float level)
         {
-            var source = _mouth.gameObject.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            source.spatialBlend = 1f;
-            source.dopplerLevel = 0f;
-            source.minDistance = _nearDistance;
-            source.maxDistance = _farDistance;
-            source.rolloffMode = AudioRolloffMode.Linear;
-            return source;
+            Sound sound = SoundPlayer.Find(soundName);
+            if (sound == null) return 0f;
+
+            source.Play(sound, level, isPlaced: true);
+            return Mathf.Max(source.EndTime - Time.time, 0f);
         }
     }
 }

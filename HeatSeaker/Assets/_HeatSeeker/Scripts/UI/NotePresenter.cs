@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HeatSeeker.Audio;
 using HeatSeeker.Flow;
 using HeatSeeker.Notes;
 using HeatSeeker.Player;
@@ -50,6 +51,7 @@ namespace HeatSeeker.UI
             _input.IsReading = true;
             IsReading = true;
             _openedFrame = Time.frameCount;
+            SoundPlayer.Play(SoundNames.NoteOpen);
             _view.Show(Notes[number], isAside: true);
         }
 
@@ -66,6 +68,7 @@ namespace HeatSeeker.UI
         private void Close()
         {
             IsReading = false;
+            SoundPlayer.Play(SoundNames.NoteClose);
             if (_input != null) _input.IsReading = false;
             _view.Hide();
         }

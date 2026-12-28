@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HeatSeeker.Audio;
 using HeatSeeker.Core;
 using HeatSeeker.Interaction;
 using HeatSeeker.Items;
@@ -34,6 +35,7 @@ namespace HeatSeeker.Fire
         private HearthFire _fire;
         private Thaw _heating;
         private Vector3 _flameScale;
+        private SoundLoop _burning;
 
         /// <summary>今シーンにある暖炉の全部。</summary>
         public static IReadOnlyList<Fireplace> All => Active;
@@ -48,6 +50,8 @@ namespace HeatSeeker.Fire
             _fire = new HearthFire(_burnSeconds, _safeRadiusAtStart, _safeRadiusAtEnd);
             _heating = new Thaw(_heatSeconds);
             _flameScale = _flame.localScale;
+            _burning = SoundPlayer.CreateLoop(SoundNames.FireBurn, transform);
+            _burning.FadeIn = 1.2f;
             Show();
         }
 
@@ -57,7 +61,9 @@ namespace HeatSeeker.Fire
 
         private void Update()
         {
+            bool wasBurning = IsBurning;
             _fire.Tick(Time.deltaTime);
+            if (wasBurning && !IsBurning) SoundPlayer.PlayAt(SoundNames.FireOut, transform.position);
             Show();
         }
 
@@ -83,6 +89,8 @@ namespace HeatSeeker.Fire
         {
             hand.Consume();
             _fire.AddWood();
+            SoundPlayer.PlayAt(SoundNames.Wood, transform.position);
+            SoundPlayer.PlayAt(SoundNames.FireIgnite, transform.position);
         }
 
         // 途中で火が消えても、温めた分は残る
@@ -105,10 +113,12 @@ namespace HeatSeeker.Fire
         {
             _light.enabled = IsBurning;
             _flame.gameObject.SetActive(IsBurning);
+            _burning.Level = 0f;
             if (!IsBurning) return;
 
             float strength = Mathf.Lerp(_brightnessAtEnd, 1f, _fire.Ratio);
             _flicker.Strength = strength;
+            _burning.Level = strength;
             _flame.localScale = new Vector3(_flameScale.x, _flameScale.y * strength, _flameScale.z);
         }
 

@@ -31,13 +31,17 @@ namespace HeatSeeker.Temperature
         /// <summary>視界の狭さ。</summary>
         public float Narrowing { get; }
 
-        private ColdSymptoms(float tint, float breath, float frost, float tremble, float narrowing)
+        /// <summary>周りの音のこもり具合。</summary>
+        public float Muffling { get; }
+
+        private ColdSymptoms(float tint, float breath, float frost, float tremble, float narrowing, float muffling)
         {
             Tint = tint;
             Breath = breath;
             Frost = frost;
             Tremble = tremble;
             Narrowing = narrowing;
+            Muffling = muffling;
         }
 
         /// <param name="percent">体温。0〜100</param>
@@ -52,11 +56,12 @@ namespace HeatSeeker.Temperature
                 percent < BreathPercent ? 0.4f + 0.6f * Progress(percent, BreathPercent, NarrowPercent) : 0f,
                 frost,
                 Progress(percent, FrostPercent, 15f),
-                Progress(percent, NarrowPercent, 5f));
+                Progress(percent, NarrowPercent, 5f),
+                Progress(percent, FrostPercent, 0f));
 
             return isInColdAir
                 ? new ColdSymptoms(Mathf.Max(symptoms.Tint, 0.45f), Mathf.Max(symptoms.Breath, 0.8f),
-                    Mathf.Max(symptoms.Frost, 0.22f), Mathf.Max(symptoms.Tremble, 0.4f), symptoms.Narrowing)
+                    Mathf.Max(symptoms.Frost, 0.22f), Mathf.Max(symptoms.Tremble, 0.4f), symptoms.Narrowing, symptoms.Muffling)
                 : symptoms;
         }
 
@@ -64,7 +69,7 @@ namespace HeatSeeker.Temperature
         public ColdSymptoms MoveTo(ColdSymptoms target, float step) => new ColdSymptoms(
             Mathf.MoveTowards(Tint, target.Tint, step), Mathf.MoveTowards(Breath, target.Breath, step),
             Mathf.MoveTowards(Frost, target.Frost, step), Mathf.MoveTowards(Tremble, target.Tremble, step),
-            Mathf.MoveTowards(Narrowing, target.Narrowing, step));
+            Mathf.MoveTowards(Narrowing, target.Narrowing, step), Mathf.MoveTowards(Muffling, target.Muffling, step));
 
         // startで0、endで1になる
         private static float Progress(float percent, float start, float end) =>

@@ -1,4 +1,5 @@
 using System;
+using HeatSeeker.Audio;
 using UnityEngine;
 
 namespace HeatSeeker.Guest
@@ -14,10 +15,6 @@ namespace HeatSeeker.Guest
         private const double StartDelay = 0.05;
 
         [Header("見つかった時")]
-        [SerializeField, Tooltip("衝撃の直前の、短い上がる音")] private AudioClip _rise;
-        [SerializeField, Tooltip("見つかった衝撃の、歪んだ鐘と悲鳴")] private AudioClip _hit;
-        [SerializeField, Range(0f, 1f)] private float _riseVolume = 0.8f;
-        [SerializeField, Range(0f, 1f)] private float _hitVolume = 1f;
         [SerializeField, Min(0f), Tooltip("この秒数の間にまた見つかった時は、衝撃を小さくする。続くと慣れてしまう")]
         private float _hitCooldown = 12f;
 
@@ -36,8 +33,8 @@ namespace HeatSeeker.Guest
         [SerializeField, Range(0f, 1f), Tooltip("探されている間の大きさ")] private float _searchLevel = 0.4f;
 
         private GuestBrain _brain;
-        private AudioSource _riseSource;
-        private AudioSource _hitSource;
+        private SoundSource _riseSource;
+        private SoundSource _hitSource;
         private Layer[] _layers;
         private string _action;
         private bool _hasHit;
@@ -49,10 +46,13 @@ namespace HeatSeeker.Guest
         private void Awake()
         {
             _brain = GetComponent<GuestBrain>();
-            _riseSource = CreateSource(null, isLoop: false);
-            _hitSource = CreateSource(null, isLoop: false);
+            _riseSource = SoundPlayer.CreateSource(transform);
+            _hitSource = SoundPlayer.CreateSource(transform);
             _layers = new[] { _low, _jaw, _high, _dissonance };
-            foreach (Layer layer in _layers) layer.Source = CreateSource(layer.Clip, isLoop: true);
+            _low.SetUp(SoundNames.TensionLow, transform);
+            _jaw.SetUp(SoundNames.TensionJaw, transform);
+            _high.SetUp(SoundNames.TensionHigh, transform);
+            _dissonance.SetUp(SoundNames.TensionDissonance, transform);
         }
 
         /// <summary>見つけた。衝撃の瞬間に上がりきるように鳴らす。</summary>
@@ -60,11 +60,15 @@ namespace HeatSeeker.Guest
         public void Rise(float secondsToHit)
         {
             _hasHit = false;
-            if (_rise == null) return;
+            _riseSource.Stop();
+            Sound rise = SoundPlayer.Find(SoundNames.TensionRise);
+            AudioClip clip = rise?.Pick();
+            if (clip == null) return;
 
-            _riseSource.clip = _rise;
-            _riseSource.volume = _riseVolume;
-            _riseSource.PlayDelayed(Mathf.Max(0f, secondsToHit - _rise.length));
+            _riseSource.SetUp(rise, isPlaced: false);
+            _riseSource.Audio.clip = clip;
+            _riseSource.Audio.volume = SoundPlayer.VolumeOf(rise);
+            _riseSource.Audio.PlayDelayed(Mathf.Max(0f, secondsToHit - clip.length));
         }
 
         /// <summary>見つかった衝撃を鳴らし、追われる音を始める。</summary>
@@ -73,12 +77,8 @@ namespace HeatSeeker.Guest
             _hasHit = true;
             bool isAgain = Time.time - _lastHitTime < _hitCooldown;
             _lastHitTime = Time.time;
-            if (_hit != null)
-            {
-                _hitSource.clip = _hit;
-                _hitSource.volume = _hitVolume * (isAgain ? 0.35f : 1f);
-                _hitSource.Play();
-            }
+            Sound hit = SoundPlayer.Find(SoundNames.TensionHit);
+            if (hit != null) _hitSource.Play(hit, isAgain ? 0.35f : 1f, isPlaced: false);
             if (!_isPlaying) StartLayers();
         }
 
@@ -121,8 +121,7 @@ namespace HeatSeeker.Guest
             foreach (Layer layer in _layers)
             {
                 float volume = IsHeard(layer) ? Mathf.Lerp(layer.Volume.x, layer.Volume.y, near) * _level : 0f;
-                // 距離が急に変わっても、音が段にならないようにする
-                layer.Source.volume = Mathf.MoveTowards(layer.Source.volume, volume, Time.deltaTime * 2f);
+                layer.MoveTo(volume, Time.deltaTime);
             }
             if (_level <= 0f && target <= 0f) StopLayers();
         }
@@ -149,40 +148,53 @@ namespace HeatSeeker.Guest
             _isPlaying = true;
             _level = 0.15f;
             double start = AudioSettings.dspTime + StartDelay;
-            foreach (Layer layer in _layers)
-            {
-                layer.Source.volume = 0f;
-                if (layer.Clip != null) layer.Source.PlayScheduled(start);
-            }
+            foreach (Layer layer in _layers) layer.Start(start);
         }
 
         private void StopLayers()
         {
             _isPlaying = false;
             _level = 0f;
-            foreach (Layer layer in _layers) layer.Source.Stop();
-        }
-
-        private AudioSource CreateSource(AudioClip clip, bool isLoop)
-        {
-            var source = gameObject.AddComponent<AudioSource>();
-            source.clip = clip;
-            source.loop = isLoop;
-            source.playOnAwake = false;
-            source.spatialBlend = 0f;
-            return source;
+            foreach (Layer layer in _layers) layer.Stop();
         }
 
         /// <summary>追われている間に重ねる音の1つ。</summary>
         [Serializable]
         private sealed class Layer
         {
-            public AudioClip Clip;
             [Tooltip("xが遠い時、yが近い時の大きさ")] public Vector2 Volume;
 
-            [NonSerialized] public AudioSource Source;
+            private Sound _sound;
+            private SoundSource _source;
 
             public Layer(float far, float near) => Volume = new Vector2(far, near);
+
+            public void SetUp(string soundName, Transform parent)
+            {
+                _source = SoundPlayer.CreateSource(parent);
+                _sound = SoundPlayer.Find(soundName);
+                if (_sound == null) return;
+
+                _source.SetUp(_sound, isPlaced: false);
+                _source.Audio.clip = _sound.Pick();
+                _source.Audio.loop = true;
+            }
+
+            public void Start(double time)
+            {
+                _source.Audio.volume = 0f;
+                if (_source.Audio.clip != null) _source.Audio.PlayScheduled(time);
+            }
+
+            // 距離が急に変わっても、音が段にならないようにする
+            public void MoveTo(float volume, float deltaTime)
+            {
+                if (_sound == null) return;
+                AudioSource audioSource = _source.Audio;
+                audioSource.volume = Mathf.MoveTowards(audioSource.volume, volume * SoundPlayer.VolumeOf(_sound), deltaTime * 2f);
+            }
+
+            public void Stop() => _source.Audio.Stop();
         }
     }
 }

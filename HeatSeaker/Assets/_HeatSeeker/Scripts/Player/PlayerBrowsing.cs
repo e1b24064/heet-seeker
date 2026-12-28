@@ -1,3 +1,4 @@
+using HeatSeeker.Audio;
 using UnityEngine;
 
 namespace HeatSeeker.Player
@@ -11,6 +12,7 @@ namespace HeatSeeker.Player
     {
         private PlayerInputReader _input;
         private PlayerItems _items;
+        private bool _wasOpen;
 
         public bool IsOpen => _input.IsBrowsing;
 
@@ -21,6 +23,13 @@ namespace HeatSeeker.Player
         }
 
         private void Update()
+        {
+            Browse();
+            if (_wasOpen != IsOpen) SoundPlayer.Play(SoundNames.HandMenu);
+            _wasOpen = IsOpen;
+        }
+
+        private void Browse()
         {
             if (_input.WasInventoryPressed) _input.IsBrowsing = !IsOpen;
             if (!IsOpen) return;

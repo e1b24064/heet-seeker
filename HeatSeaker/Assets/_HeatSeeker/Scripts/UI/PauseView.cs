@@ -1,4 +1,5 @@
 using System;
+using HeatSeeker.Audio;
 using HeatSeeker.Core;
 using HeatSeeker.Flow;
 using UnityEngine;
@@ -51,6 +52,7 @@ namespace HeatSeeker.UI
         [SerializeField] private Button _notesBack;
 
         private EventSystem _events;
+        private GameObject _selected;
 
         public event Action StartClicked;
         public event Action QuitClicked;
@@ -71,23 +73,23 @@ namespace HeatSeeker.UI
             _events = GetComponent<EventSystem>();
             SetUpInput();
 
-            _start.onClick.AddListener(() => StartClicked?.Invoke());
-            _titleNotes.onClick.AddListener(() => NotesClicked?.Invoke());
-            _titleSettings.onClick.AddListener(() => SettingsClicked?.Invoke());
-            _quit.onClick.AddListener(() => QuitClicked?.Invoke());
-            _continue.onClick.AddListener(() => ContinueClicked?.Invoke());
-            _notes.onClick.AddListener(() => NotesClicked?.Invoke());
-            _settings.onClick.AddListener(() => SettingsClicked?.Invoke());
-            _title.onClick.AddListener(() => TitleClicked?.Invoke());
-            _back.onClick.AddListener(() => BackClicked?.Invoke());
-            _cancel.onClick.AddListener(() => BackClicked?.Invoke());
-            _confirm.onClick.AddListener(() => ConfirmClicked?.Invoke());
+            Listen(_start, () => StartClicked?.Invoke());
+            Listen(_titleNotes, () => NotesClicked?.Invoke());
+            Listen(_titleSettings, () => SettingsClicked?.Invoke());
+            Listen(_quit, () => QuitClicked?.Invoke());
+            Listen(_continue, () => ContinueClicked?.Invoke());
+            Listen(_notes, () => NotesClicked?.Invoke());
+            Listen(_settings, () => SettingsClicked?.Invoke());
+            Listen(_title, () => TitleClicked?.Invoke());
+            Listen(_back, () => BackClicked?.Invoke());
+            Listen(_cancel, () => BackClicked?.Invoke());
+            Listen(_confirm, () => ConfirmClicked?.Invoke());
 
-            _notesBack.onClick.AddListener(() => BackClicked?.Invoke());
+            Listen(_notesBack, () => BackClicked?.Invoke());
             for (int i = 0; i < _noteButtons.Length; i++)
             {
                 int number = i;
-                _noteButtons[i].onClick.AddListener(() => NoteClicked?.Invoke(number));
+                Listen(_noteButtons[i], () => NoteClicked?.Invoke(number));
             }
 
             SetUpSlider(_volume, 0f, 1f, value => VolumeChanged?.Invoke(value));
@@ -111,6 +113,17 @@ namespace HeatSeeker.UI
             _events.SetSelectedGameObject(null);
             Selectable first = FirstOf(page);
             if (first != null) _events.SetSelectedGameObject(first.gameObject);
+            // 画面が開いた時の、初めの1つでは鳴らさない
+            _selected = _events.currentSelectedGameObject;
+        }
+
+        private void Update()
+        {
+            GameObject selected = _events.currentSelectedGameObject;
+            if (selected == _selected) return;
+
+            _selected = selected;
+            if (selected != null) SoundPlayer.Play(SoundNames.MenuMove);
         }
 
         /// <summary>つまみを今の設定に合わせる。</summary>
@@ -152,6 +165,15 @@ namespace HeatSeeker.UI
                 case PausePage.ConfirmTitle: return _cancel;
                 default: return null;
             }
+        }
+
+        private static void Listen(Button button, Action onClicked)
+        {
+            button.onClick.AddListener(() =>
+            {
+                SoundPlayer.Play(SoundNames.MenuSubmit);
+                onClicked();
+            });
         }
 
         private void SetUpInput()

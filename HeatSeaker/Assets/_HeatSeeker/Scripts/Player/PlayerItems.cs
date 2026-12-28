@@ -1,4 +1,5 @@
 using System;
+using HeatSeeker.Audio;
 using HeatSeeker.Fire;
 using HeatSeeker.Interaction;
 using HeatSeeker.Items;
@@ -58,7 +59,9 @@ namespace HeatSeeker.Player
 
         private void Select(int slot)
         {
+            ItemData before = Held;
             Inventory.Select(slot);
+            if (Held != before) SoundPlayer.Play(SoundNames.SwapItem);
             RefreshHand();
         }
 
@@ -67,6 +70,7 @@ namespace HeatSeeker.Player
         public void SelectNext(int step)
         {
             Inventory.SelectNext(step);
+            SoundPlayer.Play(SoundNames.SwapItem);
             RefreshHand();
         }
 
@@ -83,6 +87,7 @@ namespace HeatSeeker.Player
 
         public void PickUp(ItemData item, Vector3 position)
         {
+            SoundPlayer.PlayAt(ItemSounds.Of(item.Kind), position);
             ItemData released = Inventory.PickUp(item);
             if (released != null)
             {
@@ -111,6 +116,7 @@ namespace HeatSeeker.Player
             if (!PlacementFinder.TryFind(_eyes.position, _eyes.forward, _placeReach, out Vector3 point)) return;
 
             Instantiate(Inventory.Selected.Placed, point, FacingRotation());
+            SoundPlayer.PlayAt(ItemSounds.Of(Inventory.Selected.Kind), point);
             Consume();
         }
 

@@ -1,3 +1,4 @@
+using HeatSeeker.Audio;
 using UnityEngine;
 
 namespace HeatSeeker.Fire
@@ -17,7 +18,7 @@ namespace HeatSeeker.Fire
         private void Awake()
         {
             _light = GetComponent<Light>();
-            SetLit(false);
+            _light.enabled = false;
         }
 
         /// <summary>点いていれば消し、消えていれば点ける。</summary>
@@ -28,8 +29,11 @@ namespace HeatSeeker.Fire
 
         private void SetLit(bool isLit)
         {
+            if (IsLit == isLit) return;
+
             IsLit = isLit;
             _light.enabled = isLit;
+            SoundPlayer.Play(isLit ? SoundNames.LighterOn : SoundNames.LighterOff);
         }
 
         // コンポーネントを付けた時に、火の明かりの初期値を入れる（エディタだけで呼ばれる）

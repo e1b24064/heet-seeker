@@ -1,3 +1,4 @@
+using HeatSeeker.Audio;
 using HeatSeeker.Items;
 using HeatSeeker.Temperature;
 using UnityEngine;
@@ -18,6 +19,7 @@ namespace HeatSeeker.Player
         private PlayerMovement _movement;
         private PlayerTemperature _temperature;
         private float _elapsed;
+        private SoundLoop _drinking;
 
         /// <summary>今、飲めるか。</summary>
         public bool CanDrink => _items.IsHolding(ItemKind.WarmCan) && !_movement.IsRunning && !_temperature.IsFrozen;
@@ -27,12 +29,16 @@ namespace HeatSeeker.Player
             _items = GetComponent<PlayerItems>();
             _movement = GetComponent<PlayerMovement>();
             _temperature = GetComponent<PlayerTemperature>();
+            _drinking = SoundPlayer.CreateLoop(SoundNames.Drink, transform, isLoop: false);
+            // 飲みきった後の、ほっとする息まで聞かせる
+            _drinking.FadeOut = 1.2f;
         }
 
         /// <summary>飲み進める。押し続けている間、毎フレーム呼ぶ。</summary>
         public void Drink(float deltaTime)
         {
             _elapsed += deltaTime;
+            _drinking.Hold();
             if (_elapsed < _drinkSeconds) return;
 
             _elapsed = 0f;

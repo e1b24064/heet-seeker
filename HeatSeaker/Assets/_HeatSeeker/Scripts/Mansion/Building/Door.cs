@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HeatSeeker.Audio;
 using HeatSeeker.Core;
 using HeatSeeker.Interaction;
 using HeatSeeker.Items;
@@ -10,7 +11,7 @@ namespace HeatSeeker.Mansion
     /// <summary>
     /// 扉。Eで開け閉めする。凍っている間と、鍵がかかっている間は、PlayerもGuestも開けられない。
     /// </summary>
-    public sealed class Door : MonoBehaviour, IInteractable
+    public sealed class Door : MonoBehaviour, IInteractable, IRefusable
     {
         private static readonly List<Door> Active = new List<Door>();
 
@@ -66,11 +67,14 @@ namespace HeatSeeker.Mansion
                 // 鍵は使うとなくなり、枠が空く
                 hand.Consume();
                 _isUnlocked = true;
+                SoundPlayer.PlayAt(SoundNames.DoorUnlock, Center);
             }
 
-            if (IsOpen) Swing(0f, _swingSeconds);
+            if (IsOpen) Close();
             else Open(hand.Position, _swingSeconds);
         }
+
+        public void Refuse() => SoundPlayer.PlayAt(SoundNames.DoorLocked, Center);
 
         /// <summary>開ける人から離れる向きに開く。</summary>
         /// <param name="opener">開ける人の場所</param>
@@ -81,6 +85,13 @@ namespace HeatSeeker.Mansion
 
             bool isInFront = Vector3.Dot(opener - transform.position, transform.forward) > 0f;
             Swing(isInFront ? _openAngle : -_openAngle, seconds);
+            SoundPlayer.PlayAt(SoundNames.DoorOpen, Center);
+        }
+
+        private void Close()
+        {
+            Swing(0f, _swingSeconds);
+            SoundPlayer.PlayAt(SoundNames.DoorClose, Center);
         }
 
         private void Swing(float angle, float seconds)
