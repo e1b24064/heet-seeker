@@ -20,7 +20,7 @@ namespace HeatSeeker.Player
         [SerializeField, Range(0f, 1f), Tooltip("冷え始めの大きさ")] private float _chillyLevel = 0.25f;
 
         [Header("捕まっている間")]
-        [SerializeField, Range(0f, 1f), Tooltip("払った時に、うめく割合")] private float _moanChance = 0.3f;
+        [SerializeField, Tooltip("力む声を出してから、次に出せるまでの間隔（秒）")] private Vector2 _strainGap = new Vector2(1f, 1.7f);
 
         private PlayerMovement _movement;
         private PlayerChill _chill;
@@ -28,6 +28,7 @@ namespace HeatSeeker.Player
         private SoundLoop _tired;
         private RandomInterval _shiver;
         private bool _wasCaught;
+        private float _nextStrain;
 
         private void Awake()
         {
@@ -40,19 +41,30 @@ namespace HeatSeeker.Player
             _tired.FadeOut = 1.5f;
         }
 
+        private void OnEnable() => _capture.Swatted += Strain;
+
+        private void OnDisable() => _capture.Swatted -= Strain;
+
         private void Update()
         {
             bool isCaught = _capture.IsCaught;
-            if (isCaught && !_wasCaught) SoundPlayer.Play(SoundNames.Gasp);
+            if (isCaught && !_wasCaught) SoundPlayer.PlayInFront(SoundNames.Gasp);
             _wasCaught = isCaught;
-
-            if (_capture.HasPushed && Random.value < _moanChance) SoundPlayer.Play(SoundNames.Moan, Random.Range(0.6f, 1f));
 
             bool canBreathe = !isCaught && !_capture.IsFrozen;
             float tired = canBreathe ? Mathf.InverseLerp(_tiredRatio, 0f, _movement.StaminaRatio) : 0f;
             _tired.Level = tired;
             // 息切れと震える息が重なると、2人いるように聞こえる
             if (canBreathe && tired <= 0f) Shiver();
+        }
+
+        // 払うたびに声を出すと、連打した時に間が抜けて聞こえる。払った時に、間を空けて力む
+        private void Strain()
+        {
+            if (Time.time < _nextStrain) return;
+
+            _nextStrain = Time.time + Random.Range(_strainGap.x, _strainGap.y);
+            SoundPlayer.Play(SoundNames.Moan, Random.Range(0.8f, 1f));
         }
 
         private void Shiver()

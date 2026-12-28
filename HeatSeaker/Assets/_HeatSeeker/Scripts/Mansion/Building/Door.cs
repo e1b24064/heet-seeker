@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using HeatSeeker.Audio;
 using HeatSeeker.Core;
@@ -22,8 +23,10 @@ namespace HeatSeeker.Mansion
         [SerializeField, Tooltip("開けられない間、Guestの道を塞ぐ")] private NavMeshObstacle _blocker;
         [SerializeField, Range(10f, 120f)] private float _openAngle = 95f;
         [SerializeField, Min(0.05f), Tooltip("開け閉めにかかる秒数")] private float _swingSeconds = 0.7f;
+        [SerializeField, Min(0f), Tooltip("鍵を回し始めてから、開くまでの秒数。鍵の音が鳴り終わる長さにする")] private float _unlockSeconds = 1.1f;
 
         private bool _isUnlocked;
+        private bool _isUnlocking;
         private float _angle;
         private float _targetAngle;
         private float _degreesPerSecond;
@@ -51,11 +54,12 @@ namespace HeatSeeker.Mansion
 
         private void OnDisable() => Active.Remove(this);
 
-        public bool CanInteract(IHand hand) => !IsFrozen && (!IsLocked || hand.Held == _key);
+        public bool CanInteract(IHand hand) => !IsFrozen && !_isUnlocking && (!IsLocked || hand.Held == _key);
 
         public string GetTextKey(IHand hand)
         {
             if (IsFrozen) return TextKeys.Frozen;
+            if (_isUnlocking) return null;
             if (IsLocked) return CanInteract(hand) ? TextKeys.Unlock : TextKeys.Locked;
             return IsOpen ? TextKeys.CloseDoor : TextKeys.OpenDoor;
         }
@@ -66,15 +70,29 @@ namespace HeatSeeker.Mansion
             {
                 // 鍵は使うとなくなり、枠が空く
                 hand.Consume();
-                _isUnlocked = true;
-                SoundPlayer.PlayAt(SoundNames.DoorUnlock, Center);
+                StartCoroutine(Unlock(hand.Position));
+                return;
             }
 
             if (IsOpen) Close();
             else Open(hand.Position, _swingSeconds);
         }
 
-        public void Refuse() => SoundPlayer.PlayAt(SoundNames.DoorLocked, Center);
+        // 回している間は、まだ開かない。追われている時に、待つ怖さを作る
+        private IEnumerator Unlock(Vector3 opener)
+        {
+            _isUnlocking = true;
+            SoundPlayer.PlayAt(SoundNames.DoorUnlock, Center);
+            yield return new WaitForSeconds(_unlockSeconds);
+            _isUnlocking = false;
+            _isUnlocked = true;
+            Open(opener, _swingSeconds);
+        }
+
+        public void Refuse()
+        {
+            if (!_isUnlocking) SoundPlayer.PlayAt(SoundNames.DoorLocked, Center);
+        }
 
         /// <summary>開ける人から離れる向きに開く。</summary>
         /// <param name="opener">開ける人の場所</param>

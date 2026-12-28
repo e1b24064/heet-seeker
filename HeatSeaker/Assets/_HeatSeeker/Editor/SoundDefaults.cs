@@ -49,8 +49,8 @@ namespace HeatSeeker.Editor
 
                 case SoundNames.BreathAfterRun: return New(name, SoundKind.Body, 0.5f);
                 case SoundNames.ColdBreath: return New(name, SoundKind.Body, 0.6f, 0.04f);
-                case SoundNames.Gasp: return New(name, SoundKind.Body, 0.6f, 0.03f);
-                case SoundNames.Moan: return New(name, SoundKind.Body, 0.5f, 0.05f);
+                case SoundNames.Gasp: return New(name, SoundKind.Body, 1f, 0.03f);
+                case SoundNames.Moan: return New(name, SoundKind.Body, 1f, 0.04f);
                 case SoundNames.Heartbeat: return New(name, SoundKind.Body, 0.9f);
 
                 case SoundNames.GuestJaw: return New(name, SoundKind.Guest, 1f, 0.08f, 16f);

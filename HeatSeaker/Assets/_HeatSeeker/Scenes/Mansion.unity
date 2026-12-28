@@ -661,6 +661,18 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a4b14c30e15c0544daae89d220a5f9f6, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.07
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a4b14c30e15c0544daae89d220a5f9f6, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.07
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a4b14c30e15c0544daae89d220a5f9f6, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.07
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a4b14c30e15c0544daae89d220a5f9f6, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -1127,7 +1139,7 @@ MonoBehaviour:
   _chillyGap: {x: 7, y: 12}
   _freezingGap: {x: 2.2, y: 3.5}
   _chillyLevel: 0.25
-  _moanChance: 0.3
+  _strainGap: {x: 0.7, y: 1.2}
 --- !u!114 &437575717
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1937,7 +1949,7 @@ Transform:
   m_GameObject: {fileID: 963194225}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.6, z: 0}
+  m_LocalPosition: {x: 0, y: 1.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

@@ -77,8 +77,6 @@ MonoBehaviour:
   - _name: Amb_Garage_Shutter
     _kind: 0
     _clips:
-    - {fileID: 8300000, guid: f4494ee6ea4e5b84db13c002ad7a1f71, type: 3}
-    - {fileID: 8300000, guid: de0ac69562b9d5545a9a6306ff792310, type: 3}
     - {fileID: 8300000, guid: 9a90f68e91dbb7540808fa0a00bce2c8, type: 3}
     _volume: 0.5
     _pitchRange: 0.05
@@ -115,9 +113,7 @@ MonoBehaviour:
   - _name: Lighter_On
     _kind: 1
     _clips:
-    - {fileID: 8300000, guid: c0bf1282c82554a4b90b47df828a9fcd, type: 3}
     - {fileID: 8300000, guid: 5f3540f9850a94a438eb742c084fced6, type: 3}
-    - {fileID: 8300000, guid: a9700c9879ded774dbb622759359a9e9, type: 3}
     _volume: 0.6
     _pitchRange: 0.03
     _farDistance: 0
@@ -169,6 +165,10 @@ MonoBehaviour:
     _kind: 4
     _clips:
     - {fileID: 8300000, guid: d02eceee7d4029647a6e4262107d0fd0, type: 3}
+    - {fileID: 8300000, guid: f524589c5cf72514f9e9918a78c81b1d, type: 3}
+    - {fileID: 8300000, guid: 8a0a00f54bc3ea04e87afd764353131f, type: 3}
+    - {fileID: 8300000, guid: 8907b6c1d21823e4d9245b65fb401004, type: 3}
+    - {fileID: 8300000, guid: a3a6832df47d5ec408ff1f76c0f1923c, type: 3}
     _volume: 0.8
     _pitchRange: 0
     _farDistance: 0
@@ -448,7 +448,7 @@ MonoBehaviour:
     _kind: 3
     _clips:
     - {fileID: 8300000, guid: 01e172abcca43ca428cac997d4c2af32, type: 3}
-    _volume: 0.6
+    _volume: 1
     _pitchRange: 0.03
     _farDistance: 0
   - _name: Step_Carpet
@@ -567,3 +567,22 @@ MonoBehaviour:
     _volume: 0.8
     _pitchRange: 0
     _farDistance: 30
+  - _name: Snowcat_Ready
+    _kind: 1
+    _clips:
+    - {fileID: 8300000, guid: 02ad576465a434644a82115b7fb9e79e, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 45
+  - _name: Player_Moan
+    _kind: 3
+    _clips:
+    - {fileID: 8300000, guid: 0ef84fe10ef89de47b0f6df5d60d56d3, type: 3}
+    - {fileID: 8300000, guid: 8fe69c124dfa6fc44ac453868fd1fc5a, type: 3}
+    - {fileID: 8300000, guid: c38e640655f592041a85d455c3ed98a4, type: 3}
+    - {fileID: 8300000, guid: a404da7f9d5378e44b9503d437470488, type: 3}
+    - {fileID: 8300000, guid: fad6cc93b7116b84f836a7f5ad6ea460, type: 3}
+    - {fileID: 8300000, guid: 4bd4716c14638a643b327c2743349168, type: 3}
+    _volume: 1
+    _pitchRange: 0.04
+    _farDistance: 0

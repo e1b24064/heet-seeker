@@ -15,6 +15,8 @@ namespace HeatSeeker.Audio
         private const int OneShotCount = 20;
         private const int ScreenCount = 3;
         private const float NearDistance = 1.2f;
+        private const float BehindVolume = 0.6f;
+        private const float ReturnSeconds = 0.3f;
 
         private static SoundPlayer _current;
         private static float _muffling;
@@ -22,6 +24,7 @@ namespace HeatSeeker.Audio
         private readonly List<SoundSource> _oneShots = new List<SoundSource>();
         private readonly List<SoundSource> _screens = new List<SoundSource>();
         private SoundCatalog _catalog;
+        private SoundSource _front;
 
         /// <summary>周りの音のこもり具合。0で普通、1で一番こもる。</summary>
         public static float Muffling
@@ -71,6 +74,13 @@ namespace HeatSeeker.Audio
         /// <param name="level">一覧の大きさに掛ける倍率。0〜1</param>
         public static void Play(string soundName, float level = 1f) => PlayAt(soundName, Vector3.zero, level, isPlaced: false);
 
+        /// <summary>1回鳴らし、鳴り終わるまで、1回だけ鳴る他の音を下げる。埋もれると困る声に使う。</summary>
+        public static void PlayInFront(string soundName)
+        {
+            SoundSource source = PlayAt(soundName, Vector3.zero, 1f, isPlaced: false);
+            if (source != null) _current._front = source;
+        }
+
         /// <summary>その場所から、1回鳴らす。</summary>
         public static void PlayAt(string soundName, Vector3 position, float level = 1f) =>
             PlayAt(soundName, position, level, isPlaced: true);
@@ -94,16 +104,26 @@ namespace HeatSeeker.Audio
         /// <summary>種類の音量まで掛けた大きさ。</summary>
         public static float VolumeOf(Sound sound) => _current == null ? 0f : _current._catalog.VolumeOf(sound);
 
-        private static void PlayAt(string soundName, Vector3 position, float level, bool isPlaced)
+        private static SoundSource PlayAt(string soundName, Vector3 position, float level, bool isPlaced)
         {
             Sound sound = Find(soundName);
-            if (sound == null) return;
+            if (sound == null) return null;
 
             // 画面の音は、ポーズ中と真っ暗な間も鳴る。止まっている音の席を取らないよう、分けておく
             bool isScreen = sound.Kind == SoundKind.Screen;
             SoundSource source = PickSource(isScreen ? _current._screens : _current._oneShots);
             source.transform.position = position;
             source.Play(sound, level, isPlaced);
+            return source;
+        }
+
+        /// <summary>前に出した音がある間、他の音に掛ける大きさ。終わりぎわに、滑らかに元へ戻る。</summary>
+        internal static float VolumeBehind(SoundSource source)
+        {
+            if (_current == null || _current._front == null || _current._front == source) return 1f;
+
+            float left = _current._front.EndTime - Time.time;
+            return Mathf.Lerp(1f, BehindVolume, left / ReturnSeconds);
         }
 
         // 空いている物がなければ、一番早く鳴り終わる物を使う

@@ -1,3 +1,4 @@
+using System;
 using HeatSeeker.Core;
 using HeatSeeker.Temperature;
 using UnityEngine;
@@ -52,6 +53,9 @@ namespace HeatSeeker.Player
         private float _pressure;
         private float _lean;
         private float _weight;
+
+        /// <summary>払いが届いた時。飛びつかれている間や、力尽きた後に押しても起きない。</summary>
+        public event Action Swatted;
 
         /// <summary>捕まっているか。</summary>
         public bool IsCaught { get; private set; }
@@ -123,7 +127,11 @@ namespace HeatSeeker.Player
 
         /// <summary>手で払って、体ごとひねる。</summary>
         /// <param name="side">1で右、-1で左へひねる</param>
-        public void Swing(float side) => _swing.Kick(side);
+        public void Swing(float side)
+        {
+            _swing.Kick(side);
+            Swatted?.Invoke();
+        }
 
         /// <summary>ぶつかられて、頭が後ろへ跳ねる。</summary>
         public void Recoil(float strength) => _recoil.Kick(strength);

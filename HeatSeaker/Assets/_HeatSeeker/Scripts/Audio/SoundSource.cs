@@ -12,6 +12,8 @@ namespace HeatSeeker.Audio
         private AudioLowPassFilter _filter;
         private bool _isMuffled;
         private float _muffling = -1f;
+        private float _playedVolume;
+        private bool _isScreen;
 
         /// <summary>もとの音源。大きさや始める時刻を、自分で動かしたい時に使う。</summary>
         public AudioSource Audio => _source;
@@ -62,9 +64,11 @@ namespace HeatSeeker.Audio
             _source.clip = clip;
             _source.loop = false;
             _source.pitch = pitch;
-            _source.volume = SoundPlayer.VolumeOf(sound) * level * (sound.Kind == SoundKind.Screen ? SoundPlayer.ScreenVolume : 1f);
-            _source.Play();
+            _isScreen = sound.Kind == SoundKind.Screen;
+            _playedVolume = SoundPlayer.VolumeOf(sound) * level * (_isScreen ? SoundPlayer.ScreenVolume : 1f);
             EndTime = Time.time + clip.length / pitch;
+            StepBack();
+            _source.Play();
         }
 
         public void Stop()
@@ -73,7 +77,14 @@ namespace HeatSeeker.Audio
             EndTime = float.NegativeInfinity;
         }
 
-        private void LateUpdate() => Muffle();
+        private void LateUpdate()
+        {
+            Muffle();
+            if (Time.time < EndTime) StepBack();
+        }
+
+        // 前に出したい音がある間は、後ろに下がる。画面の音はポーズ中も鳴るので、下げない
+        private void StepBack() => _source.volume = _playedVolume * (_isScreen ? 1f : SoundPlayer.VolumeBehind(this));
 
         private void Muffle()
         {

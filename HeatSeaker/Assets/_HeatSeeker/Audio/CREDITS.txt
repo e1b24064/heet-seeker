@@ -1,0 +1,294 @@
+﻿HEAT SEEKER 音のクレジット
+ゲームに入っている音の出どころと、クレジットに載せる文です。
+
+============================================================
+1. 表記の決まり
+============================================================
+
+[必ず載せる]
+- Pocket TTS（Kyutai）：The Guestの声。CC BY 4.0なので、作者、ライセンス、
+  手を加えたことの3つを書く
+
+[載せなくてもよい（載せると親切）]
+- 効果音ラボ：表記は任意
+- Pixabay：表記は任意
+- Kenney：CC0（権利を放棄した素材）
+- Freesound：使ったのはCC0の音だけ
+
+[配り方の注意]
+- 効果音ラボとPixabayの音は、音のファイルだけで配ってはいけない。
+  Audio/Licensed に入れて、Gitに入れないようにしている
+
+============================================================
+2. クレジット画面にそのまま貼る文
+============================================================
+
+SOUND
+
+Voice of The Guest
+Generated with Pocket TTS by Kyutai, from the developer's own voice.
+Pitch, speed, breath and tremble were modified.
+Licensed under CC BY 4.0
+https://huggingface.co/kyutai/pocket-tts
+https://creativecommons.org/licenses/by/4.0/
+
+Voice of Daniel
+Recorded by the developer
+
+Sound Effects
+Sound Effect Lab (soundeffect-lab.info)
+dragon-studio / Pixabay (pixabay.com)
+Kenney (kenney.nl)
+
+Freesound (freesound.org), CC0
+Adam_N, Bratok999, cidchili, edhutschek,
+Everard, fastson, Filipe Chagas, ibirdfilm,
+JL_barrett, kingsrow, klangfabrik, l3ardoc,
+laribum, lovretta, ludde44, lwdickens,
+mlsulli, morosopher, Mydo1, odditonic,
+ReadeOnly, RutgerMuller, Ryding, SGAK,
+stijnjobse, tec studios, timgormly, toiletrolltube,
+tompallant, UncleSigmund, Vurca
+
+============================================================
+3. 音ごとの出どころ
+============================================================
+どの音も、高さや長さを変えたり、重ねたりしています。
+
+[敵（The Guest）]
+Guest_Grab_*, Guest_Search_*, Guest_Spot_*, Guest_Wander_*, Guest_Warm_*
+    Guestのセリフ：Pocket TTS（制作者本人の声をもとに生成）
+Guest_Jaw_1〜5
+    顎が鳴る音：プログラムで合成
+Tension_*
+    見つかった時と、追われている時の音：プログラムで合成
+Grab_Lunge, Grab_Scare, Grab_Stick, Grab_Suction, Grab_Rip, Grab_Gulp_1〜3
+    捕まった時の音：プログラムで合成
+Grab_Swat, Grab_Swat_2〜5
+    手で払う音：制作者本人の録音 ＋ Kenney ＋ プログラムで合成
+
+[主人公]
+Player_Gasp_2
+    掴まれた時の声：制作者本人の録音
+Player_Moan_1〜6
+    払う時の声：制作者本人の録音
+Heartbeat
+    心臓の音：プログラムで合成
+Player_Breath_Cold_1〜4
+    凍えた時の息：Freesound（Adam_N）
+Player_Breath_Run
+    走った後の息：Freesound（UncleSigmund）
+Player_Crouch_1〜2
+    しゃがむ音：Kenney
+Step_Wood_Walk_3
+    木の床の足音（歩き）：Kenney ＋ Freesound（Mydo1, RutgerMuller）
+Step_Wood_Run_1
+    木の床の足音（走り）：Kenney ＋ Freesound（RutgerMuller）
+Step_Concrete_4〜6
+    ガレージの足音：Kenney ＋ Freesound（RutgerMuller）
+Step_Carpet_6
+    絨毯の足音：Kenney ＋ Freesound（mlsulli）
+Step_Snow_Walk
+    雪の足音（歩き）：Freesound（lwdickens）
+Step_Snow_Run
+    雪の足音（走り）：Freesound（lwdickens）
+
+[館とガレージ]
+Amb_Mansion_Wind
+    館の中の風：効果音ラボ「吹雪」
+Amb_Garage_Blizzard
+    ガレージに吹き込む吹雪：効果音ラボ「風が吹く4」
+Amb_Window
+    窓の外の吹雪：効果音ラボ「吹雪」 ＋ プログラムで合成
+Amb_Outside_Blizzard
+    館の外の吹雪：効果音ラボ「吹雪」
+Amb_Creak_1〜3
+    館の軋み：Pixabay「floorboard creak 02」
+Amb_Creak_4〜6
+    館の軋み：Freesound（Filipe Chagas, stijnjobse, morosopher）
+Amb_Distant_3〜4
+    遠くの物音：Freesound（Ryding, tec studios, Mydo1, tompallant）
+Amb_Garage_Shutter_3
+    壊れたシャッター：プログラムで合成
+Door_Open_3
+    扉を開ける：Kenney ＋ Freesound（Filipe Chagas, Bratok999, morosopher）
+Door_Close
+    扉を閉める：Kenney
+Door_Locked
+    鍵のかかった扉：Kenney ＋ Freesound（tompallant）
+Door_Unlock
+    鍵を開ける：Kenney ＋ Freesound（tompallant）
+Ice_Melt
+    氷が溶ける：Freesound（l3ardoc, laribum） ＋ プログラムで合成
+
+[火]
+Fire_Burn
+    暖炉が燃える：Freesound（Everard, Adam_N, kingsrow, Vurca） ＋ プログラムで合成
+Fire_Ignite
+    暖炉に火が点く：Freesound（Adam_N） ＋ プログラムで合成
+Fire_Out
+    暖炉が消える：プログラムで合成
+Lighter_On_2
+    ライターを点ける：Kenney ＋ プログラムで合成
+Lighter_Off_1〜2
+    ライターを消す：Kenney
+
+[アイテムと除雪車]
+Item_Metal_2
+    金属の物：Kenney
+Item_Wood_1〜2
+    薪：Kenney ＋ Freesound（RutgerMuller）
+Item_Can_2
+    缶：Kenney ＋ Freesound（edhutschek）
+Item_Bottle_2
+    不凍液：Kenney ＋ Freesound（Adam_N）
+Item_Rubber_2
+    駆動ベルト：Kenney
+Item_Swap_1
+    持ち替える：Kenney
+Item_Drink
+    缶コーヒーを飲む：Freesound（SGAK, timgormly, odditonic）
+Note_Open
+    メモを拾う：Kenney
+Note_Close
+    メモを閉じる：Kenney
+Snowcat_Install_1〜2
+    部品を付ける：Kenney
+Snowcat_Start
+    エンジンをかける：Kenney ＋ Freesound（ibirdfilm, ReadeOnly）
+Snowcat_Idle
+    暖機：Freesound（fastson）
+Snowcat_Ready
+    エンジンを吹かす：Freesound（ibirdfilm, lovretta）
+Snowcat_Depart
+    走り出す：Freesound（fastson, lwdickens）
+
+[導入と画面]
+Intro_Car
+    車の中：Freesound（fastson） ＋ プログラムで合成
+Intro_CarLeave
+    車が去る：Kenney ＋ Freesound（toiletrolltube, fastson） ＋ プログラムで合成
+Intro_FrontDoor
+    玄関の扉：Kenney ＋ Freesound（tec studios, toiletrolltube）
+Intro_Switch_1〜2
+    電気のスイッチ：Kenney ＋ Freesound（JL_barrett）
+Intro_Smoke_Light
+    たばこに火を点ける：Kenney ＋ Freesound（kingsrow, UncleSigmund） ＋ プログラムで合成
+Intro_Smoke_Exhale
+    煙を吐く：Freesound（cidchili）
+Intro_FirstSight
+    最初にGuestを見た時：プログラムで合成
+Title_Loop
+    タイトルの曲：Freesound（klangfabrik, toiletrolltube） ＋ プログラムで合成
+Ending_Music
+    エンディングの曲：プログラムで合成
+UI_GameOver
+    GAME OVER：Freesound（tompallant, toiletrolltube） ＋ プログラムで合成
+UI_Move
+    項目を選ぶ：Freesound（ludde44）
+UI_Submit
+    決定する：Kenney
+UI_Hand_1〜2
+    手のメニュー：Kenney
+
+============================================================
+4. 素材のページ
+============================================================
+
+効果音ラボ
+    「吹雪」「風が吹く4」
+    https://soundeffect-lab.info/
+    規約 https://soundeffect-lab.info/agreement/
+
+Pixabay
+    dragon-studio「floorboard creak 02」（ID 499644）
+    https://pixabay.com/
+    規約 https://pixabay.com/service/license-summary/
+
+Kenney
+    「RPG Audio」（CC0）
+    https://kenney.nl/assets/rpg-audio
+
+Freesound（すべてCC0。音はESC-50というデータ集から取り出した）
+    https://github.com/karolpiczak/ESC-50
+
+    Adam_N「Breathing_scared.wav」
+        https://freesound.org/people/Adam_N/sounds/166125/
+    Adam_N「Fire.wav」
+        https://freesound.org/people/Adam_N/sounds/164661/
+    Adam_N「Water splash 3.wav」
+        https://freesound.org/people/Adam_N/sounds/164592/
+    Adam_N「Water splash 1.wav」
+        https://freesound.org/people/Adam_N/sounds/164594/
+    Bratok999「creaking door.wav」
+        https://freesound.org/people/Bratok999/sounds/173568/
+    cidchili「Breath human Sci2.wav」
+        https://freesound.org/people/cidchili/sounds/54962/
+    edhutschek「Open a can」
+        https://freesound.org/people/edhutschek/sounds/215635/
+    Everard「Foc.WAV」
+        https://freesound.org/people/Everard/sounds/17808/
+    fastson「Diesel-drive.wav」
+        https://freesound.org/people/fastson/sounds/243783/
+    fastson「Diesel-drive2.wav」
+        https://freesound.org/people/fastson/sounds/243773/
+    Filipe Chagas「Dock,Wood,Creak,Water,Laping.wav」
+        https://freesound.org/people/Filipe%20Chagas/sounds/91912/
+    ibirdfilm「Diesel Truck Idling Front.wav」
+        https://freesound.org/people/ibirdfilm/sounds/128160/
+    JL_barrett「003_click.wav」
+        https://freesound.org/people/JL_barrett/sounds/152964/
+    kingsrow「Fire Crackling 01.wav」
+        https://freesound.org/people/kingsrow/sounds/181563/
+    kingsrow「Fire Crackling 02.mp3」
+        https://freesound.org/people/kingsrow/sounds/182368/
+    kingsrow「Fire Crackling 01.mp3」
+        https://freesound.org/people/kingsrow/sounds/182369/
+    klangfabrik「winter wind 01a.aiff」
+        https://freesound.org/people/klangfabrik/sounds/117504/
+    l3ardoc「Water droplets」
+        https://freesound.org/people/l3ardoc/sounds/212604/
+    laribum「burning-fire-steam.wav」
+        https://freesound.org/people/laribum/sounds/213802/
+    lovretta「Renault 19 underhood acceleration」
+        https://freesound.org/people/lovretta/sounds/141240/
+    ludde44「Mouseclick」
+        https://freesound.org/people/ludde44/sounds/170312/
+    lwdickens「footsteps crunchy ice.wav」
+        https://freesound.org/people/lwdickens/sounds/263491/
+    lwdickens「footsteps wet snow.wav」
+        https://freesound.org/people/lwdickens/sounds/263501/
+    mlsulli「Footsteps_Carpet.wav」
+        https://freesound.org/people/mlsulli/sounds/234855/
+    morosopher「Creaking pier」
+        https://freesound.org/people/morosopher/sounds/191497/
+    Mydo1「footsteps on wood」
+        https://freesound.org/people/Mydo1/sounds/198962/
+    odditonic「Sip of coffee, swallow then "ah"」
+        https://freesound.org/people/odditonic/sounds/194808/
+    ReadeOnly「engine2_up.wav」
+        https://freesound.org/people/ReadeOnly/sounds/186962/
+    RutgerMuller「Footsteps Wooden Stairs Squeaking 1.wav」
+        https://freesound.org/people/RutgerMuller/sounds/51149/
+    RutgerMuller「Footsteps in Factory Hall on Wood and Concrete.wav」
+        https://freesound.org/people/RutgerMuller/sounds/155858/
+    RutgerMuller「Wood_Knocks_2.aif」
+        https://freesound.org/people/RutgerMuller/sounds/103999/
+    Ryding「Knakande dörr.wav」
+        https://freesound.org/people/Ryding/sounds/94355/
+    SGAK「gulps.wav」
+        https://freesound.org/people/SGAK/sounds/87565/
+    stijnjobse「kast_extreem_kraken.mp3」
+        https://freesound.org/people/stijnjobse/sounds/103401/
+    tec studios「CrDr_007.wav」
+        https://freesound.org/people/tec%20studios/sounds/107122/
+    timgormly「Soda Can Open.aif」
+        https://freesound.org/people/timgormly/sounds/144031/
+    toiletrolltube「111224_04 wind.WAV」
+        https://freesound.org/people/toiletrolltube/sounds/179496/
+    tompallant「Window_Knocking_Door_Interior-perspective_Exterior_Bang_Aggressive.wav」
+        https://freesound.org/people/tompallant/sounds/261068/
+    UncleSigmund「breath.wav」
+        https://freesound.org/people/UncleSigmund/sounds/30709/
+    Vurca「Burning Fire」
+        https://freesound.org/people/Vurca/sounds/189212/

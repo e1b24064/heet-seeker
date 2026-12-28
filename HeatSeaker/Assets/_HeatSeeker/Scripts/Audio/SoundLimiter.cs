@@ -6,7 +6,7 @@ namespace HeatSeeker.Audio
     [RequireComponent(typeof(AudioListener))]
     public sealed class SoundLimiter : MonoBehaviour
     {
-        private readonly Limiter _limiter = new Limiter(ceiling: 0.95f, releaseSeconds: 0.35f);
+        private readonly Limiter _limiter = new Limiter(ceiling: 0.9f, releaseSeconds: 0.25f, lookAheadSeconds: 0.008f);
         private int _sampleRate;
 
         // 音の計算は別の流れで動き、そこからはUnityの設定を読めないので、先に読んでおく
