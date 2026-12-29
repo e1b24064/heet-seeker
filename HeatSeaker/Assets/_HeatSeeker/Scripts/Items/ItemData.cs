@@ -25,6 +25,7 @@ namespace HeatSeeker.Items
         [SerializeField] private Vector3 _holdAngles;
 
         [NonSerialized] private string _nameKey;
+        [NonSerialized] private string _aboutKey;
 
         public ItemKind Kind => _kind;
 
@@ -36,6 +37,16 @@ namespace HeatSeeker.Items
                 // 毎フレーム読まれるので、文字のつなぎ合わせは1回で済ませる
                 if (_nameKey == null) _nameKey = TextKeys.ItemPrefix + name;
                 return _nameKey;
+            }
+        }
+
+        /// <summary>説明の文章を探すための名前。</summary>
+        public string AboutKey
+        {
+            get
+            {
+                if (_aboutKey == null) _aboutKey = NameKey + TextKeys.AboutSuffix;
+                return _aboutKey;
             }
         }
 

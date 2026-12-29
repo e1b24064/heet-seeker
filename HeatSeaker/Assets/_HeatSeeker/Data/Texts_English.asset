@@ -185,3 +185,29 @@ MonoBehaviour:
     Text: Light Switch
   - Key: ending.clearTime
     Text: Clear Time  {0}
+  - Key: door.wontOpen
+    Text: Won't Open
+  - Key: item.Lighter.about
+    Text: Lets me see. Lets me be seen.
+  - Key: item.Firewood.about
+    Text: Burns for a while in a fireplace.
+  - Key: item.Key.about
+    Text: Fits a locked door somewhere in here.
+  - Key: item.Battery.about
+    Text: For the snowcat. It still has a charge.
+  - Key: item.GlowPlug.about
+    Text: For the snowcat. Warms up a cold engine.
+  - Key: item.Antifreeze.about
+    Text: For the snowcat. Do not drink.
+  - Key: item.DriveBelt.about
+    Text: For the snowcat. Worn, but in one piece.
+  - Key: item.FrozenCan.about
+    Text: Frozen solid. A fire would thaw it.
+  - Key: item.WarmCan.about
+    Text: Still hot. It would warm me right up.
+  - Key: inventory.switch
+    Text: Switch
+  - Key: inventory.close
+    Text: Close
+  - Key: inventory.bodyHeat
+    Text: BODY HEAT

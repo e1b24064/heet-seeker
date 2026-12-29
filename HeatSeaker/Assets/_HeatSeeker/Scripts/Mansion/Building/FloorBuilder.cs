@@ -219,9 +219,12 @@ namespace HeatSeeker.Mansion
             return snowcat;
         }
 
-        /// <summary>玄関ホールに、割れた懐中電灯と、反応しない電気のスイッチを置く。</summary>
+        /// <summary>玄関ホールに、入ってきた扉と、割れた懐中電灯と、反応しない電気のスイッチを置く。</summary>
         public void PlaceEntrance()
         {
+            Transform frontDoor = Object.Instantiate(_parts.FrontDoor, _parent).transform;
+            frontDoor.localPosition = ToPoint(EntranceLayout.FrontDoorPoint(_plan)) + Vector3.forward * (WallThickness / 2f);
+
             Transform flashlight = Object.Instantiate(_parts.Flashlight, _parent).transform;
             flashlight.localPosition = ToPoint(EntranceLayout.FlashlightPoint(_plan));
             flashlight.localRotation = Quaternion.Euler(0f, 205f, 0f);

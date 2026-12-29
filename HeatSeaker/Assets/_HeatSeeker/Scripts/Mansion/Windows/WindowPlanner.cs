@@ -112,7 +112,7 @@ namespace HeatSeeker.Mansion
 
         private bool IsCorridor(int x, int y) => _floor.SpaceAt(new Vector2Int(x, y)) == RoomKind.Corridor;
 
-        /// <summary>館の外に面していて、扉も暖炉もない壁。</summary>
+        /// <summary>館の外に面していて、扉も暖炉もない壁。玄関の扉のある所も除く。</summary>
         private List<PlacedWindow> FindSpots(RoomKind space)
         {
             if (WithoutWindows.Contains(space) || RoomCatalog.IsStairs(space)) return new List<PlacedWindow>();
@@ -123,7 +123,7 @@ namespace HeatSeeker.Mansion
                     from outside in Cells.Neighbours(cell)
                     where _floor.SpaceAt(outside) == RoomKind.None
                     let window = new PlacedWindow(space, cell, outside, space == RoomKind.SunRoom, isBroken: false)
-                    where !doors.Contains(window.Edge) && !IsBehindFireplace(window)
+                    where !doors.Contains(window.Edge) && !IsBehindFireplace(window) && !EntranceLayout.HitsFrontDoor(_floor, window)
                     select window).ToList();
         }
 

@@ -22,7 +22,14 @@ namespace HeatSeeker.Editor
         private const string HandName = "MenuHand";
         private const string CanvasName = "Inventory";
 
-        private static readonly Color Faint = new Color(0.55f, 0.57f, 0.6f);
+        // 画面の真ん中から測った、線の高さと、左右の端までの長さ
+        private const float LineHeight = -230f;
+        private const float Side = 740f;
+        private const float HeatCenter = 550f;
+        private const float HeatWidth = 380f;
+
+        private static readonly Color Faint = new Color(0.46f, 0.48f, 0.51f);
+        private static readonly Color LineColor = new Color(0.35f, 0.37f, 0.4f);
 
         [MenuItem("HeatSeeker/手のメニューを付ける")]
         private static void Create()
@@ -44,8 +51,9 @@ namespace HeatSeeker.Editor
             if (browsing == null) browsing = player.AddComponent<PlayerBrowsing>();
 
             MenuHand hand = PlaceHand(held.transform.parent, lighter, player.GetComponent<PlayerChill>());
-            InventoryPresenter presenter = BuildCanvas(HudMenu.LoadOrCreateTexts());
+            InventoryPresenter presenter = BuildCanvas(HudMenu.LoadOrCreateTexts(), player.GetComponent<PlayerTemperature>());
             UiParts.Assign(presenter, "_hand", hand);
+            UiParts.Assign(presenter, "_stage", PlaceStage(held.transform.parent.gameObject, presenter.GetComponent<Canvas>()));
             UiParts.Assign(presenter, "_browsing", browsing);
             UiParts.Assign(presenter, "_items", items);
             UiParts.Assign(presenter, "_temperature", player.GetComponent<PlayerTemperature>());
@@ -56,6 +64,14 @@ namespace HeatSeeker.Editor
             Debug.Log("手のメニューを付けた。再生して、Tabで開く");
         }
 
+        private static InventoryStage PlaceStage(GameObject camera, Canvas menu)
+        {
+            var stage = camera.GetComponent<InventoryStage>();
+            if (stage == null) stage = camera.AddComponent<InventoryStage>();
+            UiParts.Assign(stage, "_menu", menu);
+            return stage;
+        }
+
         private static MenuHand PlaceHand(Transform eyes, Lighter lighter, PlayerChill chill)
         {
             Transform old = eyes.Find(HandName);
@@ -63,8 +79,9 @@ namespace HeatSeeker.Editor
 
             var placed = (GameObject)PrefabUtility.InstantiatePrefab(LoadOrCreateHand(), eyes);
             placed.name = HandName;
-            // 画面の下の真ん中。手のひらが見えるように、指先を上げる
-            placed.transform.localPosition = new Vector3(0.01f, -0.085f, 0.27f);
+            foreach (Transform part in placed.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = InventoryStage.HandLayer;
+            // 画面の真ん中。手首は下の線に隠れて、線の向こうから出てくるように見える。手のひらが見えるように、指先を上げる
+            placed.transform.localPosition = new Vector3(0f, -0.024f, 0.27f);
             placed.transform.localRotation = Quaternion.Euler(-42f, -10f, 4f);
 
             // 冷えた時の震え方は、普段の手とそろえる
@@ -102,7 +119,7 @@ namespace HeatSeeker.Editor
             lamp.renderMode = LightRenderMode.ForcePixel;
         }
 
-        private static InventoryPresenter BuildCanvas(TextTable texts)
+        private static InventoryPresenter BuildCanvas(TextTable texts, PlayerTemperature temperature)
         {
             GameObject old = GameObject.Find(CanvasName);
             if (old != null) Object.DestroyImmediate(old);
@@ -114,15 +131,19 @@ namespace HeatSeeker.Editor
 
             var view = canvas.AddComponent<InventoryView>();
             UiParts.Assign(view, "_group", group);
-            // 左に体、右に持ち物。真ん中は手のために空けておく
-            UiParts.Assign(view, "_temperature", AddLabel(root, "Temperature", 64, new Vector2(-560f, -170f), UiParts.Pale));
-            UiParts.Assign(view, "_feeling", AddLabel(root, "Feeling", 24, new Vector2(-560f, -260f), UiParts.Pale));
-            UiParts.Assign(view, "_itemName", AddLabel(root, "ItemName", 32, new Vector2(560f, -170f), UiParts.Pale));
-            AddSlots(root, view);
+            // 手首を隠す黒い板。物の説明は、この上に書く
+            AddPlate(root, "Floor", new Vector2(0f, LineHeight - 400f), new Vector2(4000f, 800f), Color.black);
+            AddPlate(root, "Line", new Vector2(0f, LineHeight), new Vector2(Side * 2f, 4f), LineColor);
 
-            Text hint = UiParts.AddText(root, texts, TextKeys.InventoryHint, 16, new Vector2(560f, -330f), Faint);
-            hint.rectTransform.sizeDelta = new Vector2(600f, 60f);
-            AddShadow(hint);
+            AddControl(root, texts, "[A] [D]", TextKeys.SwitchItem, 80f);
+            AddControl(root, texts, "[Tab]", TextKeys.CloseInventory, 10f);
+
+            StatusMenu.BuildMenuThermometer(root, new Vector2(HeatCenter, 80f), HeatWidth, temperature);
+            UiParts.Assign(view, "_feeling", UiParts.AddPlainText(root, "Feeling", 16, new Vector2(HeatCenter, 10f), new Vector2(500f, 60f), UiParts.Pale));
+
+            UiParts.Assign(view, "_itemName", AddLeft(root, "ItemName", 32, new Vector2(-Side, LineHeight - 55f), UiParts.Pale));
+            UiParts.Assign(view, "_itemAbout", AddLeft(root, "ItemAbout", 24, new Vector2(-Side, LineHeight - 115f), Faint));
+            AddSlots(root, view);
 
             var presenter = canvas.AddComponent<InventoryPresenter>();
             UiParts.Assign(presenter, "_view", view);
@@ -130,36 +151,52 @@ namespace HeatSeeker.Editor
             return presenter;
         }
 
+        private static void AddPlate(Transform parent, string name, Vector2 position, Vector2 size, Color color)
+        {
+            var plate = UiParts.CreateRect(parent, name, position, size).gameObject.AddComponent<Image>();
+            plate.color = color;
+            plate.raycastTarget = false;
+        }
+
+        private static void AddControl(Transform parent, TextTable texts, string keys, string action, float y)
+        {
+            const float ActionLeft = 220f;
+            AddLeft(parent, keys, 24, new Vector2(-Side, y), UiParts.Pale).text = keys;
+            Text label = UiParts.AddText(parent, texts, action, 24, Vector2.zero, Faint);
+            AlignLeft(label, new Vector2(-Side + ActionLeft, y));
+        }
+
+        /// <param name="position">左の端の場所</param>
+        private static Text AddLeft(Transform parent, string name, int size, Vector2 position, Color color)
+        {
+            Text text = UiParts.AddPlainText(parent, name, size, position, new Vector2(1300f, 60f), color);
+            AlignLeft(text, position);
+            return text;
+        }
+
+        private static void AlignLeft(Text text, Vector2 position)
+        {
+            text.alignment = TextAnchor.MiddleLeft;
+            text.rectTransform.pivot = new Vector2(0f, 0.5f);
+            text.rectTransform.anchoredPosition = position;
+        }
+
+        // 線の下の、右の端に並べる
         private static void AddSlots(Transform root, InventoryView view)
         {
-            const float Spacing = 70f;
+            const float Spacing = 50f;
 
             var serialized = new SerializedObject(view);
             SerializedProperty slots = serialized.FindProperty("_slots");
             slots.arraySize = Inventory.SlotCount;
             for (int i = 0; i < Inventory.SlotCount; i++)
             {
-                float x = 560f + (i - (Inventory.SlotCount - 1) / 2f) * Spacing;
-                Text number = AddLabel(root, $"Slot{i + 1}", 24, new Vector2(x, -255f), Color.white);
+                float x = Side - 12f - (Inventory.SlotCount - 1 - i) * Spacing;
+                Text number = UiParts.AddPlainText(root, $"Slot{i + 1}", 24, new Vector2(x, LineHeight - 55f), new Vector2(Spacing, 50f), Color.white);
                 number.text = $"{i + 1}";
                 slots.GetArrayElementAtIndex(i).objectReferenceValue = number;
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static Text AddLabel(Transform parent, string name, int size, Vector2 position, Color color)
-        {
-            Text text = UiParts.AddPlainText(parent, name, size, position, new Vector2(620f, 120f), color);
-            AddShadow(text);
-            return text;
-        }
-
-        // 暖炉の前など、明るい所でも読めるようにする
-        private static void AddShadow(Text text)
-        {
-            var shadow = text.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
-            shadow.effectDistance = new Vector2(2f, -2f);
         }
     }
 }

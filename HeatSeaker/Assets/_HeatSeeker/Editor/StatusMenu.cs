@@ -54,6 +54,20 @@ namespace HeatSeeker.Editor
         private static void BuildTemperature(GameObject root, PlayerTemperature temperature, PlayerCapture capture, PlayerBrowsing browsing)
         {
             RectTransform corner = AddCorner(root.transform, "Temperature", new Vector2(0f, 1f), ThermometerPosition, ThermometerSize);
+            BuildThermometer(corner, root, temperature, capture, browsing, isInMenu: false);
+        }
+
+        /// <summary>手のメニューの中に、左上と同じ体温計を作る。同じ絵にして、同じ物だとひと目で分かるようにする。</summary>
+        /// <param name="width">画面での幅。形の比は変えない</param>
+        internal static void BuildMenuThermometer(Transform parent, Vector2 center, float width, PlayerTemperature temperature)
+        {
+            RectTransform place = UiParts.CreateRect(parent, "Temperature", center, ThermometerSize);
+            place.localScale = Vector3.one * (width / ThermometerSize.x);
+            BuildThermometer(place, place.gameObject, temperature, temperature.GetComponent<PlayerCapture>(), temperature.GetComponent<PlayerBrowsing>(), isInMenu: true);
+        }
+
+        private static void BuildThermometer(RectTransform corner, GameObject owner, PlayerTemperature temperature, PlayerCapture capture, PlayerBrowsing browsing, bool isInMenu)
+        {
             RectTransform body = UiParts.CreateFull(corner, "Body");
             AddImage(body, "Tube", "ThermometerTube");
             Image fill = AddImage(body, "Fill", "ThermometerFill");
@@ -71,11 +85,14 @@ namespace HeatSeeker.Editor
             UiParts.Assign(view, "_bulb", bulb);
             UiParts.Assign(view, "_rightEnd", rightEnd);
 
-            var presenter = root.AddComponent<TemperaturePresenter>();
+            var presenter = owner.AddComponent<TemperaturePresenter>();
             UiParts.Assign(presenter, "_view", view);
             UiParts.Assign(presenter, "_temperature", temperature);
             UiParts.Assign(presenter, "_capture", capture);
             UiParts.Assign(presenter, "_browsing", browsing);
+            var values = new SerializedObject(presenter);
+            values.FindProperty("_isInMenu").boolValue = isInMenu;
+            values.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static DigitLabel BuildNumber(Transform parent)

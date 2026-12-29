@@ -16,6 +16,7 @@ namespace HeatSeeker.Mansion
         private const float StartClearWidth = 1.5f;
         // 床に落ちている懐中電灯の先まで空けて、入った時に見えるようにする
         private const float StartClearDepth = 4.3f;
+        private const float FrontDoorClearDepth = 1f;
         private const float SwitchClearWidth = 0.6f;
         private const float SwitchClearDepth = 0.7f;
         // ガレージは、除雪車とその周りを逃げ回る場所を空ける
@@ -72,8 +73,9 @@ namespace HeatSeeker.Mansion
 
             if (room == RoomKind.EntranceHall)
             {
-                Vector2Int start = floor.StartCell;
-                KeepClear(new Vector2(start.x + 0.5f, start.y) * cell, Vector2.up, StartClearWidth, StartClearDepth, cell / 2f);
+                Vector2 frontDoor = EntranceLayout.FrontDoorPoint(floor);
+                _clearAreas.Add(InFrontOf(frontDoor, Vector2.up, EntranceLayout.FrontDoorHalfWidth * 2f, FrontDoorClearDepth));
+                KeepClear(frontDoor, Vector2.up, StartClearWidth, StartClearDepth, cell / 2f);
                 _clearAreas.Add(InFrontOf(EntranceLayout.SwitchPoint(floor), Vector2.down, SwitchClearWidth, SwitchClearDepth));
             }
 

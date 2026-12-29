@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using HeatSeeker.Mansion;
 using UnityEditor;
@@ -5,13 +6,88 @@ using UnityEngine;
 
 namespace HeatSeeker.Editor
 {
-    /// <summary>玄関ホールに置く、壊れた懐中電灯と、電気のスイッチのプレハブの中身。</summary>
+    /// <summary>玄関ホールに置く、入ってきた扉と、壊れた懐中電灯と、電気のスイッチのプレハブの中身。</summary>
     internal static class EntranceModel
     {
         // 配れない素材なので、リポジトリには入れていない。ない時は、箱で代わりを作る
         private const string FlashlightPath = "Assets/ThirdParty/AssetStore/Flashlight/Model/Flashlight.prefab";
         private const string SkinPath = "Assets/_HeatSeeker/Art/Rooms/M_Flashlight.mat";
         private const float FlashlightLength = 0.24f;
+        private const string RoomFolder = "Assets/_HeatSeeker/Art/Rooms/";
+        // 外から見た扉と、縦と横の比をそろえる
+        private const float DoorWidth = 2.24f;
+        private const float DoorHeight = 2.56f;
+
+        /// <summary>入ってきた両開きの扉の内側。原点は壁の表面の床の高さで、前（青い矢印）が部屋の内側を向く。</summary>
+        public static GameObject BuildFrontDoor()
+        {
+            var root = new GameObject("FrontDoor");
+            var hit = root.AddComponent<BoxCollider>();
+            hit.center = new Vector3(0f, DoorHeight / 2f, 0.06f);
+            hit.size = new Vector3(DoorWidth, DoorHeight, 0.12f);
+
+            // 外から見た扉と同じ絵を貼る
+            Material door = LoadOrCreate("M_FrontDoor", ExteriorSurface.Door);
+            var leaves = new List<Object>();
+            // 部屋の中から見て左の扉は、+xの側にある
+            foreach (int side in new[] { 1, -1 })
+            {
+                Mesh mesh = SnowcatMenu.SaveMeshAt($"{RoomFolder}FrontDoor{(side > 0 ? "Left" : "Right")}.asset", BuildLeaf(side));
+                leaves.Add(SnowcatMenu.AddPart(root.transform, "Leaf", mesh, door).transform);
+            }
+
+            Material frame = LoadOrCreate("M_FrontDoorFrame", ExteriorSurface.Timber);
+            const float Thick = 0.15f;
+            foreach (int side in new[] { 1, -1 })
+                DoorMenu.Decorate(root.transform, "Frame", frame, new Vector3(side * (DoorWidth + Thick) / 2f, DoorHeight / 2f, 0.07f), new Vector3(Thick, DoorHeight, 0.14f));
+            DoorMenu.Decorate(root.transform, "Lintel", frame, new Vector3(0f, DoorHeight + Thick / 2f, 0.08f), new Vector3(DoorWidth + Thick * 2f, Thick, 0.16f));
+
+            // 入った時に、一緒に吹き込んだ雪
+            SnowcatMenu.AddPart(root.transform, "Snow", SnowcatMenu.SaveMeshAt(RoomFolder + "FrontDoorSnow.asset", BuildBlownSnow()), LoadOrCreate("M_FrontDoorSnow", ExteriorSurface.Snow));
+
+            SnowcatMenu.AssignList(root.AddComponent<EntranceDoor>(), "_leaves", leaves);
+            return root;
+        }
+
+        internal static AtlasMesh BuildLeaf(int side)
+        {
+            var mesh = new AtlasMesh();
+            // 2枚の間に、わずかな隙間を空ける
+            mesh.Box(new Vector3(side * DoorWidth / 4f, DoorHeight / 2f, 0.05f), new Vector3(DoorWidth / 2f - 0.008f, DoorHeight, 0.05f), new Rect(side > 0 ? 0f : 0.5f, 0f, 0.5f, 1f));
+            return mesh;
+        }
+
+        // 扉の下から部屋の中へ、薄く広がる。左右の端は、なくなっていく
+        internal static AtlasMesh BuildBlownSnow()
+        {
+            const int Steps = 9;
+            var random = new System.Random(12);
+            var mesh = new AtlasMesh();
+            var ridge = new Vector3[Steps + 1];
+            var edge = new Vector3[Steps + 1];
+            for (int i = 0; i <= Steps; i++)
+            {
+                float across = i / (float)Steps;
+                float middle = Mathf.Sin(across * Mathf.PI);
+                float x = Mathf.Lerp(1.05f, -1.05f, across);
+                ridge[i] = new Vector3(x, 0.02f + middle * Mathf.Lerp(0.04f, 0.09f, (float)random.NextDouble()), 0.07f);
+                edge[i] = new Vector3(x * 1.05f, 0.003f, 0.12f + middle * Mathf.Lerp(0.3f, 0.75f, (float)random.NextDouble()));
+            }
+            for (int i = 0; i < Steps; i++)
+                mesh.Quad(edge[i], edge[i + 1], ridge[i + 1], ridge[i], new Rect(i / (float)Steps, 0f, 1f / Steps, 0.4f));
+            return mesh;
+        }
+
+        private static Material LoadOrCreate(string name, ExteriorSurface surface)
+        {
+            string path = $"{RoomFolder}{name}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null) return material;
+
+            material = new Material(Shader.Find("HeatSeeker/Retro Lit")) { mainTexture = MansionExteriorMenu.LoadTexture(surface) };
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
 
         /// <summary>原点は床の高さ。レンズの側が+xを向く。</summary>
         public static GameObject BuildFlashlight()

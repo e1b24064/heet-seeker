@@ -33,6 +33,7 @@ namespace HeatSeeker.Mansion
         [Tooltip("ガレージの壁の、内側の見た目")] public Material GarageWall;
 
         [Header("玄関ホール")]
+        [Tooltip("入ってきた扉の内側。前が部屋の内側を向く")] public GameObject FrontDoor;
         [Tooltip("割れて床に落ちている懐中電灯")] public GameObject Flashlight;
         [Tooltip("電気のスイッチ。前が部屋の内側を向く")] public GameObject LightSwitch;
 

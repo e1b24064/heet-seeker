@@ -9,6 +9,8 @@ namespace HeatSeeker.Core
         public const string HoldFormat = "prompt.hold";
 
         public const string ItemPrefix = "item.";
+        /// <summary>アイテムの説明。名前の後ろに付く。</summary>
+        public const string AboutSuffix = ".about";
 
         public const string AddFirewood = "fireplace.addFirewood";
         public const string NeedsFirewood = "fireplace.needsFirewood";
@@ -19,6 +21,7 @@ namespace HeatSeeker.Core
         public const string Locked = "door.locked";
         public const string Unlock = "door.unlock";
         public const string BoardedUp = "door.boardedUp";
+        public const string WontOpen = "door.wontOpen";
         public const string InstallPart = "snowcat.install";
         public const string NeedsParts = "snowcat.needsParts";
         public const string WarmingUp = "snowcat.warmingUp";
@@ -50,7 +53,8 @@ namespace HeatSeeker.Core
         public const string ReadNote = "note.read";
         public const string NoteHint = "note.hint";
         public const string EmptySlot = "inventory.empty";
-        public const string InventoryHint = "inventory.hint";
+        public const string SwitchItem = "inventory.switch";
+        public const string CloseInventory = "inventory.close";
         public const string FeelsFine = "cold.fine";
         public const string FeelsCold = "cold.cold";
         public const string FeelsNumb = "cold.numb";

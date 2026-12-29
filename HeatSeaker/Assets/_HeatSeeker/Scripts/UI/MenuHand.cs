@@ -136,8 +136,12 @@ namespace HeatSeeker.UI
             if (_shown == null) return;
 
             _model = Instantiate(_shown.Model, _palm);
+            // カメラが手だけを映している間も見えるように、手と同じレイヤーに入れる
             foreach (Renderer part in _model.GetComponentsInChildren<Renderer>(true))
+            {
                 part.shadowCastingMode = ShadowCastingMode.Off;
+                part.gameObject.layer = gameObject.layer;
+            }
             Fit(_model.transform);
 
             var flame = _model.GetComponent<LighterFlame>();

@@ -97,6 +97,7 @@ namespace HeatSeeker.Editor
             Assign(builder, "_parts.Snowcat", LoadOrCreatePrefab("Snowcat", BuildSnowcat).GetComponent<EscapeEnding>());
             Assign(builder, "_parts.Shutter", LoadOrCreatePrefab("BrokenShutter", GarageRoomMenu.BuildShutter));
             Assign(builder, "_parts.GarageWall", GarageRoomMenu.LoadWall());
+            Assign(builder, "_parts.FrontDoor", LoadOrCreatePrefab("FrontDoor", EntranceModel.BuildFrontDoor));
             Assign(builder, "_parts.Flashlight", LoadOrCreatePrefab("BrokenFlashlight", EntranceModel.BuildFlashlight));
             Assign(builder, "_parts.LightSwitch", LoadOrCreatePrefab("LightSwitch", EntranceModel.BuildSwitch));
             AssignWindow(builder, "Window", isTall: false, isBroken: false);

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace HeatSeeker.Tests.Mansion
 {
-    /// <summary>300通りの館で、玄関ホールの懐中電灯とスイッチが、いつも見えて使えるか確かめる。</summary>
+    /// <summary>300通りの館で、玄関ホールの入ってきた扉、懐中電灯、スイッチが、いつも見えて使えるか確かめる。</summary>
     public sealed class EntranceLayoutTests
     {
         private const float SwitchHalfWidth = 0.05f;
@@ -39,6 +39,34 @@ namespace HeatSeeker.Tests.Mansion
                 Vector2 beforeSwitch = EntranceLayout.SwitchPoint(plan.Ground) + new Vector2(0f, -0.3f);
                 return FurniturePlanner.Create(plan.Ground, WindowPlanner.Create(plan).Ground.Windows, seed)
                     .All(piece => !piece.Area.Contains(flashlight) && !piece.Area.Contains(beforeSwitch));
+            }), Is.True);
+        }
+
+        [Test]
+        public void 入ってきた扉と_窓が重ならない()
+        {
+            Assert.That(Enumerable.Range(0, 300).All(seed =>
+            {
+                MansionPlan plan = MansionPlanner.Create(seed);
+                Vector2 door = EntranceLayout.FrontDoorPoint(plan.Ground);
+                return WindowPlanner.Create(plan).Ground.Windows.All(window =>
+                {
+                    Vector2 center = window.Center * RoomCatalog.CellSize;
+                    return Mathf.Abs(center.y - door.y) > 0.1f || Mathf.Abs(center.x - door.x) > 1.8f;
+                });
+            }), Is.True);
+        }
+
+        [Test]
+        public void 入ってきた扉の前に_家具が来ない()
+        {
+            Assert.That(Enumerable.Range(0, 300).All(seed =>
+            {
+                MansionPlan plan = MansionPlanner.Create(seed);
+                Vector2 door = EntranceLayout.FrontDoorPoint(plan.Ground);
+                Vector2[] places = { door + new Vector2(-1.2f, 0.5f), door + new Vector2(0f, 0.5f), door + new Vector2(1.2f, 0.5f) };
+                return FurniturePlanner.Create(plan.Ground, WindowPlanner.Create(plan).Ground.Windows, seed)
+                    .All(piece => !places.Any(piece.Area.Contains));
             }), Is.True);
         }
 
