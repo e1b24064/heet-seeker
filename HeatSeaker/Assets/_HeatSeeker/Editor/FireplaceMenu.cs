@@ -7,13 +7,12 @@ using UnityEngine;
 namespace HeatSeeker.Editor
 {
     /// <summary>
-    /// 確認用の部屋の奥に、箱で作った仮の暖炉を置く。
+    /// 確認用の部屋の奥に、暖炉を置く。
     /// </summary>
     public static class FireplaceMenu
     {
         private const string RoomName = "DarkRoom";
         private const string ObjectName = "Fireplace";
-        private const string MaterialFolder = "Assets/_HeatSeeker/Art/Rooms/";
 
         [MenuItem("HeatSeeker/仮の暖炉を置く")]
         private static void Place()
@@ -44,25 +43,18 @@ namespace HeatSeeker.Editor
 
         internal static void Build(GameObject root)
         {
-            Material stone = LoadOrCreate("M_TempStone", new Color(0.24f, 0.23f, 0.22f), Color.clear);
-            Material log = LoadOrCreate("M_TempLog", new Color(0.16f, 0.10f, 0.06f), Color.clear);
-            Material flame = LoadOrCreate("M_TempFlame", Color.black, new Color(1f, 0.42f, 0.08f, 1f));
-
-            // 数字は、箱の中心と大きさ（m）
-            Box(root, "Left", stone, new Vector3(-0.68f, 0.45f, 0.25f), new Vector3(0.3f, 0.9f, 0.5f));
-            Box(root, "Right", stone, new Vector3(0.68f, 0.45f, 0.25f), new Vector3(0.3f, 0.9f, 0.5f));
-            Box(root, "Top", stone, new Vector3(0f, 1.05f, 0.28f), new Vector3(1.8f, 0.3f, 0.56f));
-            Box(root, "Back", stone, new Vector3(0f, 0.45f, 0.04f), new Vector3(1.1f, 0.9f, 0.08f));
-            Box(root, "LogFront", log, new Vector3(0f, 0.06f, 0.34f), new Vector3(0.7f, 0.1f, 0.12f));
-            Box(root, "LogBack", log, new Vector3(0f, 0.06f, 0.18f), new Vector3(0.6f, 0.1f, 0.12f));
+            // 当たり判定。数字は、箱の中心と大きさ（m）
+            Hit(root, "Left", new Vector3(-0.68f, 0.45f, 0.25f), new Vector3(0.3f, 0.9f, 0.5f));
+            Hit(root, "Right", new Vector3(0.68f, 0.45f, 0.25f), new Vector3(0.3f, 0.9f, 0.5f));
+            Hit(root, "Top", new Vector3(0f, 1.05f, 0.28f), new Vector3(1.8f, 0.3f, 0.56f));
+            Hit(root, "Back", new Vector3(0f, 0.45f, 0.04f), new Vector3(1.1f, 0.9f, 0.08f));
+            Hit(root, "LogFront", new Vector3(0f, 0.06f, 0.34f), new Vector3(0.7f, 0.1f, 0.12f));
+            Hit(root, "LogBack", new Vector3(0f, 0.06f, 0.18f), new Vector3(0.6f, 0.1f, 0.12f));
 
             // 縮む時に下が浮かないよう、根元を軸にする
             var flameRoot = new GameObject("Flame").transform;
             flameRoot.SetParent(root.transform, false);
             flameRoot.localPosition = new Vector3(0f, 0.11f, 0.26f);
-            Flame(flameRoot, flame, -0.16f, 0.24f);
-            Flame(flameRoot, flame, 0.02f, 0.38f);
-            Flame(flameRoot, flame, 0.19f, 0.2f);
 
             var lightObject = new GameObject("Light");
             lightObject.transform.SetParent(root.transform, false);
@@ -83,43 +75,16 @@ namespace HeatSeeker.Editor
             serialized.FindProperty("_flicker").objectReferenceValue = flicker;
             serialized.FindProperty("_flame").objectReferenceValue = flameRoot;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            FireplaceModel.Dress(root);
         }
 
-        private static void Flame(Transform parent, Material material, float x, float height)
+        private static void Hit(GameObject parent, string name, Vector3 center, Vector3 size)
         {
-            GameObject flame = Box(parent.gameObject, "Tongue", material,
-                new Vector3(x, height / 2f, 0f), new Vector3(0.13f, height, 0.08f));
-            // 光の邪魔をしないよう、影は落とさない
-            flame.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            Object.DestroyImmediate(flame.GetComponent<Collider>());
-        }
-
-        private static GameObject Box(GameObject parent, string name, Material material, Vector3 center, Vector3 size)
-        {
-            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            box.name = name;
-            box.transform.SetParent(parent.transform, false);
-            box.transform.localPosition = center;
-            box.transform.localScale = size;
-            box.GetComponent<MeshRenderer>().sharedMaterial = material;
-            return box;
-        }
-
-        private static Material LoadOrCreate(string name, Color color, Color glow)
-        {
-            string path = $"{MaterialFolder}{name}.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null) return material;
-
-            material = new Material(Shader.Find("HeatSeeker/Retro Lit")) { color = color };
-            if (glow.a > 0f)
-            {
-                material.SetTexture("_EmissiveTex",
-                    AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_HeatSeeker/Art/Guest/Frost/White.png"));
-                material.SetColor("_EmissionColor", glow);
-            }
-            AssetDatabase.CreateAsset(material, path);
-            return material;
+            var part = new GameObject(name);
+            part.transform.SetParent(parent.transform, false);
+            part.transform.localPosition = center;
+            part.transform.localScale = size;
+            part.AddComponent<BoxCollider>();
         }
     }
 }

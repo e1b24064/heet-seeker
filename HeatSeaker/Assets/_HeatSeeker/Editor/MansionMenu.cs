@@ -96,6 +96,7 @@ namespace HeatSeeker.Editor
             Assign(builder, "_parts.BoardedDoor", LoadOrCreatePrefab("BoardedDoor", BuildBoardedDoor));
             DressDoors();
             Assign(builder, "_parts.Fireplace", LoadOrCreatePrefab("Fireplace", BuildFireplace).GetComponent<Fireplace>());
+            Redress("Fireplace", FireplaceModel.Dress);
             Assign(builder, "_parts.Snowcat", LoadOrCreatePrefab("Snowcat", BuildSnowcat).GetComponent<EscapeEnding>());
             Assign(builder, "_parts.Shutter", LoadOrCreatePrefab("BrokenShutter", GarageRoomMenu.BuildShutter));
             Assign(builder, "_parts.GarageWall", GarageRoomMenu.LoadWall());
@@ -173,6 +174,7 @@ namespace HeatSeeker.Editor
                     LoadOrCreatePrefab($"Furniture/{kind}", () => FurnitureModels.Build(kind));
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            foreach (FurnitureKind kind in kinds) Redress($"Furniture/{kind}", root => FurnitureModels.Dress(root, kind));
         }
 
         private static GameObject LoadOrCreatePrefab(string name, System.Func<GameObject> build)
