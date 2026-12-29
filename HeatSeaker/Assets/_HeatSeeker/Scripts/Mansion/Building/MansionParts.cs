@@ -12,8 +12,9 @@ namespace HeatSeeker.Mansion
     public sealed class MansionParts
     {
         [Header("見た目")]
-        public Material Wall;
-        public Material Floor;
+        [Tooltip("内装の素材。InteriorSurfaceの番号順に並べる")] public Material[] Interior = Array.Empty<Material>();
+        [Tooltip("壁と天井の箱。影だけに使う")] public Material Wall;
+        [Tooltip("床の箱。影だけに使う")] public Material Floor;
         [Tooltip("ガレージの床")] public Material Concrete;
         public Material Stairs;
 

@@ -1,9 +1,10 @@
+using HeatSeeker.Core;
 using UnityEngine;
 
 namespace HeatSeeker.Guest
 {
     /// <summary>
-    /// Guestが何に気づいているかを、画面の左上に出す。開発用で、完成版には出ない。
+    /// Guestが何に気づいているかを、画面の左上に出す。開発用で、F7で出したり隠したりする。完成版には出ない。
     /// </summary>
     [RequireComponent(typeof(GuestPerception))]
     public sealed class GuestDebugView : MonoBehaviour
@@ -16,6 +17,8 @@ namespace HeatSeeker.Guest
 
         private void OnGUI()
         {
+            if (!DebugOverlay.IsVisible) return;
+
             if (_style == null) _style = new GUIStyle(GUI.skin.label) { fontSize = 24 };
 
             GuestMemory memory = _perception.Memory;

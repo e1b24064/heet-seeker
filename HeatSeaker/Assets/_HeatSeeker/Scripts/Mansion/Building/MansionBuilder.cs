@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using HeatSeeker.Core;
 using HeatSeeker.Escape;
 using HeatSeeker.Notes;
 using HeatSeeker.Player;
@@ -106,6 +107,8 @@ namespace HeatSeeker.Mansion
         // 今いる部屋とシード値を画面に出す。開発用で、完成版には出ない
         private void OnGUI()
         {
+            if (!DebugOverlay.IsVisible) return;
+
             if (_style == null) _style = new GUIStyle(GUI.skin.label) { fontSize = 24 };
             Vector3 position = transform.InverseTransformPoint(_player.position);
             bool isUpper = position.y > RoomCatalog.FloorHeight / 2f;

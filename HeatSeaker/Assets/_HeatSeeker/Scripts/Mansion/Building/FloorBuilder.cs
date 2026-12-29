@@ -3,10 +3,14 @@ using System.Linq;
 using HeatSeeker.Escape;
 using HeatSeeker.Temperature;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace HeatSeeker.Mansion
 {
-    /// <summary>1つの階の床、天井、壁、扉、暖炉、家具を並べる。</summary>
+    /// <summary>
+    /// 1つの階の床、天井、壁、扉、暖炉、家具を並べる。
+    /// 床、天井、壁の箱は、当たり判定と影だけに使い、見た目はInteriorModelの面が受け持つ。
+    /// </summary>
     internal sealed class FloorBuilder
     {
         private const float Cell = RoomCatalog.CellSize;
@@ -19,9 +23,7 @@ namespace HeatSeeker.Mansion
         private const float WallBottom = -SlabThickness / 2f;
         // 角で交わる壁の中に、端を隠す
         private const float WallOverlap = WallThickness / 2f - 0.002f;
-        private const float DoorWidth = 1.2f;
-        private const float DoorHeight = 2.1f;
-        private const float OpeningHeight = 2.4f;
+        private const float DoorWidth = DoorOpening.Width;
         // 外と同じ寒さ
         private const float GarageLossPerSecond = 0.8f;
         private const float SwitchHeight = 1.3f;
@@ -65,16 +67,42 @@ namespace HeatSeeker.Mansion
 
                 if (RoomCatalog.HasFireplace(room.Key)) PlaceFireplace(room.Key);
             }
-            foreach (RectInt area in FindStraightCorridors()) BuildSlabs("Corridor", area, _parts.Floor);
+            foreach (RectInt area in InteriorModel.FindStraightCorridors(_plan)) BuildSlabs("Corridor", area, _parts.Floor);
             foreach (WallRun wall in WallPlanner.FindWalls(_plan)) BuildWall(wall);
             foreach (Doorway door in _plan.Doors) BuildDoorway(door);
+            BuildInterior();
         }
 
-        // 廊下を、同じ列に並ぶマスごとの長方形に分ける
-        private IEnumerable<RectInt> FindStraightCorridors() =>
-            from cell in _plan.Corridor
-            group cell.y by cell.x into column
-            select new RectInt(column.Key, column.Min(), 1, column.Max() - column.Min() + 1);
+        private void BuildInterior()
+        {
+            foreach (KeyValuePair<InteriorSurface, SurfaceMesh> surface in InteriorModel.Build(_plan, _isGround).Surfaces)
+                AddSurface(surface.Key.ToString(), surface.Value.Vertices, surface.Value.Uvs, surface.Value.Triangles, _parts.Interior[(int)surface.Key]);
+        }
+
+        // 影は、後ろの箱が落とす
+        private void AddSurface(string name, List<Vector3> vertices, List<Vector2> uvs, List<int> triangles, Material material)
+        {
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+
+            var placed = new GameObject(name);
+            placed.transform.SetParent(_parent, false);
+            placed.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = placed.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        // 当たり判定と影だけの箱
+        private static GameObject Hide(GameObject box)
+        {
+            box.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            return box;
+        }
 
         /// <returns>床と天井</returns>
         private GameObject[] BuildSlabs(string name, RectInt area, Material floor) => new[]
@@ -99,19 +127,11 @@ namespace HeatSeeker.Mansion
 
                 int cells = inward.x == 0f ? area.width : area.height;
                 Vector2 wall = area.center - new Vector2(inward.x * area.width, inward.y * area.height) / 2f;
-                List<Rect> areas = WallPanels.FindAreas(cells, FindDoorCell(wall, inward, cells), new Vector2(DoorWidth, DoorHeight), CeilingHeight);
+                List<Rect> areas = WallPanels.FindAreas(cells, FindDoorCell(wall, inward, cells), new Vector2(DoorWidth, DoorOpening.DoorHeight), CeilingHeight);
                 WallPanels.Add(vertices, uvs, triangles, areas, ToPoint(wall * Cell), ToPoint(inward), cells * Cell, CeilingHeight);
             }
 
-            var mesh = new Mesh { name = "GarageWalls" };
-            mesh.SetVertices(vertices);
-            mesh.SetUVs(0, uvs);
-            mesh.SetTriangles(triangles, 0);
-            mesh.RecalculateNormals();
-            var panels = new GameObject("GarageWalls");
-            panels.transform.SetParent(_parent, false);
-            panels.AddComponent<MeshFilter>().sharedMesh = mesh;
-            panels.AddComponent<MeshRenderer>().sharedMaterial = _parts.GarageWall;
+            AddSurface("GarageWalls", vertices, uvs, triangles, _parts.GarageWall);
         }
 
         /// <param name="wall">壁の真ん中の場所。マスで数える</param>
@@ -144,9 +164,9 @@ namespace HeatSeeker.Mansion
         }
 
         private GameObject Slab(string name, Material material, RectInt area, float bottom) =>
-            Boxes.Create(_parent, name, material,
+            Hide(Boxes.Create(_parent, name, material,
                 new Vector3(area.xMin * Cell, bottom, area.yMin * Cell),
-                new Vector3(area.xMax * Cell, bottom + SlabThickness, area.yMax * Cell));
+                new Vector3(area.xMax * Cell, bottom + SlabThickness, area.yMax * Cell)));
 
         private void BuildWall(WallRun wall) =>
             BuildWallPart("Wall", wall.First, -WallOverlap, wall.Length * Cell + WallOverlap, WallBottom, WallTop);
@@ -157,7 +177,7 @@ namespace HeatSeeker.Mansion
             if (door.Kind != DoorKind.Boarded)
             {
                 float side = (Cell - DoorWidth) / 2f;
-                float height = door.Kind == DoorKind.Open ? OpeningHeight : DoorHeight;
+                float height = DoorOpening.HeightOf(door.Kind);
                 BuildWallPart("DoorSide", edge, -WallOverlap, side, WallBottom, WallTop);
                 BuildWallPart("DoorSide", edge, Cell - side, Cell + WallOverlap, WallBottom, WallTop);
                 BuildWallPart("DoorTop", edge, side, Cell - side, height, WallTop);
@@ -175,8 +195,8 @@ namespace HeatSeeker.Mansion
         /// <param name="from">境目の端から測った、始まりの位置（m）</param>
         /// <param name="to">境目の端から測った、終わりの位置（m）</param>
         private void BuildWallPart(string name, GridEdge edge, float from, float to, float bottom, float top) =>
-            Boxes.Create(_parent, name, _parts.Wall,
-                ToPoint(edge, from, bottom, -WallThickness / 2f), ToPoint(edge, to, top, WallThickness / 2f));
+            Hide(Boxes.Create(_parent, name, _parts.Wall,
+                ToPoint(edge, from, bottom, -WallThickness / 2f), ToPoint(edge, to, top, WallThickness / 2f)));
 
         /// <param name="along">境目に沿った位置（m）</param>
         /// <param name="across">境目から離れる位置（m）</param>

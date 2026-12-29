@@ -414,6 +414,15 @@ MonoBehaviour:
   _usesFixedSeed: 0
   _seed: 0
   _parts:
+    Interior:
+    - {fileID: 2100000, guid: 95aeb42bf0bb7564fbbafed57cc5e69e, type: 2}
+    - {fileID: 2100000, guid: 26176eeda2e6d2f4d87e67aa38faad5f, type: 2}
+    - {fileID: 2100000, guid: cfbeadbea0962f74e99c27325f7f0bd4, type: 2}
+    - {fileID: 2100000, guid: 1c165245e4aa1b84bb1fb9197ec18362, type: 2}
+    - {fileID: 2100000, guid: 4c68733e582c8ea4ab8ad077dc8de200, type: 2}
+    - {fileID: 2100000, guid: e360b677b07d62f4990afd921c808a4b, type: 2}
+    - {fileID: 2100000, guid: 4e24213bd8765d344a7db60e3b9a54ef, type: 2}
+    - {fileID: 2100000, guid: 7a48c50edb2aa764994a5305ecb970ea, type: 2}
     Wall: {fileID: 2100000, guid: 522d39d3142d56348aa157cd48adec1a, type: 2}
     Floor: {fileID: 2100000, guid: c3e7be76287108b40af875dcfabd553d, type: 2}
     Concrete: {fileID: 2100000, guid: 7a509aa84a4903546ba27874582eeada, type: 2}

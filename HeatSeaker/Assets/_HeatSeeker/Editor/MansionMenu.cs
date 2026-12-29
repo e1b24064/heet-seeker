@@ -84,6 +84,7 @@ namespace HeatSeeker.Editor
 
             Assign(builder, "_parts.Wall", DoorMenu.LoadOrCreate("M_TempWall", new Color(0.35f, 0.33f, 0.30f)));
             Assign(builder, "_parts.Floor", DoorMenu.LoadOrCreate("M_TempFloor", new Color(0.22f, 0.15f, 0.10f)));
+            InteriorMenu.AssignMaterials(builder);
             Assign(builder, "_parts.Concrete", DoorMenu.LoadOrCreate("M_TempConcrete", new Color(0.24f, 0.24f, 0.25f)));
             Assign(builder, "_parts.Stairs", DoorMenu.LoadOrCreate("M_TempFurniture", new Color(0.10f, 0.06f, 0.04f)));
 
