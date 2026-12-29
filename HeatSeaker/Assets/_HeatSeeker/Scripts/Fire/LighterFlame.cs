@@ -18,6 +18,14 @@ namespace HeatSeeker.Fire
             Refresh();
         }
 
+        /// <summary>ふたを動かす。演出で、自分で動かす時に使う。</summary>
+        /// <param name="opening">0で閉じていて、1で開ききっている</param>
+        public void SetLid(float opening)
+        {
+            // 見た目を作り直す前のライターには、動くふたがない
+            if (_lid != null) _lid.localRotation = Quaternion.Euler(0f, 0f, _openAngle * LidSwing.At(opening));
+        }
+
         private void LateUpdate() => Refresh();
 
         private void Refresh()
@@ -26,8 +34,7 @@ namespace HeatSeeker.Fire
 
             bool isVisible = _lighter.IsFlameVisible;
             if (_flame.activeSelf != isVisible) _flame.SetActive(isVisible);
-            // 見た目を作り直す前のライターには、動くふたがない
-            if (_lid != null) _lid.localRotation = Quaternion.Euler(0f, 0f, _openAngle * LidSwing.At(_lighter.LidOpening));
+            SetLid(_lighter.LidOpening);
         }
     }
 }

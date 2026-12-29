@@ -104,7 +104,9 @@ namespace HeatSeeker.Editor
             Assign(builder, "_parts.GarageWall", GarageRoomMenu.LoadWall());
             Assign(builder, "_parts.FrontDoor", LoadOrCreatePrefab("FrontDoor", EntranceModel.BuildFrontDoor));
             Assign(builder, "_parts.Flashlight", LoadOrCreatePrefab("BrokenFlashlight", EntranceModel.BuildFlashlight));
+            Redress("BrokenFlashlight", EntranceModel.DressDebris);
             Assign(builder, "_parts.LightSwitch", LoadOrCreatePrefab("LightSwitch", EntranceModel.BuildSwitch));
+            Redress("LightSwitch", EntranceModel.DressSwitch);
             AssignWindow(builder, "Window", isTall: false, isBroken: false);
             AssignWindow(builder, "BrokenWindow", isTall: false, isBroken: true);
             AssignWindow(builder, "TallWindow", isTall: true, isBroken: false);
@@ -116,9 +118,11 @@ namespace HeatSeeker.Editor
             Assign(builder, "_notes", NoteMenu.LoadTexts());
         }
 
-        private static void AssignWindow(MansionBuilder builder, string name, bool isTall, bool isBroken) =>
-            Assign(builder, "_parts." + name,
-                LoadOrCreatePrefab(name, () => WindowModel.Build(name, isTall, isBroken)).GetComponent<MansionWindow>());
+        private static void AssignWindow(MansionBuilder builder, string name, bool isTall, bool isBroken)
+        {
+            Assign(builder, "_parts." + name, LoadOrCreatePrefab(name, () => WindowModel.Build(name, isTall, isBroken)).GetComponent<MansionWindow>());
+            Redress(name, root => WindowModel.Dress(root, isTall, isBroken));
+        }
 
         // 窓ガラスに、ライターの火を映す
         private static void AddFlameReflection(Transform player)

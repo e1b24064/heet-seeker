@@ -12,6 +12,7 @@ namespace HeatSeeker.Editor
         // 配れない素材なので、リポジトリには入れていない。ない時は、箱で代わりを作る
         private const string FlashlightPath = "Assets/ThirdParty/AssetStore/Flashlight/Model/Flashlight.prefab";
         private const string SkinPath = "Assets/_HeatSeeker/Art/Rooms/M_Flashlight.mat";
+        private const string BodyName = "Body";
         private const float FlashlightLength = 0.24f;
         private const string RoomFolder = "Assets/_HeatSeeker/Art/Rooms/";
         // 外から見た扉と、縦と横の比をそろえる
@@ -43,7 +44,7 @@ namespace HeatSeeker.Editor
             DoorMenu.Decorate(root.transform, "Lintel", frame, new Vector3(0f, DoorHeight + Thick / 2f, 0.08f), new Vector3(DoorWidth + Thick * 2f, Thick, 0.16f));
 
             // 入った時に、一緒に吹き込んだ雪
-            SnowcatMenu.AddPart(root.transform, "Snow", SnowcatMenu.SaveMeshAt(RoomFolder + "FrontDoorSnow.asset", BuildBlownSnow()), LoadOrCreate("M_FrontDoorSnow", ExteriorSurface.Snow));
+            SnowcatMenu.AddPart(root.transform, "Snow", SnowcatMenu.SaveMeshAt(RoomFolder + "FrontDoorSnow.asset", BuildBlownSnow()), LoadSnow());
 
             SnowcatMenu.AssignList(root.AddComponent<EntranceDoor>(), "_leaves", leaves);
             return root;
@@ -78,6 +79,9 @@ namespace HeatSeeker.Editor
             return mesh;
         }
 
+        /// <summary>部屋に吹き込んだ雪。</summary>
+        internal static Material LoadSnow() => LoadOrCreate("M_FrontDoorSnow", ExteriorSurface.Snow);
+
         private static Material LoadOrCreate(string name, ExteriorSurface surface)
         {
             string path = $"{RoomFolder}{name}.mat";
@@ -99,7 +103,7 @@ namespace HeatSeeker.Editor
             hit.center = new Vector3(0f, 0.08f, 0f);
             hit.size = new Vector3(0.4f, 0.18f, 0.3f);
 
-            Transform body = new GameObject("Body").transform;
+            Transform body = new GameObject(BodyName).transform;
             body.SetParent(root.transform, false);
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(FlashlightPath);
             if (prefab != null) AddModel(body, prefab);
@@ -108,7 +112,7 @@ namespace HeatSeeker.Editor
                 Debug.LogWarning($"懐中電灯のモデルがないので、箱で代わりを作る：{FlashlightPath}");
                 AddBoxes(body);
             }
-            AddDebris(root.transform);
+            DressDebris(root);
 
             UiParts.Assign(root.AddComponent<BrokenFlashlight>(), "_body", body);
             return root;
@@ -180,61 +184,61 @@ namespace HeatSeeker.Editor
             DoorMenu.Decorate(body, "Head", metal, new Vector3(0.085f, 0.028f, 0f), new Vector3(0.07f, 0.056f, 0.056f));
         }
 
-        // レンズの前に散った破片と、転がり出た電池。x、z、向き、大きさ
-        private static void AddDebris(Transform root)
+        // レンズの前に散った破片。x、z、向き、大きさ
+        private static readonly Vector4[] LensShards =
         {
-            Material glass = DoorMenu.LoadOrCreate("M_TempShard", new Color(0.3f, 0.38f, 0.42f));
-            Vector4[] shards =
-            {
-                new Vector4(0.15f, 0.02f, 20f, 0.035f), new Vector4(0.18f, -0.05f, 65f, 0.026f), new Vector4(0.21f, 0.06f, 110f, 0.03f),
-                new Vector4(0.25f, 0f, 40f, 0.022f), new Vector4(0.13f, 0.09f, 80f, 0.02f), new Vector4(0.29f, -0.07f, 15f, 0.024f),
-                new Vector4(0.3f, 0.09f, 130f, 0.018f),
-            };
-            foreach (Vector4 shard in shards)
-            {
-                GameObject piece = DoorMenu.Decorate(root, "Shard", glass, new Vector3(shard.x, 0.006f, shard.y),
-                    new Vector3(shard.w, 0.004f, shard.w * 0.55f));
-                piece.transform.localRotation = Quaternion.Euler(7f, shard.z, 5f);
-            }
+            new Vector4(0.15f, 0.02f, 20f, 0.045f), new Vector4(0.18f, -0.05f, 65f, 0.034f), new Vector4(0.21f, 0.06f, 110f, 0.04f),
+            new Vector4(0.25f, 0f, 40f, 0.028f), new Vector4(0.13f, 0.09f, 80f, 0.026f), new Vector4(0.29f, -0.07f, 15f, 0.03f),
+            new Vector4(0.3f, 0.09f, 130f, 0.022f),
+        };
 
-            Material metal = DoorMenu.LoadOrCreate("M_TempBatteryMetal", new Color(0.5f, 0.36f, 0.14f));
-            Material label = DoorMenu.LoadOrCreate("M_TempBatteryLabel", new Color(0.09f, 0.09f, 0.1f));
-            AddBattery(root, label, metal, new Vector3(-0.2f, 0.016f, 0.1f), 35f);
-            AddBattery(root, label, metal, new Vector3(-0.27f, 0.016f, -0.04f), 100f);
+        /// <summary>懐中電灯のまわりに散った物の、見た目を付け替える。本体には触らない。</summary>
+        public static void DressDebris(GameObject root)
+        {
+            foreach (Transform old in root.transform.Cast<Transform>().Where(child => child.name != BodyName).ToList()) Object.DestroyImmediate(old.gameObject);
+
+            PropParts.Add(root.transform, "Shards", "LensShards", BuildLensShards());
+            // 転がり出た電池
+            AddBattery(root.transform, new Vector3(-0.2f, 0.0155f, 0.1f), 35f);
+            AddBattery(root.transform, new Vector3(-0.27f, 0.0155f, -0.04f), 100f);
         }
 
-        private static void AddBattery(Transform root, Material label, Material metal, Vector3 position, float angle)
+        internal static AtlasMesh BuildLensShards()
         {
-            Transform battery = new GameObject("Battery").transform;
-            battery.SetParent(root, false);
+            var mesh = new AtlasMesh();
+            foreach (Vector4 shard in LensShards) WindowModel.AddFallenShard(mesh, shard);
+            return mesh;
+        }
+
+        private static void AddBattery(Transform root, Vector3 position, float angle)
+        {
+            Transform battery = PropParts.Add(root, "Battery", "LooseBattery", PropParts.BuildBattery());
             battery.localPosition = position;
             battery.localRotation = Quaternion.Euler(0f, angle, 0f);
-            DoorMenu.Decorate(battery, "Label", label, Vector3.zero, new Vector3(0.042f, 0.032f, 0.032f));
-            DoorMenu.Decorate(battery, "Top", metal, new Vector3(0.028f, 0f, 0f), new Vector3(0.016f, 0.03f, 0.03f));
-            DoorMenu.Decorate(battery, "Pole", metal, new Vector3(0.039f, 0f, 0f), new Vector3(0.006f, 0.012f, 0.012f));
         }
 
         /// <summary>原点は壁の表面。前（青い矢印）が部屋の内側を向く。</summary>
         public static GameObject BuildSwitch()
         {
-            Material plate = DoorMenu.LoadOrCreate("M_TempSwitchPlate", new Color(0.5f, 0.46f, 0.36f));
-            Material dark = DoorMenu.LoadOrCreate("M_TempSwitchLever", new Color(0.14f, 0.12f, 0.1f));
-
             var root = new GameObject("LightSwitch");
             var hit = root.AddComponent<BoxCollider>();
             hit.isTrigger = true;
             hit.center = new Vector3(0f, 0f, 0.03f);
             hit.size = new Vector3(0.2f, 0.24f, 0.08f);
-
-            DoorMenu.Decorate(root.transform, "Plate", plate, new Vector3(0f, 0f, 0.006f), new Vector3(0.085f, 0.13f, 0.012f));
-            DoorMenu.Decorate(root.transform, "Slot", dark, new Vector3(0f, 0f, 0.013f), new Vector3(0.022f, 0.045f, 0.004f));
-            Transform lever = new GameObject("Lever").transform;
-            lever.SetParent(root.transform, false);
-            lever.localPosition = new Vector3(0f, 0f, 0.012f);
-            DoorMenu.Decorate(lever, "Handle", plate, new Vector3(0f, 0f, 0.016f), new Vector3(0.014f, 0.016f, 0.032f));
-
-            UiParts.Assign(root.AddComponent<LightSwitch>(), "_lever", lever);
+            root.AddComponent<LightSwitch>();
+            DressSwitch(root);
             return root;
+        }
+
+        /// <summary>スイッチの見た目を付け替える。</summary>
+        public static void DressSwitch(GameObject root)
+        {
+            foreach (Transform old in root.transform.Cast<Transform>().ToList()) Object.DestroyImmediate(old.gameObject);
+
+            PropParts.Add(root.transform, "Plate", "SwitchPlate", PropParts.BuildSwitchPlate());
+            Transform lever = PropParts.Add(root.transform, "Lever", "SwitchLever", PropParts.BuildSwitchLever());
+            lever.localPosition = new Vector3(0f, 0f, 0.007f);
+            UiParts.Assign(root.GetComponent<LightSwitch>(), "_lever", lever);
         }
     }
 }

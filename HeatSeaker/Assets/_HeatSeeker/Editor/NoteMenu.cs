@@ -4,11 +4,12 @@ using UnityEngine;
 
 namespace HeatSeeker.Editor
 {
-    /// <summary>館に置くメモの仮の形を作る。確認のために、読んだ記録を消すこともできる。</summary>
+    /// <summary>館に置くメモの形を作る。確認のために、読んだ記録を消すこともできる。</summary>
     public static class NoteMenu
     {
         private const string TextPath = "Assets/_HeatSeeker/Data/Notes_Japanese.txt";
         private const string PrefabPath = "Assets/_HeatSeeker/Prefabs/Items/Note_Placed.prefab";
+        private const string PaperName = "Paper";
 
         [MenuItem("HeatSeeker/メモを全部読んでいないことにする")]
         private static void Forget()
@@ -31,12 +32,18 @@ namespace HeatSeeker.Editor
         internal static WorldNote LoadOrCreatePrefab()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<WorldNote>(PrefabPath);
-            if (prefab != null) return prefab;
+            if (prefab != null)
+            {
+                // 前に作った物は、動きと光を残して、見た目だけを新しくする
+                GameObject old = PrefabUtility.LoadPrefabContents(PrefabPath);
+                Dress(old);
+                PrefabUtility.SaveAsPrefabAsset(old, PrefabPath);
+                PrefabUtility.UnloadPrefabContents(old);
+                return AssetDatabase.LoadAssetAtPath<WorldNote>(PrefabPath);
+            }
 
             var root = new GameObject("Note_Placed");
-            Material paper = DoorMenu.LoadOrCreate("M_TempPaper", new Color(0.72f, 0.68f, 0.58f));
-            // 手帳から破った、大きめの紙。数字の単位はm
-            DoorMenu.Decorate(root.transform, "Paper", paper, new Vector3(0f, 0.004f, 0f), new Vector3(0.16f, 0.004f, 0.22f));
+            Dress(root);
             var hit = root.AddComponent<BoxCollider>();
             hit.isTrigger = true;
             hit.size = new Vector3(0.24f, 0.2f, 0.28f);
@@ -48,6 +55,13 @@ namespace HeatSeeker.Editor
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             return saved.GetComponent<WorldNote>();
+        }
+
+        private static void Dress(GameObject root)
+        {
+            Transform old = root.transform.Find(PaperName);
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            PropParts.Add(root.transform, PaperName, "Note", PropParts.BuildNote());
         }
     }
 }

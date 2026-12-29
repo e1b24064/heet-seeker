@@ -1,5 +1,6 @@
 using System.Collections;
 using HeatSeeker.Audio;
+using HeatSeeker.Fire;
 using UnityEngine;
 
 namespace HeatSeeker.Intro
@@ -24,12 +25,14 @@ namespace HeatSeeker.Intro
         private Vector3 _lighterRest;
         private float _lightRest;
         private Material _emberMaterial;
+        private LighterFlame _lid;
 
         private void Awake()
         {
             _stickRest = _stick.localPosition;
             _lighterRest = _lighter.localPosition;
             _lightRest = _light.intensity;
+            _lid = _lighter.GetComponentInChildren<LighterFlame>(true);
             _emberMaterial = _ember.material;
             _emberMaterial.color = DimEmber;
             _ember.gameObject.SetActive(false);
@@ -51,6 +54,7 @@ namespace HeatSeeker.Intro
             yield return Raise(_stick, _stickRest, 0f, 0.35f);
             SoundPlayer.Play(SoundNames.SmokeLight);
             yield return Raise(_lighter, _lighterRest, 0f, 0.35f);
+            yield return SwingLid(0f, 1f);
 
             _flame.SetActive(true);
             _light.enabled = true;
@@ -63,6 +67,7 @@ namespace HeatSeeker.Intro
             }
             _flame.SetActive(false);
             _light.enabled = false;
+            yield return SwingLid(1f, 0f);
             yield return Raise(_lighter, _lighterRest, 1f, 0.3f);
             _lighter.gameObject.SetActive(false);
             yield return Exhale();
@@ -73,6 +78,19 @@ namespace HeatSeeker.Intro
                 yield return Glow(BrightEmber, 1.1f);
                 yield return Exhale();
             }
+        }
+
+        private IEnumerator SwingLid(float from, float to)
+        {
+            const float Seconds = 0.15f;
+            if (_lid == null) yield break;
+
+            for (float time = 0f; time < Seconds; time += Time.deltaTime)
+            {
+                _lid.SetLid(Mathf.Lerp(from, to, time / Seconds));
+                yield return null;
+            }
+            _lid.SetLid(to);
         }
 
         private IEnumerator Exhale()

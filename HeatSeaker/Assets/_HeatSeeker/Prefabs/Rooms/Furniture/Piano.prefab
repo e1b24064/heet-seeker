@@ -31,7 +31,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8733664323295880927}
-  - {fileID: 7066408772754948805}
+  - {fileID: 9147875811015474052}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &979856370996520646
@@ -55,7 +55,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.5, y: 1.25, z: 0.65}
   m_Center: {x: 0, y: 0.625, z: 0}
---- !u!1 &1668626766028245723
+--- !u!1 &2486445616437052551
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -63,9 +63,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7066408772754948805}
-  - component: {fileID: 3964557941472174104}
-  - component: {fileID: 3888872639780271135}
+  - component: {fileID: 9147875811015474052}
+  - component: {fileID: 851742518055024719}
+  - component: {fileID: 6094488648561312559}
   m_Layer: 0
   m_Name: Model
   m_TagString: Untagged
@@ -73,13 +73,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7066408772754948805
+--- !u!4 &9147875811015474052
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1668626766028245723}
+  m_GameObject: {fileID: 2486445616437052551}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -88,21 +88,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8059501942534163810}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &3964557941472174104
+--- !u!33 &851742518055024719
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1668626766028245723}
+  m_GameObject: {fileID: 2486445616437052551}
   m_Mesh: {fileID: 4300000, guid: 2d5cd008bd3a16044835db175a0ad134, type: 2}
---- !u!23 &3888872639780271135
+--- !u!23 &6094488648561312559
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1668626766028245723}
+  m_GameObject: {fileID: 2486445616437052551}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
