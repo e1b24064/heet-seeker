@@ -59,6 +59,7 @@ namespace HeatSeeker.Editor
             if (root == null) root = CreateRoot();
             SetUp(root.GetComponent<MansionBuilder>(), player.transform, guest.transform);
             HudMenu.LoadOrCreateTexts();
+            HudMenu.EnsureRing();
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

@@ -30,6 +30,13 @@ namespace HeatSeeker.Tests.Mansion
         }
 
         [Test]
+        public void サンルームと廊下には_いつも窓がある()
+        {
+            Assert.That(_plans.All(plan => plan.Ground.Windows.Concat(plan.Upper.Windows).Any(window => window.Space == RoomKind.SunRoom)), Is.True);
+            Assert.That(_plans.All(plan => plan.Ground.Windows.Concat(plan.Upper.Windows).Any(window => window.Space == RoomKind.Corridor)), Is.True);
+        }
+
+        [Test]
         public void 同じ壁に窓が2つ付かず_扉とも重ならない()
         {
             Assert.That(Floors().All(floor =>

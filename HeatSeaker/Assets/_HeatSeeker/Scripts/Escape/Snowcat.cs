@@ -12,7 +12,7 @@ namespace HeatSeeker.Escape
     /// 除雪車。部品を手に持って取り付け、揃うと暖機が始まり、終わると乗って脱出できる。
     /// エンジンが動いている間は、その熱がGuestを呼び寄せる（どう感じるかはGuestPerceptionが決める）。
     /// </summary>
-    public sealed class Snowcat : MonoBehaviour, IInteractable
+    public sealed class Snowcat : MonoBehaviour, IInteractable, ITimedWork
     {
         // ランプの並びと同じ順番
         private static readonly ItemKind[] Parts =
@@ -106,6 +106,13 @@ namespace HeatSeeker.Escape
                 case EnginePhase.Ready: return TextKeys.Board;
                 default: return TextKeys.Escaped;
             }
+        }
+
+        public float GetProgress(IHand hand)
+        {
+            if (_engine.Phase == EnginePhase.Warming) return _engine.WarmProgress;
+            // 途中でやめた部品をもう一度持てば、続きから見せる
+            return CanInteract(hand) && _installing != null && _installingPart == hand.Held.Kind ? _installing.Progress : 0f;
         }
 
         public void Interact(IHand hand, float deltaTime)

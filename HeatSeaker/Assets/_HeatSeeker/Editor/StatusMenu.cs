@@ -160,7 +160,7 @@ namespace HeatSeeker.Editor
             return group;
         }
 
-        private static Sprite LoadSprite(string file)
+        internal static Sprite LoadSprite(string file)
         {
             string path = $"{ArtFolder}{file}.png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);

@@ -7,13 +7,16 @@ namespace HeatSeeker.Mansion
 {
     /// <summary>
     /// 窓を付ける壁と、割れた窓で早く冷える場所を決める。
-    /// 向こう側に何もない壁だけを使うので、窓の外に別の部屋が来ることはない。
+    /// 向こう側に何もない壁だけを使うので、窓の外に別の部屋が来ることはない。すぐ前が自分の館の壁になる所にも付けない。
     /// </summary>
     public sealed class WindowPlanner
     {
         private const int MaxPerRoom = 2;
         private const int MaxInCorridor = 3;
+        private const int MinInSunRoom = 3;
         private const int MaxBroken = 2;
+        // 窓の正面に、館の壁が来てはいけない距離（マス）
+        private const int OpenView = 4;
         // 廊下の窓どうしが並んで見えない距離（マス）
         private const int CorridorSpacing = 4;
         // 割れた窓から廊下の両側へ、冷気が届くマスの数
@@ -31,18 +34,22 @@ namespace HeatSeeker.Mansion
 
         private readonly Random _random;
         private readonly FloorPlan _floor;
+        // この階の窓の正面に来ると、景色を塞ぐ階
+        private readonly FloorPlan[] _walls;
 
-        private WindowPlanner(FloorPlan floor, Random random)
+        /// <param name="above">上の階。なければnull</param>
+        private WindowPlanner(FloorPlan floor, FloorPlan above, Random random)
         {
             _floor = floor;
+            _walls = above == null ? new[] { floor } : new[] { floor, above };
             _random = random;
         }
 
         public static WindowPlan Create(MansionPlan plan)
         {
             var random = new Random(plan.Seed);
-            var ground = new WindowPlanner(plan.Ground, random);
-            var upper = new WindowPlanner(plan.Upper, random);
+            var ground = new WindowPlanner(plan.Ground, plan.Upper, random);
+            var upper = new WindowPlanner(plan.Upper, null, random);
 
             // 冷える部屋と廊下は、できるだけ違う階に分ける。続けて通ると、戻る所がなくなる
             WindowPlanner[] floors = { ground, upper };
@@ -112,19 +119,33 @@ namespace HeatSeeker.Mansion
 
         private bool IsCorridor(int x, int y) => _floor.SpaceAt(new Vector2Int(x, y)) == RoomKind.Corridor;
 
-        /// <summary>館の外に面していて、扉も暖炉もない壁。玄関の扉のある所も除く。</summary>
+        /// <summary>館の外に面していて、前が開けていて、扉も暖炉もない壁。玄関の扉のある所も除く。</summary>
         private List<PlacedWindow> FindSpots(RoomKind space)
         {
             if (WithoutWindows.Contains(space) || RoomCatalog.IsStairs(space)) return new List<PlacedWindow>();
 
             var doors = new HashSet<GridEdge>(_floor.Doors.Select(door => GridEdge.Between(door.Cell, door.BeyondCell)));
             IEnumerable<Vector2Int> cells = space == RoomKind.Corridor ? _floor.Corridor : _floor.Rooms[space].EachCell();
-            return (from cell in cells
+            List<PlacedWindow> spots = (from cell in cells
                     from outside in Cells.Neighbours(cell)
                     where _floor.SpaceAt(outside) == RoomKind.None
                     let window = new PlacedWindow(space, cell, outside, space == RoomKind.SunRoom, isBroken: false)
                     where !doors.Contains(window.Edge) && !IsBehindFireplace(window) && !EntranceLayout.HitsFrontDoor(_floor, window)
                     select window).ToList();
+            List<PlacedWindow> open = spots.Where(HasOpenView).ToList();
+            // サンルームは窓が主役なので、足りない時は、前が開けていない所にも付ける
+            return space == RoomKind.SunRoom && open.Count < MinInSunRoom ? spots : open;
+        }
+
+        private bool HasOpenView(PlacedWindow window)
+        {
+            Vector2Int outward = window.Outside - window.Cell, ahead = window.Cell;
+            for (int i = 0; i < OpenView; i++)
+            {
+                ahead += outward;
+                if (_walls.Any(floor => floor.SpaceAt(ahead) != RoomKind.None)) return false;
+            }
+            return true;
         }
 
         private bool IsBehindFireplace(PlacedWindow window)

@@ -12,7 +12,7 @@ namespace HeatSeeker.Mansion
     /// <summary>
     /// 扉。Eで開け閉めする。凍っている間と、鍵がかかっている間は、PlayerもGuestも開けられない。
     /// </summary>
-    public sealed class Door : MonoBehaviour, IInteractable, IRefusable
+    public sealed class Door : MonoBehaviour, IInteractable, IRefusable, ITimedWork
     {
         private static readonly List<Door> Active = new List<Door>();
 
@@ -27,6 +27,7 @@ namespace HeatSeeker.Mansion
 
         private bool _isUnlocked;
         private bool _isUnlocking;
+        private float _unlockElapsed;
         private float _angle;
         private float _targetAngle;
         private float _degreesPerSecond;
@@ -59,9 +60,15 @@ namespace HeatSeeker.Mansion
         public string GetTextKey(IHand hand)
         {
             if (IsFrozen) return TextKeys.Frozen;
-            if (_isUnlocking) return null;
+            if (_isUnlocking) return TextKeys.Unlocking;
             if (IsLocked) return CanInteract(hand) ? TextKeys.Unlock : TextKeys.Locked;
             return IsOpen ? TextKeys.CloseDoor : TextKeys.OpenDoor;
+        }
+
+        public float GetProgress(IHand hand)
+        {
+            if (IsFrozen) return _ice.GetProgress(hand);
+            return _isUnlocking ? _unlockElapsed / _unlockSeconds : 0f;
         }
 
         public void Interact(IHand hand, float deltaTime)
@@ -83,7 +90,7 @@ namespace HeatSeeker.Mansion
         {
             _isUnlocking = true;
             SoundPlayer.PlayAt(SoundNames.DoorUnlock, Center);
-            yield return new WaitForSeconds(_unlockSeconds);
+            for (_unlockElapsed = 0f; _unlockElapsed < _unlockSeconds; _unlockElapsed += Time.deltaTime) yield return null;
             _isUnlocking = false;
             _isUnlocked = true;
             Open(opener, _swingSeconds);

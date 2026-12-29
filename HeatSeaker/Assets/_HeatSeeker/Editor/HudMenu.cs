@@ -14,6 +14,10 @@ namespace HeatSeeker.Editor
     public static class HudMenu
     {
         private const string HudName = "HUD";
+        private const string RingName = "Progress";
+        // 輪は、22ドットの絵を2倍で出す
+        private const float RingSize = 44f;
+        private const float LabelY = -46f;
         private const string TextPath = "Assets/_HeatSeeker/Data/Texts_English.asset";
 
         private static readonly Dictionary<string, string> English = new Dictionary<string, string>
@@ -46,6 +50,7 @@ namespace HeatSeeker.Editor
             { TextKeys.CloseDoor, "Close" },
             { TextKeys.Locked, "Locked" },
             { TextKeys.Unlock, "Unlock" },
+            { TextKeys.Unlocking, "Unlocking" },
             { TextKeys.BoardedUp, "Boarded Up" },
             { TextKeys.WontOpen, "Won't Open" },
             { TextKeys.InstallPart, "Install" },
@@ -130,7 +135,7 @@ namespace HeatSeeker.Editor
             dot.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             dot.raycastTarget = false;
 
-            RectTransform labelRect = Rect(root, "Label", new Vector2(0f, -38f), new Vector2(600f, 40f));
+            RectTransform labelRect = Rect(root, "Label", new Vector2(0f, LabelY), new Vector2(600f, 40f));
             var label = labelRect.gameObject.AddComponent<Text>();
             label.font = UiParts.LoadDotFont();
             label.fontSize = 16;
@@ -146,7 +151,41 @@ namespace HeatSeeker.Editor
             Assign(view, "_group", group);
             Assign(view, "_dot", dot);
             Assign(view, "_label", label);
+            AddRing(view);
             return view;
+        }
+
+        /// <summary>今あるシーンの照準に、進み具合の輪がなければ足す。</summary>
+        internal static void EnsureRing()
+        {
+            foreach (CrosshairView view in Object.FindObjectsOfType<CrosshairView>())
+                if (view.transform.Find(RingName) == null) AddRing(view);
+        }
+
+        private static void AddRing(CrosshairView view)
+        {
+            RectTransform ring = Rect(view.transform, RingName, Vector2.zero, new Vector2(RingSize, RingSize));
+            var group = ring.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            Sprite sprite = StatusMenu.LoadSprite("ProgressRing");
+            AddRingImage(ring, "Rest", sprite, new Color(0f, 0f, 0f, 0.55f));
+            Image fill = AddRingImage(ring, "Fill", sprite, new Color(0.9f, 0.9f, 0.88f, 0.95f));
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Radial360;
+            fill.fillOrigin = (int)Image.Origin360.Top;
+            fill.fillClockwise = true;
+            fill.fillAmount = 0f;
+            Assign(view, "_ring", group);
+            Assign(view, "_ringFill", fill);
+        }
+
+        private static Image AddRingImage(Transform ring, string name, Sprite sprite, Color color)
+        {
+            var image = Rect(ring, name, Vector2.zero, new Vector2(RingSize, RingSize)).gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
         }
 
         // 位置は、画面の真ん中から測る

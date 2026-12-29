@@ -5,7 +5,7 @@ using UnityEngine;
 namespace HeatSeeker.Interaction
 {
     /// <summary>ドアノブなどを覆う氷。火の点いたライターを持って、Eを押し続けると溶ける。</summary>
-    public sealed class Ice : MonoBehaviour, IInteractable
+    public sealed class Ice : MonoBehaviour, IInteractable, ITimedWork
     {
         [SerializeField, Min(0.1f), Tooltip("溶けきるまでに、火を当て続ける秒数")]
         private float _thawSeconds = 6f;
@@ -31,6 +31,8 @@ namespace HeatSeeker.Interaction
 
         // 火がない時は「凍っている」とだけ伝え、火が要ることに自分で気づかせる
         public string GetTextKey(IHand hand) => CanInteract(hand) ? TextKeys.Melt : TextKeys.Frozen;
+
+        public float GetProgress(IHand hand) => IsMelted ? 0f : _thaw.Progress;
 
         public void Interact(IHand hand, float deltaTime)
         {

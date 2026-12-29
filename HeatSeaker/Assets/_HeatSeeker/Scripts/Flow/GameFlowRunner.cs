@@ -53,6 +53,18 @@ namespace HeatSeeker.Flow
 
             Current = Instantiate(prefab);
             DontDestroyOnLoad(Current.gameObject);
+            Current.AddStandbyCamera();
+        }
+
+        // シーンが替わる間は、どのシーンのカメラもない瞬間がある。いつも一番後ろに、真っ黒を映しておく
+        private void AddStandbyCamera()
+        {
+            var standby = new GameObject("StandbyCamera").AddComponent<Camera>();
+            standby.transform.SetParent(transform, false);
+            standby.depth = -100f;
+            standby.cullingMask = 0;
+            standby.clearFlags = CameraClearFlags.SolidColor;
+            standby.backgroundColor = Color.black;
         }
 
         // 最初のシーンが読み込まれた後に呼ばれる

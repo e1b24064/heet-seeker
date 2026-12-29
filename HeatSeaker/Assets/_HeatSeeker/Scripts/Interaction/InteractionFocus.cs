@@ -15,15 +15,20 @@ namespace HeatSeeker.Interaction
         /// <summary>見ている物ではなく、手に持っている物を使うのか。</summary>
         public bool IsInHand { get; }
 
-        public InteractionFocus(string textKey, bool canInteract, bool isHold, bool isInHand = false)
+        /// <summary>時間のかかる作業の進み具合。0〜1。始まっていなければ0。</summary>
+        public float Progress { get; }
+
+        public InteractionFocus(string textKey, bool canInteract, bool isHold, bool isInHand = false, float progress = 0f)
         {
             TextKey = textKey;
             CanInteract = canInteract;
             IsHold = isHold;
             IsInHand = isInHand;
+            Progress = progress;
         }
 
-        public bool Equals(in InteractionFocus other) =>
+        /// <summary>文章と点の見た目が同じか。進み具合は、毎フレーム変わるので比べない。</summary>
+        public bool LooksSame(in InteractionFocus other) =>
             TextKey == other.TextKey && CanInteract == other.CanInteract && IsHold == other.IsHold
             && IsInHand == other.IsInHand;
     }

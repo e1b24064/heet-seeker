@@ -20,6 +20,7 @@ namespace HeatSeeker.Core
         public const string CloseDoor = "door.close";
         public const string Locked = "door.locked";
         public const string Unlock = "door.unlock";
+        public const string Unlocking = "door.unlocking";
         public const string BoardedUp = "door.boardedUp";
         public const string WontOpen = "door.wontOpen";
         public const string InstallPart = "snowcat.install";

@@ -26,7 +26,8 @@ namespace HeatSeeker.UI
             _view.IsVisible = !_capture.IsCaught;
 
             InteractionFocus focus = _interaction.Focus;
-            if (!focus.Equals(_shown)) Show(focus);
+            _view.Progress = focus.Progress;
+            if (!focus.LooksSame(_shown)) Show(focus);
         }
 
         private void Show(InteractionFocus focus)

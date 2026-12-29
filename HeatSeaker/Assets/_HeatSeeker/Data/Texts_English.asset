@@ -211,3 +211,5 @@ MonoBehaviour:
     Text: Close
   - Key: inventory.bodyHeat
     Text: BODY HEAT
+  - Key: door.unlocking
+    Text: Unlocking

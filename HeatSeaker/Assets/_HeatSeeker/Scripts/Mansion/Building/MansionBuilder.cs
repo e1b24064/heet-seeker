@@ -17,11 +17,6 @@ namespace HeatSeeker.Mansion
     [RequireComponent(typeof(WalkableArea))]
     public sealed class MansionBuilder : MonoBehaviour
     {
-        // 窓の外の、木の並びと山の向き
-        private static readonly int ScenerySeed = Shader.PropertyToID("_ScenerySeed");
-        // 大きすぎると、シェーダーの計算が粗くなる
-        private const int SceneryCount = 100;
-
         [SerializeField, Tooltip("入れると、いつも下のシード値の館になる。同じ館で確かめたい時に使う")]
         private bool _usesFixedSeed;
         [SerializeField, Tooltip("「間取りを見る」の番号と同じ")] private int _seed;
@@ -52,7 +47,7 @@ namespace HeatSeeker.Mansion
             ground.PlaceEntrance();
 
             WindowPlan windows = WindowPlanner.Create(Plan);
-            Shader.SetGlobalFloat(ScenerySeed, Plan.Seed % SceneryCount + 0.3f);
+            gameObject.AddComponent<WindowScenery>().Show(Plan, windows);
             ground.PlaceWindows(windows.Ground, _coldRoomLoss, _coldCorridorLoss);
             upper.PlaceWindows(windows.Upper, _coldRoomLoss, _coldCorridorLoss);
 

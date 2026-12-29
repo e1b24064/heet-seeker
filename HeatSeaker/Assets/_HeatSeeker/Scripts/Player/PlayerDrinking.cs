@@ -24,6 +24,9 @@ namespace HeatSeeker.Player
         /// <summary>今、飲めるか。</summary>
         public bool CanDrink => _items.IsHolding(ItemKind.WarmCan) && !_movement.IsRunning && !_temperature.IsFrozen;
 
+        /// <summary>どこまで飲んだか。0〜1。</summary>
+        public float Progress => _elapsed / _drinkSeconds;
+
         private void Awake()
         {
             _items = GetComponent<PlayerItems>();

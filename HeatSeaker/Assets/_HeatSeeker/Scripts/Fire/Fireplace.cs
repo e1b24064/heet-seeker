@@ -10,7 +10,7 @@ namespace HeatSeeker.Fire
     /// <summary>
     /// 暖炉。薪を手に持って使うと燃え、近くにいるPlayerを暖める。燃えている間は、凍った缶も温められる。前（青い矢印）が部屋の内側を向くように置く。
     /// </summary>
-    public sealed class Fireplace : MonoBehaviour, IInteractable
+    public sealed class Fireplace : MonoBehaviour, IInteractable, ITimedWork
     {
         private static readonly List<Fireplace> Active = new List<Fireplace>();
 
@@ -78,6 +78,8 @@ namespace HeatSeeker.Fire
             if (IsBurning) return CanInteract(hand) ? TextKeys.HeatItem : null;
             return CanInteract(hand) ? TextKeys.AddFirewood : TextKeys.NeedsFirewood;
         }
+
+        public float GetProgress(IHand hand) => IsBurning && CanInteract(hand) ? _heating.Progress : 0f;
 
         public void Interact(IHand hand, float deltaTime)
         {
