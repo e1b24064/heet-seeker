@@ -50,7 +50,7 @@ namespace HeatSeeker.Guest
 
         private void OnDisable() => _decision?.Stop();
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
         private GUIStyle _style;
 
         // 今どの枝にいるかを画面に出す。開発用で、完成版には出ない

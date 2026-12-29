@@ -9,7 +9,7 @@ namespace HeatSeeker.Guest
     [RequireComponent(typeof(GuestPerception))]
     public sealed class GuestDebugView : MonoBehaviour
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
         private GuestPerception _perception;
         private GUIStyle _style;
 

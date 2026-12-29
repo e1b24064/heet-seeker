@@ -37,6 +37,7 @@ namespace HeatSeeker.UI
             _view.SensitivityChanged += value => GameSettings.Sensitivity = value;
             _view.BrightnessChanged += value => GameSettings.Brightness = value;
             _noteView.CloseClicked += _menu.Back;
+            if (!NoteFeature.IsOn) _view.RemoveNotes();
             _view.Show(PausePage.Closed, isAtTitle: false);
         }
 

@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -6,7 +6,7 @@ namespace HeatSeeker.Core
 {
     /// <summary>
     /// 開発用の文字（Guestとの距離、シード値、キーの一覧など）を、出すか隠すか。F7で切り替える。
-    /// どのシーンでも自分で現れ、選んだ方を次の再生でも覚えている。完成版のビルドには入らない。
+    /// どのシーンでも自分で現れ、選んだ方を次の再生でも覚えている。Unityの中だけで動き、ビルドしたゲームには入らない。
     /// </summary>
     public sealed class DebugOverlay : MonoBehaviour
     {

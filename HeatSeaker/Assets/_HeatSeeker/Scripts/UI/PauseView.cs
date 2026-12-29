@@ -97,6 +97,28 @@ namespace HeatSeeker.UI
             SetUpSlider(_brightness, GameSettings.MinBrightness, GameSettings.MaxBrightness, value => BrightnessChanged?.Invoke(value));
         }
 
+        /// <summary>メモを開く項目をなくす。空いた所は、下の項目を繰り上げて詰める。</summary>
+        public void RemoveNotes()
+        {
+            Remove(_titleNotes, _titleSettings, _quit);
+            Remove(_notes, _settings, _title);
+        }
+
+        /// <param name="below">消す項目の下にある項目。上から順に渡す</param>
+        private static void Remove(Button removed, params Button[] below)
+        {
+            var rect = (RectTransform)removed.transform;
+            float height = rect.anchoredPosition.y;
+            foreach (Button button in below)
+            {
+                var next = (RectTransform)button.transform;
+                float old = next.anchoredPosition.y;
+                next.anchoredPosition = new Vector2(next.anchoredPosition.x, height);
+                height = old;
+            }
+            removed.gameObject.SetActive(false);
+        }
+
         /// <summary>画面を切り替える。Closedなら全部隠す。</summary>
         /// <param name="isAtTitle">タイトルから開いているか</param>
         public void Show(PausePage page, bool isAtTitle)

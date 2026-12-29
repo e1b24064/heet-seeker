@@ -68,6 +68,8 @@ namespace HeatSeeker.Mansion
 
         private List<PlannedNote> PlanNotes(IReadOnlyCollection<PlannedItem> items)
         {
+            if (!NoteFeature.IsOn) return new List<PlannedNote>();
+
             List<int> unread = NoteRecord.FindUnread(NoteBook.Parse(_notes.text).Count);
             return NotePlanner.Create(Plan.Seed, unread, _noteCount, items);
         }
@@ -97,7 +99,7 @@ namespace HeatSeeker.Mansion
         private Vector3 CenterOf(Vector2Int cell, float height) =>
             transform.TransformPoint(new Vector3((cell.x + 0.5f) * RoomCatalog.CellSize, height, (cell.y + 0.5f) * RoomCatalog.CellSize));
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
         private GUIStyle _style;
 
         // 今いる部屋とシード値を画面に出す。開発用で、完成版には出ない
