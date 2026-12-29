@@ -12,8 +12,8 @@ namespace HeatSeeker.UI
     /// </summary>
     public sealed class MenuHand : MonoBehaviour
     {
-        private const int SkinLength = 64;
-        private const int SkinAround = 16;
+        // 手の絵で、この明るさの所が、そのままの肌の色になる
+        private const float PlainShade = 0.8f;
 
         private static readonly int MainTexture = Shader.PropertyToID("_MainTex");
 
@@ -24,7 +24,8 @@ namespace HeatSeeker.UI
         [SerializeField, Tooltip("物を載せる所。手のひらの表面に置く")] private Transform _palm;
         [SerializeField, Tooltip("曲げる関節")] private Transform[] _joints;
         [SerializeField, Tooltip("関節ごとの曲がりやすさ。_jointsと同じ順")] private float[] _bendiness;
-        [SerializeField, Tooltip("肌の色を変える部品")] private Renderer[] _skin;
+        [SerializeField, Tooltip("手のひらから指先までの、ひと続きの肌")] private Renderer _skin;
+        [SerializeField, Tooltip("手の絵。赤が指先への近さ、緑がしわの影")] private Texture2D _map;
 
         [Header("動き")]
         [SerializeField, Min(0.01f), Tooltip("上げる、下げるのそれぞれにかかる秒数")] private float _moveSeconds = 0.2f;
@@ -38,6 +39,7 @@ namespace HeatSeeker.UI
 
         private Quaternion[] _restRotations;
         private Texture2D _skinTexture;
+        private Color[] _mapPixels;
         private Color[] _pixels;
         private ItemData _wanted;
         private ItemData _shown;
@@ -56,15 +58,16 @@ namespace HeatSeeker.UI
             _restRotations = new Quaternion[_joints.Length];
             for (int i = 0; i < _joints.Length; i++) _restRotations[i] = _joints[i].localRotation;
 
-            _pixels = new Color[SkinLength * SkinAround];
-            _skinTexture = new Texture2D(SkinLength, SkinAround, TextureFormat.RGBA32, false)
+            _mapPixels = _map.GetPixels();
+            _pixels = new Color[_mapPixels.Length];
+            _skinTexture = new Texture2D(_map.width, _map.height, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp,
             };
             var block = new MaterialPropertyBlock();
             block.SetTexture(MainTexture, _skinTexture);
-            foreach (Renderer part in _skin) part.SetPropertyBlock(block);
+            _skin.SetPropertyBlock(block);
             _mover.gameObject.SetActive(false);
         }
 
@@ -84,14 +87,13 @@ namespace HeatSeeker.UI
             if (percent == _percent) return;
             _percent = percent;
 
-            for (int y = 0; y < SkinAround; y++)
+            for (int i = 0; i < _pixels.Length; i++)
             {
-                for (int x = 0; x < SkinLength; x++)
-                {
-                    // 細かすぎると砂のように見えるので、少し大きなまだらにする
-                    float patch = Mathf.Clamp(Mathf.PerlinNoise(x * 0.37f, y * 0.61f), 0f, 1f);
-                    _pixels[y * SkinLength + x] = HandSkin.At(percent, x / (SkinLength - 1f), patch);
-                }
+                // 細かすぎると砂のように見えるので、少し大きなまだらにする
+                float patch = Mathf.Clamp01(Mathf.PerlinNoise(i % _map.width * 0.17f, i / _map.width * 0.17f));
+                Color color = HandSkin.At(percent, _mapPixels[i].r, patch) * (_mapPixels[i].g / PlainShade);
+                color.a = 1f;
+                _pixels[i] = color;
             }
             _skinTexture.SetPixels(_pixels);
             _skinTexture.Apply();

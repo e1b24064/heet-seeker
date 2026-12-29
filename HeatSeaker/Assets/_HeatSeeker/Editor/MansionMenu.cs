@@ -60,6 +60,8 @@ namespace HeatSeeker.Editor
             SetUp(root.GetComponent<MansionBuilder>(), player.transform, guest.transform);
             HudMenu.LoadOrCreateTexts();
             HudMenu.EnsureRing();
+            FontMenu.Restyle(scene);
+            HandMenuBuilder.DressHand();
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

@@ -96,14 +96,22 @@ namespace HeatSeeker.Editor
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             if (prefab != null) return prefab;
 
-            // 肌の色はMenuHandが塗るので、材質は白にしておく
-            GameObject root = HandModel.Build(
-                DoorMenu.LoadOrCreate("M_TempSkin", Color.white),
-                DoorMenu.LoadOrCreate("M_TempSleeve", new Color(0.16f, 0.14f, 0.17f)));
+            GameObject root = HandModel.Build();
             AddLight(root.transform.Find("Mover"));
             prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        /// <summary>前に作った手の、見た目だけを新しくする。シーンに置いた手にも、そのまま反映される。</summary>
+        internal static void DressHand()
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null) return;
+
+            GameObject root = PrefabUtility.LoadPrefabContents(PrefabPath);
+            HandModel.Dress(root);
+            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         // 真っ暗な所でも手が見えるように、手だけに届く小さな光を当てる

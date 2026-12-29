@@ -1691,11 +1691,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a1d5ae5f5b346cb48b526654bd3ecd2a, type: 3}
---- !u!1 &564725666 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6050194192766218636, guid: a1d5ae5f5b346cb48b526654bd3ecd2a, type: 3}
-  m_PrefabInstance: {fileID: 564725665}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &564725667 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6951304660642170803, guid: a1d5ae5f5b346cb48b526654bd3ecd2a, type: 3}
@@ -3677,8 +3672,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 24
+    m_Font: {fileID: 12800000, guid: b1196060908284e428e915a0332a422c, type: 3}
+    m_FontSize: 16
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -3934,11 +3929,14 @@ MonoBehaviour:
   _group: {fileID: 1693622567}
   _dot: {fileID: 1954649652}
   _label: {fileID: 1639180684}
+  _ring: {fileID: 0}
+  _ringFill: {fileID: 0}
   _idleAlpha: 0.3
   _focusedAlpha: 0.95
   _idleSize: 5
   _focusedSize: 10
   _changeSeconds: 0.08
+  _ringFadeSeconds: 0.15
 --- !u!224 &1693622566
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4138,7 +4136,7 @@ MonoBehaviour:
   _stick: {fileID: 1338292024}
   _ember: {fileID: 433274006}
   _lighter: {fileID: 1487799359}
-  _flame: {fileID: 564725666}
+  _flame: {fileID: 0}
   _light: {fileID: 626015125}
   _smoke: {fileID: 2116627794}
   _gap: {x: 9, y: 15}
@@ -4761,6 +4759,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _texts: {fileID: 11400000, guid: adbc1b4bdbc33944eabb0e6a00165eaa, type: 2}
   _key: flow.skip
+  _isUpperCase: 0
 --- !u!114 &1940259951
 MonoBehaviour:
   m_ObjectHideFlags: 0

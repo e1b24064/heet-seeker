@@ -47,21 +47,26 @@ namespace HeatSeeker.Editor
         private static void DressFlame(Transform flame)
         {
             foreach (Transform old in flame.Cast<Transform>().ToList()) Object.DestroyImmediate(old.gameObject);
-            Mesh tongue = SnowcatMenu.SaveMeshAt(Folder + "FlameTongue.asset", BuildTongue());
-            Material outer = LoadGlow("M_FlameOuter", new Color(1f, 0.3f, 0.05f, 1f)), inner = LoadGlow("M_FlameInner", new Color(1f, 0.74f, 0.26f, 1f));
             foreach (Vector4 place in Tongues)
             {
                 Transform part = new GameObject("Tongue").transform;
                 part.SetParent(flame, false);
                 part.localPosition = new Vector3(place.x, 0f, place.y);
                 part.localScale = new Vector3(place.w, place.z, place.w * 0.7f);
-                AddFlame(part, "Outer", tongue, outer);
-                // 内側は、少し前に低く重ねる
-                Transform core = AddFlame(part, "Inner", tongue, inner);
-                core.localPosition = new Vector3(0f, 0f, 0.5f);
-                core.localScale = new Vector3(0.6f, 0.62f, 0.75f);
+                AddTongue(part, forward: 1f);
                 part.gameObject.AddComponent<Fire.FlameTongue>();
             }
+        }
+
+        /// <summary>赤い外側と黄色い内側を重ねた、炎の舌を1枚付ける。高さも太さも1で作る。</summary>
+        /// <param name="forward">見る側。1なら+z、-1なら-z。内側を、そちらへ少し出す</param>
+        public static void AddTongue(Transform parent, float forward)
+        {
+            Mesh tongue = SnowcatMenu.SaveMeshAt(Folder + "FlameTongue.asset", BuildTongue());
+            AddFlame(parent, "Outer", tongue, LoadGlow("M_FlameOuter", new Color(1f, 0.3f, 0.05f, 1f)));
+            Transform core = AddFlame(parent, "Inner", tongue, LoadGlow("M_FlameInner", new Color(1f, 0.74f, 0.26f, 1f)));
+            core.localPosition = new Vector3(0f, 0f, 0.5f * forward);
+            core.localScale = new Vector3(0.6f, 0.62f, 0.75f);
         }
 
         private static Transform AddFlame(Transform parent, string name, Mesh mesh, Material material)

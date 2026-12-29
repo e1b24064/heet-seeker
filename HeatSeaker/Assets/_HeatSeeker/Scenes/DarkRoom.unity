@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 2
   m_LinearFogEnd: 9
-  m_AmbientSkyColor: {r: 0.22000001, g: 0.264, b: 0.374, a: 1.1}
-  m_AmbientEquatorColor: {r: 0.088, g: 0.11000001, b: 0.165, a: 1.1}
-  m_AmbientGroundColor: {r: 0.022, g: 0.027500002, b: 0.044, a: 1.1}
+  m_AmbientSkyColor: {r: 0.06600001, g: 0.0792, b: 0.11220001, a: 0.33}
+  m_AmbientEquatorColor: {r: 0.0264, g: 0.033000004, b: 0.049500003, a: 0.33}
+  m_AmbientGroundColor: {r: 0.0066, g: 0.008250001, b: 0.0132, a: 0.33}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -1729,6 +1729,7 @@ MonoBehaviour:
   _blocker: {fileID: 292306533}
   _openAngle: 95
   _swingSeconds: 0.7
+  _unlockSeconds: 1.1
 --- !u!208 &292306533
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -2380,6 +2381,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a4b14c30e15c0544daae89d220a5f9f6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1154102645}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a4b14c30e15c0544daae89d220a5f9f6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1154102646}
   m_SourcePrefab: {fileID: 100100000, guid: a4b14c30e15c0544daae89d220a5f9f6, type: 3}
 --- !u!1 &360979777
 GameObject:
@@ -2813,6 +2817,9 @@ MonoBehaviour:
   _secondsToEmpty: 5
   _secondsToFull: 8
   _resumeRatio: 0.3
+  _crouchSpeed: 1
+  _crouchHeight: 0.9
+  _crouchSeconds: 0.25
 --- !u!114 &437575701
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2883,6 +2890,8 @@ MonoBehaviour:
   _lighter: {fileID: 728966788}
   _lossPerMinute: 5
   _lossPerMinuteWithLighter: 4
+  _warmerPerSecond: 4
+  _warmerSeconds: 15
   _debugSpeed: 1
   _currentPercent: 100
 --- !u!114 &437575706
@@ -7222,6 +7231,7 @@ MonoBehaviour:
   _missingColor: {r: 0.9, g: 0.08, b: 0.04, a: 1}
   _installedColor: {r: 0.1, g: 0.9, b: 0.25, a: 1}
   _headlight: {fileID: 1395556708}
+  _lenses: []
 --- !u!65 &989247586
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8036,6 +8046,9 @@ MonoBehaviour:
   _swayDegrees: 5
   _wobbleDegrees: {x: 3.5, y: 4.5, z: 3}
   _wobbleFrequency: 7
+  _frenzyDegrees: {x: 10, y: 24, z: 16}
+  _frenzyFrequency: 5
+  _frenzySeconds: 0.35
 --- !u!114 &1154102634
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8051,6 +8064,7 @@ MonoBehaviour:
   _playerEyes: {fileID: 963194228}
   _lighter: {fileID: 728966788}
   _sightDistanceInDark: 4
+  _sightDistanceOfCrouching: 2.5
   _sightDistanceOfFlame: 12
   _sightAngle: 110
   _eyeHeight: 1.85
@@ -8138,6 +8152,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _turnSpeed: 360
+  _otherFloorRatio: 0.3
 --- !u!195 &1154102639
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -8208,14 +8223,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e705f713e39f6a4dad490e2f341bda0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _lunge: {fileID: 8300000, guid: 3abd052c0c8a24647808c47f409d3aee, type: 3}
-  _scare: {fileID: 8300000, guid: 042d9fca40b4ffc459871d7553555f46, type: 3}
-  _stick: {fileID: 8300000, guid: 3e22bbf9fcb463e43b60952a804b5d4f, type: 3}
-  _suction: {fileID: 8300000, guid: adc25b3599a190e4d92dd5a1f990b720, type: 3}
-  _swat: {fileID: 8300000, guid: d02eceee7d4029647a6e4262107d0fd0, type: 3}
-  _rip: {fileID: 8300000, guid: 45c299e27dff4a7409124d2c323694d1, type: 3}
-  _volume: 0.8
-  _scareVolume: 1
 --- !u!114 &1154102643
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8228,45 +8235,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 076c563f8c70b45458be9ff093211e30, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _wanderLines:
-  - {fileID: 8300000, guid: 775f5b94669162043bcf641bb4400ef1, type: 3}
-  - {fileID: 8300000, guid: 47087a01e1f5c4a40844019e88a66014, type: 3}
-  - {fileID: 8300000, guid: ba0f1b2cf2551ff45a580be1d5ae477f, type: 3}
-  - {fileID: 8300000, guid: 82e140f600627e74cbaace9ded052033, type: 3}
-  - {fileID: 8300000, guid: 4ecc1cc94a23bd74083687941d2c2fe1, type: 3}
-  _searchLines:
-  - {fileID: 8300000, guid: ded28a50cf1fed947a8e7554ed4346f6, type: 3}
-  - {fileID: 8300000, guid: 76418a9cdfdbcac40b2305752c99384b, type: 3}
-  - {fileID: 8300000, guid: 7de3f7d858add444c846d930bb30bb08, type: 3}
-  - {fileID: 8300000, guid: 82d942bbf468a844dbe4913690f5d35f, type: 3}
-  _warmLines:
-  - {fileID: 8300000, guid: 2c04696f8be04af4ba66475df8747672, type: 3}
-  - {fileID: 8300000, guid: 264d92388cc73844a8da931fd6f9ee75, type: 3}
-  _spotLines:
-  - {fileID: 8300000, guid: 2a880bdba345f284195cae1d1b9bbb5f, type: 3}
-  - {fileID: 8300000, guid: 82cffa8fe99e09148b5663167c3e0913, type: 3}
-  _grabLines:
-  - {fileID: 8300000, guid: 0e91612c9dacec34492fd9033cf8024b, type: 3}
-  - {fileID: 8300000, guid: e2da3c3a9cde52f4aa4c2d69506fe061, type: 3}
-  _lineVolume: 0.8
   _wanderGap: {x: 7, y: 16}
   _searchGap: {x: 3, y: 5}
   _warmGap: {x: 3, y: 7}
   _whisperDelay: 1.35
   _spotChance: 0.6
-  _jaw:
-  - {fileID: 8300000, guid: cfeeebf05d5286a4b894bbbdb683ad68, type: 3}
-  - {fileID: 8300000, guid: ebd565b2df678494ba6e17915205de20, type: 3}
-  - {fileID: 8300000, guid: 161df05fa1e14244e84c364883dec164, type: 3}
-  - {fileID: 8300000, guid: 50c963f5acaddb0429189fdd49cd7e49, type: 3}
-  - {fileID: 8300000, guid: 33047b46addc85744849fc1d38d9100b, type: 3}
   _jawWander: {x: 1.2, y: 4, z: 0.4}
   _jawSearch: {x: 0.8, y: 2.2, z: 0.45}
   _jawWarmHands: {x: 0.05, y: 0.35, z: 0.85}
   _jawGrab: {x: 0.05, y: 0.4, z: 0.9}
   _jawStunned: {x: 0, y: 0.15, z: 1}
-  _nearDistance: 1.2
-  _farDistance: 16
 --- !u!114 &1154102644
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8279,22 +8257,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50ee21f9ebf68544384db168926ae8f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _rise: {fileID: 8300000, guid: b96774b9961aa2d4a97545275deb7c7b, type: 3}
-  _hit: {fileID: 8300000, guid: 9d5b1d1ec0cfc9a4a82942e8dd75d41d, type: 3}
-  _riseVolume: 0.8
-  _hitVolume: 1
   _hitCooldown: 12
   _low:
-    Clip: {fileID: 8300000, guid: e310f061d10014949b85662ef2a0786c, type: 3}
     Volume: {x: 0.62, y: 0.85}
   _jaw:
-    Clip: {fileID: 8300000, guid: ce60a597f28c04f4cad936579fd6fef3, type: 3}
     Volume: {x: 0.55, y: 0.95}
   _high:
-    Clip: {fileID: 8300000, guid: 6207884ac10fb4e4d8d37649dc728e3c, type: 3}
     Volume: {x: 0.28, y: 0.6}
   _dissonance:
-    Clip: {fileID: 8300000, guid: 3d751819b5d998b4b9b697edfb797942, type: 3}
     Volume: {x: 0.34, y: 0.5}
   _nearDistance: 1.5
   _farDistance: 8
@@ -8318,6 +8288,26 @@ MonoBehaviour:
   _openSeconds: 1.2
   _slamSeconds: 0.25
   _slamSpeed: 2.5
+--- !u!114 &1154102646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1154102628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d9e34b9b1cafdd45b22b007d68ec145, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _slowSeconds: 1.7
+  _fastSeconds: 0.95
+  _lastDelay: 0.4
+  _color: {r: 1, g: 0.16, b: 0.05, a: 1}
+  _baseGlow: 0.35
+  _gulpGlow: 0.9
+  _pulseSeconds: 0.7
+  _fadeSeconds: 0.8
 --- !u!1 &1165177771
 GameObject:
   m_ObjectHideFlags: 0
@@ -10629,6 +10619,7 @@ MonoBehaviour:
   _blocker: {fileID: 1584486574}
   _openAngle: 95
   _swingSeconds: 0.7
+  _unlockSeconds: 1.1
 --- !u!208 &1584486574
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -10949,11 +10940,14 @@ MonoBehaviour:
   _group: {fileID: 1653958751}
   _dot: {fileID: 191760237}
   _label: {fileID: 1746626612}
+  _ring: {fileID: 0}
+  _ringFill: {fileID: 0}
   _idleAlpha: 0.3
   _focusedAlpha: 0.95
   _idleSize: 5
   _focusedSize: 10
   _changeSeconds: 0.08
+  _ringFadeSeconds: 0.15
 --- !u!224 &1653958750
 RectTransform:
   m_ObjectHideFlags: 0
@@ -11302,8 +11296,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 24
+    m_Font: {fileID: 12800000, guid: b1196060908284e428e915a0332a422c, type: 3}
+    m_FontSize: 16
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -12281,6 +12275,7 @@ MonoBehaviour:
   _blocker: {fileID: 1994795802}
   _openAngle: 95
   _swingSeconds: 0.7
+  _unlockSeconds: 1.1
 --- !u!208 &1994795802
 NavMeshObstacle:
   m_ObjectHideFlags: 0

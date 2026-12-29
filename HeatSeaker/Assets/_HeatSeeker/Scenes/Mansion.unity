@@ -2272,6 +2272,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab04def995f15684cbbf239145025971, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _lidSeconds: 0.2
 --- !u!108 &728966789
 Light:
   m_ObjectHideFlags: 0
@@ -9512,8 +9513,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 24
+    m_Font: {fileID: 12800000, guid: b1196060908284e428e915a0332a422c, type: 3}
+    m_FontSize: 16
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10

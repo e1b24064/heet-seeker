@@ -22,6 +22,8 @@ namespace HeatSeeker.Editor
         private static readonly string[] Scenes =
         {
             SceneFolder + "Title.unity", SceneFolder + "Intro.unity", SceneFolder + "Mansion.unity", SceneFolder + "Ending.unity",
+            // 館のシーンの元になるので、一緒にそろえる
+            SceneFolder + "DarkRoom.unity",
         };
 
         // ドット文字は1文字の幅が広いので、前の書体の大きさから、はみ出さない大きさに替える
@@ -46,7 +48,7 @@ namespace HeatSeeker.Editor
             foreach (string path in Scenes)
             {
                 Scene scene = EditorSceneManager.OpenScene(path);
-                foreach (GameObject root in scene.GetRootGameObjects()) count += Restyle(root);
+                count += Restyle(scene);
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }
@@ -54,7 +56,15 @@ namespace HeatSeeker.Editor
             Debug.Log($"{count}か所の文字を、ドット文字に替えた");
         }
 
+        /// <summary>開いているシーンの文字をそろえる。</summary>
         /// <returns>替えた文字の数</returns>
+        internal static int Restyle(Scene scene)
+        {
+            int count = 0;
+            foreach (GameObject root in scene.GetRootGameObjects()) count += Restyle(root);
+            return count;
+        }
+
         private static int Restyle(GameObject root)
         {
             Font dots = UiParts.LoadDotFont();

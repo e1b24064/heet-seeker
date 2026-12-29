@@ -10,15 +10,33 @@ namespace HeatSeeker.Fire
     [RequireComponent(typeof(Light))]
     public sealed class Lighter : MonoBehaviour
     {
+        // ふたがここまで開くと、炎が出る。閉じ始めると、すぐ消える
+        private const float FlameOpening = 0.55f;
+
+        [SerializeField, Min(0.01f), Tooltip("ふたを開ける、閉めるのそれぞれにかかる秒数")]
+        private float _lidSeconds = 0.2f;
+
         private Light _light;
 
         /// <summary>火が点いているか。</summary>
         public bool IsLit { get; private set; }
 
+        /// <summary>ふたの開き具合。0で閉じていて、1で開ききっている。</summary>
+        public float LidOpening { get; private set; }
+
+        /// <summary>炎が見えているか。点けた後、ふたが開くまでの間だけ、IsLitより遅れる。</summary>
+        public bool IsFlameVisible => IsLit && LidOpening >= FlameOpening;
+
         private void Awake()
         {
             _light = GetComponent<Light>();
             _light.enabled = false;
+        }
+
+        private void Update()
+        {
+            LidOpening = Mathf.MoveTowards(LidOpening, IsLit ? 1f : 0f, Time.deltaTime / _lidSeconds);
+            _light.enabled = IsFlameVisible;
         }
 
         /// <summary>点いていれば消し、消えていれば点ける。</summary>
@@ -32,7 +50,6 @@ namespace HeatSeeker.Fire
             if (IsLit == isLit) return;
 
             IsLit = isLit;
-            _light.enabled = isLit;
             SoundPlayer.Play(isLit ? SoundNames.LighterOn : SoundNames.LighterOff);
         }
 
