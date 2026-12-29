@@ -61,9 +61,6 @@ namespace HeatSeeker.Editor
         internal static GameObject Build(Transform parent, string name, Vector3 position, float angle, bool isFrozen,
             ItemData key = null)
         {
-            Material wood = LoadOrCreate("M_TempDoor", new Color(0.2f, 0.12f, 0.07f));
-            Material metal = LoadOrCreate("M_TempKnob", new Color(0.55f, 0.42f, 0.2f));
-
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
             root.transform.localPosition = position;
@@ -73,16 +70,12 @@ namespace HeatSeeker.Editor
             hinge.SetParent(root.transform, false);
             hinge.localPosition = new Vector3(-Width / 2f, 0f, 0f);
 
-            // 数字は、蝶番から見た箱の中心と大きさ（m）
-            GameObject panel = Box(hinge, "Panel", wood, new Vector3(Width / 2f, Height / 2f, 0f),
-                new Vector3(Width - 0.02f, Height - 0.02f, Thickness));
-            for (int side = -1; side <= 1; side += 2)
-            {
-                float front = side * Thickness / 2f;
-                Decorate(hinge, "PanelUpper", wood, new Vector3(0.6f, 1.55f, front), new Vector3(0.8f, 0.7f, 0.02f));
-                Decorate(hinge, "PanelLower", wood, new Vector3(0.6f, 0.5f, front), new Vector3(0.8f, 0.6f, 0.02f));
-                Decorate(hinge, "Knob", metal, new Vector3(1.1f, KnobHeight, side * 0.065f), new Vector3(0.06f, 0.06f, 0.05f));
-            }
+            // 見た目は後から付けるので、当たり判定だけを置く
+            Transform panel = new GameObject("Panel").transform;
+            panel.SetParent(hinge, false);
+            panel.localPosition = new Vector3(Width / 2f, Height / 2f, 0f);
+            panel.localScale = new Vector3(Width - 0.02f, Height - 0.02f, Thickness);
+            panel.gameObject.AddComponent<BoxCollider>();
 
             var blocker = root.AddComponent<NavMeshObstacle>();
             blocker.shape = NavMeshObstacleShape.Box;
@@ -98,12 +91,12 @@ namespace HeatSeeker.Editor
             serialized.FindProperty("_key").objectReferenceValue = key;
             if (isFrozen) serialized.FindProperty("_ice").objectReferenceValue = BuildIce(hinge);
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            DoorModel.DressDoor(root, isFrozen, key != null);
             return root;
         }
 
         private static Ice BuildIce(Transform hinge)
         {
-            Material material = LoadOrCreate("M_TempDoorIce", new Color(0.62f, 0.78f, 0.9f));
             var ice = new GameObject("Ice");
             ice.transform.SetParent(hinge, false);
             ice.transform.localPosition = new Vector3(1.07f, KnobHeight, 0f);
@@ -115,27 +108,11 @@ namespace HeatSeeker.Editor
 
             Transform visual = new GameObject("Visual").transform;
             visual.SetParent(ice.transform, false);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                Chunk(visual, material, new Vector3(0.03f, 0f, side * 0.07f), new Vector3(0.15f, 0.16f, 0.11f), 20f);
-                Chunk(visual, material, new Vector3(-0.05f, 0.07f, side * 0.05f), new Vector3(0.13f, 0.11f, 0.08f), -35f);
-                Chunk(visual, material, new Vector3(-0.02f, -0.1f, side * 0.05f), new Vector3(0.1f, 0.14f, 0.07f), 12f);
-                Chunk(visual, material, new Vector3(0.04f, -0.2f, side * 0.045f), new Vector3(0.035f, 0.16f, 0.035f), 45f);
-                Chunk(visual, material, new Vector3(-0.04f, -0.22f, side * 0.045f), new Vector3(0.025f, 0.12f, 0.025f), 45f);
-            }
-
             var component = ice.AddComponent<Ice>();
             var serialized = new SerializedObject(component);
             serialized.FindProperty("_visual").objectReferenceValue = visual;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return component;
-        }
-
-        private static void Chunk(Transform parent, Material material, Vector3 center, Vector3 size, float angle)
-        {
-            GameObject chunk = Decorate(parent, "Chunk", material, center, size);
-            // つららは縦のまま、かたまりは傾けて、角ばった氷に見せる
-            chunk.transform.localRotation = size.x < 0.05f ? Quaternion.Euler(0f, angle, 0f) : Quaternion.Euler(angle, angle, angle);
         }
 
         // 見た目だけの箱。当たり判定は付けない

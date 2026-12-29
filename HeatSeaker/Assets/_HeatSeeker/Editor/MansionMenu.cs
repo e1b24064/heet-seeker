@@ -87,7 +87,6 @@ namespace HeatSeeker.Editor
             Assign(builder, "_parts.Floor", DoorMenu.LoadOrCreate("M_TempFloor", new Color(0.22f, 0.15f, 0.10f)));
             InteriorMenu.AssignMaterials(builder);
             Assign(builder, "_parts.Concrete", DoorMenu.LoadOrCreate("M_TempConcrete", new Color(0.24f, 0.24f, 0.25f)));
-            Assign(builder, "_parts.Stairs", DoorMenu.LoadOrCreate("M_TempFurniture", new Color(0.10f, 0.06f, 0.04f)));
 
             Dictionary<ItemKind, ItemData> items = ItemSetupMenu.EnsureItems();
             ItemData key = items[ItemKind.Key];
@@ -95,6 +94,7 @@ namespace HeatSeeker.Editor
             Assign(builder, "_parts.FrozenDoor", LoadOrCreatePrefab("FrozenDoor", () => BuildDoor("FrozenDoor", true, null)));
             Assign(builder, "_parts.LockedDoor", LoadOrCreatePrefab("LockedDoor", () => BuildDoor("LockedDoor", false, key)));
             Assign(builder, "_parts.BoardedDoor", LoadOrCreatePrefab("BoardedDoor", BuildBoardedDoor));
+            DressDoors();
             Assign(builder, "_parts.Fireplace", LoadOrCreatePrefab("Fireplace", BuildFireplace).GetComponent<Fireplace>());
             Assign(builder, "_parts.Snowcat", LoadOrCreatePrefab("Snowcat", BuildSnowcat).GetComponent<EscapeEnding>());
             Assign(builder, "_parts.Shutter", LoadOrCreatePrefab("BrokenShutter", GarageRoomMenu.BuildShutter));
@@ -197,43 +197,35 @@ namespace HeatSeeker.Editor
             return root;
         }
 
-        // 数字は、壁の中心から見た箱の中心と大きさ（m）。壁の表面は0.05の所にある
+        // 壁の表面は、中心から0.05の所にある
         private static GameObject BuildBoardedDoor()
         {
-            Material wood = DoorMenu.LoadOrCreate("M_TempDoor", new Color(0.2f, 0.12f, 0.07f));
-            Material plank = DoorMenu.LoadOrCreate("M_TempPlank", new Color(0.34f, 0.25f, 0.16f));
-            Material nail = DoorMenu.LoadOrCreate("M_TempNail", new Color(0.3f, 0.28f, 0.27f));
-
             var root = new GameObject("BoardedDoor");
             root.AddComponent<BoardedDoor>();
             var hit = root.AddComponent<BoxCollider>();
             hit.center = new Vector3(0f, 1.05f, 0.08f);
             hit.size = new Vector3(1.2f, 2.1f, 0.06f);
 
-            Transform body = root.transform;
-            DoorMenu.Decorate(body, "Panel", wood, new Vector3(0f, 1.05f, 0.055f), new Vector3(1.2f, 2.1f, 0.03f));
-            DoorMenu.Decorate(body, "PanelUpper", wood, new Vector3(0f, 1.55f, 0.07f), new Vector3(0.8f, 0.7f, 0.02f));
-            DoorMenu.Decorate(body, "PanelLower", wood, new Vector3(0f, 0.5f, 0.07f), new Vector3(0.8f, 0.6f, 0.02f));
-
-            // 慌てて打ち付けたように、傾きをそろえない
-            Plank(body, plank, nail, 0.55f, 7f);
-            Plank(body, plank, nail, 1.1f, -4f);
-            Plank(body, plank, nail, 1.62f, 11f);
+            DoorModel.DressBoarded(root);
             return root;
         }
 
-        private static void Plank(Transform parent, Material wood, Material metal, float height, float angle)
+        // 前に作ったプレハブの、動きと数字は残して、見た目だけを新しくする
+        private static void DressDoors()
         {
-            Transform plank = new GameObject("Plank").transform;
-            plank.SetParent(parent, false);
-            plank.localPosition = new Vector3(0f, height, 0.095f);
-            plank.localRotation = Quaternion.Euler(0f, 0f, angle);
+            Redress("Door", root => DoorModel.DressDoor(root, isFrozen: false, isLocked: false));
+            Redress("FrozenDoor", root => DoorModel.DressDoor(root, isFrozen: true, isLocked: false));
+            Redress("LockedDoor", root => DoorModel.DressDoor(root, isFrozen: false, isLocked: true));
+            Redress("BoardedDoor", DoorModel.DressBoarded);
+        }
 
-            DoorMenu.Decorate(plank, "Board", wood, Vector3.zero, new Vector3(1.32f, 0.17f, 0.03f));
-            for (int side = -1; side <= 1; side += 2)
-                for (int row = -1; row <= 1; row += 2)
-                    DoorMenu.Decorate(plank, "Nail", metal, new Vector3(side * 0.6f, row * 0.045f, 0.018f),
-                        new Vector3(0.022f, 0.022f, 0.012f));
+        private static void Redress(string name, System.Action<GameObject> dress)
+        {
+            string path = $"{PrefabFolder}{name}.prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            dress(root);
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         // タイトルから始めた時も、この館で遊べるようにする

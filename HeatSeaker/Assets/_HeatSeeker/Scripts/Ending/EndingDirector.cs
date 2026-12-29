@@ -18,6 +18,8 @@ namespace HeatSeeker.Ending
         [Header("場面")]
         [SerializeField] private PlayableDirector _timeline;
         [SerializeField, Tooltip("場面の中の物の全部。終わったら消す")] private GameObject _stage;
+        [SerializeField, Tooltip("追われている間の曲")] private ChaseMusic _chase;
+        [SerializeField, Min(0f), Tooltip("Guestを振り落として、曲が途切れる時刻")] private float _chaseEnd;
         [SerializeField, Tooltip("場面が終わった後の、真っ暗なカメラ")] private GameObject _screenCamera;
 
         [Header("画面")]
@@ -60,8 +62,13 @@ namespace HeatSeeker.Ending
             _timeline.Play();
             BeginSkip();
             Coroutine opening = StartCoroutine(_curtain.Open(_openSeconds));
-            while (_timeline.time < _timeline.duration - _closeSeconds && !WasSkipped()) yield return null;
+            while (_timeline.time < _timeline.duration - _closeSeconds && !WasSkipped())
+            {
+                _chase.IsChased = _timeline.time < _chaseEnd;
+                yield return null;
+            }
 
+            _chase.IsChased = false;
             StopCoroutine(opening);
             _skipView.Hide();
             yield return _curtain.Close(_skip.IsFull ? 0.4f : _closeSeconds);

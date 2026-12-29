@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace HeatSeeker.Editor
 {
-    /// <summary>エンディングの場面1つ分の音を、Timelineに並べる。</summary>
+    /// <summary>エンディングの場面1つ分の音を、Timelineに並べる。追われている間の曲は、ChaseMusicが別に鳴らす。</summary>
     internal sealed class EndingSounds
     {
         // 1回だけ鳴らす音の、帯の長さ。音は最後まで鳴る
@@ -30,7 +30,6 @@ namespace HeatSeeker.Editor
                     Play(SoundNames.CabDoorSlam, 0.02f);
                     Loop(SoundNames.SnowcatIdle, 0f, EndingShots.Stall, 0.8f, 1f);
                     Play(SoundNames.EngineStall, EndingShots.Stall);
-                    Loop(SoundNames.TensionJaw, 0.85f, length, 1f, 1f);
                     Play(SoundNames.Gasp, 1.02f);
                     Play(SoundNames.EngineCrank, EndingShots.Crank);
                     Play(SoundNames.Moan, 3.7f, 0.8f);
@@ -40,7 +39,6 @@ namespace HeatSeeker.Editor
                     break;
                 case EndingShot.Launch:
                     Loop(SoundNames.SnowcatIdle, 0f, length, 0.9f, 1.4f);
-                    Loop(SoundNames.TensionJaw, 0f, length, 0.5f, 1f);
                     Play(SoundNames.SnowcatDepart, 0.05f);
                     Play(SoundNames.Skid, 0.1f, 0.6f);
                     break;
@@ -50,21 +48,18 @@ namespace HeatSeeker.Editor
                     break;
                 case EndingShot.Cling:
                     Loop(SoundNames.SnowcatIdle, 0f, length, 0.9f, 1.4f);
-                    Loop(SoundNames.TensionJaw, 0f, length, 0.8f, 1f);
                     Play(SoundNames.Skid, 0.15f, 0.9f);
                     Play(SoundNames.Skid, 1.4f, 0.9f);
                     Play(SoundNames.Skid, 2.55f, 0.9f);
                     break;
                 case EndingShot.Cab:
                     Loop(SoundNames.SnowcatIdle, 0f, length, 0.8f, 1.35f);
-                    Loop(SoundNames.TensionJaw, 0f, length, 1f, 1f);
                     Play(SoundNames.Skid, 0.45f, 0.6f);
                     Play(SoundNames.Gasp, 1.62f);
                     Play(SoundNames.Skid, 2.8f, 0.8f);
                     break;
                 case EndingShot.Slide:
                     Loop(SoundNames.SnowcatIdle, 0f, length, 0.9f, 1.3f);
-                    Loop(SoundNames.TensionJaw, 0f, length, 0.7f, 1f);
                     Play(SoundNames.Skid, 0.3f);
                     Play(SoundNames.Skid, 1.45f);
                     Play(SoundNames.GuestFall, EndingShots.Landing);

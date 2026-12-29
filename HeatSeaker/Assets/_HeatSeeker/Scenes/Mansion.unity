@@ -426,7 +426,6 @@ MonoBehaviour:
     Wall: {fileID: 2100000, guid: 522d39d3142d56348aa157cd48adec1a, type: 2}
     Floor: {fileID: 2100000, guid: c3e7be76287108b40af875dcfabd553d, type: 2}
     Concrete: {fileID: 2100000, guid: 7a509aa84a4903546ba27874582eeada, type: 2}
-    Stairs: {fileID: 2100000, guid: 8ed500c60f690bd47bf2c571574f22d7, type: 2}
     Door: {fileID: 8661311843626899351, guid: 816272f6e7f87e44790d7c6aefb30eb8, type: 3}
     FrozenDoor: {fileID: 5918718479461890537, guid: 33b82896518fe3a4c94007824d6f2525, type: 3}
     LockedDoor: {fileID: 1926031722941195367, guid: 1e87d5bbc322dde479efa563a7730d7f, type: 3}

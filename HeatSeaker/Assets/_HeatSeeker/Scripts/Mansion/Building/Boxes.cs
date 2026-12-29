@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace HeatSeeker.Mansion
 {
@@ -15,6 +16,14 @@ namespace HeatSeeker.Mansion
             box.transform.localPosition = (min + max) * 0.5f;
             box.transform.localScale = max - min;
             box.GetComponent<MeshRenderer>().sharedMaterial = material;
+            return box;
+        }
+
+        /// <summary>目には見えず、当たり判定と影だけがある箱。</summary>
+        public static GameObject CreateHidden(Transform parent, string name, Material material, Vector3 min, Vector3 max)
+        {
+            GameObject box = Create(parent, name, material, min, max);
+            box.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.ShadowsOnly;
             return box;
         }
     }

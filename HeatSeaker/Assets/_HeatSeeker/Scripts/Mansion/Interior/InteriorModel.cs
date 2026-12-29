@@ -180,7 +180,11 @@ namespace HeatSeeker.Mansion
             }
             else AddFloor(surface, floor);
 
-            if (isStairs && _isGround) return;
+            if (isStairs && _isGround)
+            {
+                StairsModel.Add(On, area);
+                return;
+            }
             AddCeiling(area);
             if (!isStairs) AddBeams(area);
         }

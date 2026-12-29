@@ -497,6 +497,10 @@ namespace HeatSeeker.Editor
 
             var director = new GameObject("EndingDirector").AddComponent<EndingDirector>();
             UiParts.Assign(director, "_timeline", timeline.Director);
+            UiParts.Assign(director, "_chase", new GameObject("ChaseMusic").AddComponent<ChaseMusic>());
+            var serialized = new SerializedObject(director);
+            serialized.FindProperty("_chaseEnd").floatValue = EndingTimeline.StartOf(EndingShot.Slide) + EndingShots.Fall;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
             UiParts.Assign(director, "_stage", stage);
             UiParts.Assign(director, "_screenCamera", screenCamera);
             UiParts.Assign(director, "_curtain", curtain);

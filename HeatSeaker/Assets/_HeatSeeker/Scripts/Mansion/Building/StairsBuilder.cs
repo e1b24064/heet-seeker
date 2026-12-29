@@ -3,39 +3,31 @@ using UnityEngine;
 namespace HeatSeeker.Mansion
 {
     /// <summary>
-    /// 1階から2階へ、奥に向かって上る階段。両端の1マスは踊り場にする。
+    /// 1階から2階へ、奥に向かって上る階段の、当たり判定と影。見た目はStairsModelの面が受け持つ。
     /// 見た目は段だが、足元は坂にして、PlayerもGuestもなめらかに上れるようにする。
     /// </summary>
     internal static class StairsBuilder
     {
-        private const float Cell = RoomCatalog.CellSize;
-        private const int StepCount = 16;
         private const float SlopeThickness = 0.2f;
 
         public static void Build(Transform parent, Material material, RectInt area)
         {
-            float left = area.xMin * Cell;
-            float right = area.xMax * Cell;
-            float front = (area.yMin + 1) * Cell;
-            float back = (area.yMax - 1) * Cell;
-            float stepDepth = (back - front) / StepCount;
-            float stepHeight = RoomCatalog.FloorHeight / StepCount;
-
-            for (int i = 0; i < StepCount; i++)
+            StairsShape shape = StairsShape.Of(area);
+            for (int i = 0; i < StairsShape.StepCount; i++)
             {
-                GameObject step = Boxes.Create(parent, "Step", material,
-                    new Vector3(left, 0f, front + i * stepDepth),
-                    new Vector3(right, (i + 1) * stepHeight, front + (i + 1) * stepDepth));
+                float start = shape.Front + i * shape.StepDepth;
+                GameObject step = Boxes.CreateHidden(parent, "Step", material,
+                    new Vector3(shape.Left, 0f, start), new Vector3(shape.Right, (i + 1) * shape.StepHeight, start + shape.StepDepth));
                 // 一番上の段は2階の床の続きなので、当たり判定を残す
-                if (i == StepCount - 1) break;
+                if (i == StairsShape.StepCount - 1) break;
                 // Destroyだとこのフレームの間は残り、歩ける範囲を作る時に段が混ざってしまう
                 Object.DestroyImmediate(step.GetComponent<Collider>());
             }
 
             // 段の角は、段の奥行き1つ分だけ手前から始まる坂の上に並ぶ
-            float center = (left + right) / 2f;
-            BuildSlope(parent, new Vector3(center, 0f, front - stepDepth),
-                new Vector3(center, RoomCatalog.FloorHeight, back - stepDepth), right - left);
+            float center = (shape.Left + shape.Right) / 2f;
+            BuildSlope(parent, new Vector3(center, 0f, shape.Front - shape.StepDepth),
+                new Vector3(center, RoomCatalog.FloorHeight, shape.Back - shape.StepDepth), shape.Right - shape.Left);
         }
 
         // 段の角をなぞる坂。見えない

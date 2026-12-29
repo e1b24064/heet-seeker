@@ -1,4 +1,3 @@
-using System;
 using HeatSeeker.Audio;
 using UnityEngine;
 
@@ -11,19 +10,16 @@ namespace HeatSeeker.Guest
     /// </summary>
     public sealed class GuestTension : MonoBehaviour
     {
-        // すべての層を同じ瞬間に始めるために、少しだけ先を予約する
-        private const double StartDelay = 0.05;
-
         [Header("見つかった時")]
         [SerializeField, Min(0f), Tooltip("この秒数の間にまた見つかった時は、衝撃を小さくする。続くと慣れてしまう")]
         private float _hitCooldown = 12f;
 
         [Header("追われている間（xが遠い時、yが近い時の大きさ）")]
-        [SerializeField, Tooltip("速い鼓動")] private Layer _low = new Layer(0.62f, 0.85f);
-        [SerializeField, Tooltip("歯がガチガチ鳴る音")] private Layer _jaw = new Layer(0.55f, 0.95f);
-        [SerializeField, Tooltip("濁った金切り声")] private Layer _high = new Layer(0.28f, 0.6f);
+        [SerializeField, Tooltip("速い鼓動")] private TensionLayer _low = new TensionLayer(0.62f, 0.85f);
+        [SerializeField, Tooltip("歯がガチガチ鳴る音")] private TensionLayer _jaw = new TensionLayer(0.55f, 0.95f);
+        [SerializeField, Tooltip("濁った金切り声")] private TensionLayer _high = new TensionLayer(0.28f, 0.6f);
         [SerializeField, Tooltip("弦の不協和音。逃げ切るまで続き、見失われると途切れる")]
-        private Layer _dissonance = new Layer(0.34f, 0.5f);
+        private TensionLayer _dissonance = new TensionLayer(0.34f, 0.5f);
         [SerializeField, Min(0f), Tooltip("これより近いと、一番大きい（m）")] private float _nearDistance = 1.5f;
         [SerializeField, Min(0.1f), Tooltip("これより遠いと、一番小さい（m）")] private float _farDistance = 8f;
 
@@ -35,7 +31,7 @@ namespace HeatSeeker.Guest
         private GuestBrain _brain;
         private SoundSource _riseSource;
         private SoundSource _hitSource;
-        private Layer[] _layers;
+        private TensionLayer[] _layers;
         private string _action;
         private bool _hasHit;
         private bool _isStruggling;
@@ -118,7 +114,7 @@ namespace HeatSeeker.Guest
             _level = seconds <= 0f ? target : Mathf.MoveTowards(_level, target, Time.deltaTime / seconds);
 
             float near = Mathf.InverseLerp(_farDistance, _nearDistance, _brain.PlayerDistance);
-            foreach (Layer layer in _layers)
+            foreach (TensionLayer layer in _layers)
             {
                 float volume = IsHeard(layer) ? Mathf.Lerp(layer.Volume.x, layer.Volume.y, near) * _level : 0f;
                 layer.MoveTo(volume, Time.deltaTime);
@@ -126,7 +122,7 @@ namespace HeatSeeker.Guest
             if (_level <= 0f && target <= 0f) StopLayers();
         }
 
-        private bool IsHeard(Layer layer)
+        private bool IsHeard(TensionLayer layer)
         {
             // 捕まえている間と怯んでいる間は、吸う音や顎の音が別に鳴るので、不協和音だけにする
             bool isHolding = _action == GuestDecision.Grab || _action == GuestDecision.Stunned;
@@ -147,54 +143,14 @@ namespace HeatSeeker.Guest
         {
             _isPlaying = true;
             _level = 0.15f;
-            double start = AudioSettings.dspTime + StartDelay;
-            foreach (Layer layer in _layers) layer.Start(start);
+            TensionLayer.StartTogether(_layers);
         }
 
         private void StopLayers()
         {
             _isPlaying = false;
             _level = 0f;
-            foreach (Layer layer in _layers) layer.Stop();
-        }
-
-        /// <summary>追われている間に重ねる音の1つ。</summary>
-        [Serializable]
-        private sealed class Layer
-        {
-            [Tooltip("xが遠い時、yが近い時の大きさ")] public Vector2 Volume;
-
-            private Sound _sound;
-            private SoundSource _source;
-
-            public Layer(float far, float near) => Volume = new Vector2(far, near);
-
-            public void SetUp(string soundName, Transform parent)
-            {
-                _source = SoundPlayer.CreateSource(parent);
-                _sound = SoundPlayer.Find(soundName);
-                if (_sound == null) return;
-
-                _source.SetUp(_sound, isPlaced: false);
-                _source.Audio.clip = _sound.Pick();
-                _source.Audio.loop = true;
-            }
-
-            public void Start(double time)
-            {
-                _source.Audio.volume = 0f;
-                if (_source.Audio.clip != null) _source.Audio.PlayScheduled(time);
-            }
-
-            // 距離が急に変わっても、音が段にならないようにする
-            public void MoveTo(float volume, float deltaTime)
-            {
-                if (_sound == null) return;
-                AudioSource audioSource = _source.Audio;
-                audioSource.volume = Mathf.MoveTowards(audioSource.volume, volume * SoundPlayer.VolumeOf(_sound), deltaTime * 2f);
-            }
-
-            public void Stop() => _source.Audio.Stop();
+            foreach (TensionLayer layer in _layers) layer.Stop();
         }
     }
 }

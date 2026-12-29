@@ -97,13 +97,6 @@ namespace HeatSeeker.Mansion
             renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
 
-        // 当たり判定と影だけの箱
-        private static GameObject Hide(GameObject box)
-        {
-            box.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-            return box;
-        }
-
         /// <returns>床と天井</returns>
         private GameObject[] BuildSlabs(string name, RectInt area, Material floor) => new[]
         {
@@ -156,7 +149,7 @@ namespace HeatSeeker.Mansion
             if (_isGround)
             {
                 Slab("StairsFloor", _parts.Floor, area, -SlabThickness);
-                StairsBuilder.Build(_parent, _parts.Stairs, area);
+                StairsBuilder.Build(_parent, _parts.Wall, area);
                 return;
             }
             Slab("StairsLanding", _parts.Floor, new RectInt(area.xMin, area.yMax - 1, area.width, 1), -SlabThickness);
@@ -164,9 +157,9 @@ namespace HeatSeeker.Mansion
         }
 
         private GameObject Slab(string name, Material material, RectInt area, float bottom) =>
-            Hide(Boxes.Create(_parent, name, material,
+            Boxes.CreateHidden(_parent, name, material,
                 new Vector3(area.xMin * Cell, bottom, area.yMin * Cell),
-                new Vector3(area.xMax * Cell, bottom + SlabThickness, area.yMax * Cell)));
+                new Vector3(area.xMax * Cell, bottom + SlabThickness, area.yMax * Cell));
 
         private void BuildWall(WallRun wall) =>
             BuildWallPart("Wall", wall.First, -WallOverlap, wall.Length * Cell + WallOverlap, WallBottom, WallTop);
@@ -195,8 +188,8 @@ namespace HeatSeeker.Mansion
         /// <param name="from">境目の端から測った、始まりの位置（m）</param>
         /// <param name="to">境目の端から測った、終わりの位置（m）</param>
         private void BuildWallPart(string name, GridEdge edge, float from, float to, float bottom, float top) =>
-            Hide(Boxes.Create(_parent, name, _parts.Wall,
-                ToPoint(edge, from, bottom, -WallThickness / 2f), ToPoint(edge, to, top, WallThickness / 2f)));
+            Boxes.CreateHidden(_parent, name, _parts.Wall,
+                ToPoint(edge, from, bottom, -WallThickness / 2f), ToPoint(edge, to, top, WallThickness / 2f));
 
         /// <param name="along">境目に沿った位置（m）</param>
         /// <param name="across">境目から離れる位置（m）</param>

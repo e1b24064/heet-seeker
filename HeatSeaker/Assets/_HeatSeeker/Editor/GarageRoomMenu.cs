@@ -92,7 +92,7 @@ namespace HeatSeeker.Editor
 
         private static Material LoadSnow()
         {
-            Material material = LoadOrCreate("M_GarageSnow");
+            Material material = PictureMaterial.LoadOrCreate(ArtFolder + "M_GarageSnow.mat");
             material.mainTexture = MansionExteriorMenu.LoadTexture(ExteriorSurface.Snow);
             EditorUtility.SetDirty(material);
             return material;
@@ -118,36 +118,7 @@ namespace HeatSeeker.Editor
             for (int i = root.childCount - 1; i >= 0; i--) Object.DestroyImmediate(root.GetChild(i).gameObject);
         }
 
-        private static Material LoadMaterial(string name, string texture, bool hasMipmaps = true)
-        {
-            string path = $"{ArtFolder}{texture}.png";
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.filterMode = FilterMode.Point;
-            importer.wrapMode = TextureWrapMode.Repeat;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
-            // 遠くのちらつきを抑える。1枚にいろいろな絵を詰めた物は、縮めると隣の絵がにじむので使わない
-            importer.mipmapEnabled = hasMipmaps;
-            // 壁の絵は、2の累乗ではない。大きさを変えられると、にじむ
-            importer.npotScale = TextureImporterNPOTScale.None;
-            importer.SaveAndReimport();
-
-            Material material = LoadOrCreate(name);
-            material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
-        private static Material LoadOrCreate(string name)
-        {
-            string path = $"{ArtFolder}{name}.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null) return material;
-
-            material = new Material(Shader.Find("HeatSeeker/Retro Lit"));
-            // 大きな面が多く、歪ませると絵が激しく曲がる
-            material.SetFloat("_TextureWarp", 0f);
-            AssetDatabase.CreateAsset(material, path);
-            return material;
-        }
+        private static Material LoadMaterial(string name, string texture, bool hasMipmaps = true) =>
+            PictureMaterial.Load($"{ArtFolder}{name}.mat", $"{ArtFolder}{texture}.png", hasMipmaps);
     }
 }

@@ -16,7 +16,6 @@ namespace HeatSeeker.Mansion
         [Tooltip("壁と天井の箱。影だけに使う")] public Material Wall;
         [Tooltip("床の箱。影だけに使う")] public Material Floor;
         [Tooltip("ガレージの床")] public Material Concrete;
-        public Material Stairs;
 
         [Header("扉。どれも、前（青い矢印）へ通り抜ける向きに作る")]
         public GameObject Door;
