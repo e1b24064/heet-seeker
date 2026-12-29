@@ -55,6 +55,7 @@ namespace HeatSeeker.Editor
             AddGlow(items[ItemKind.Lighter], new Color(1f, 0.55f, 0.15f));
             AddGlow(items[ItemKind.Firewood], new Color(1f, 0.38f, 0.1f));
             AddGlow(items[ItemKind.WarmCan], new Color(1f, 0.16f, 0.1f));
+            AddGlow(items[ItemKind.HandWarmer], new Color(1f, 0.3f, 0.12f));
             AddGlow(items[ItemKind.FrozenCan], new Color(0.25f, 0.65f, 1f));
             AddGlow(items[ItemKind.Key], new Color(1f, 0.85f, 0.25f));
             // 部品は4つとも同じ緑にして、除雪車に使う物だと分かるようにする
@@ -156,6 +157,8 @@ namespace HeatSeeker.Editor
             }, new Vector3(0.24f, 0.03f, 0.24f));
             items[ItemKind.FrozenCan] = CreateCan(ItemKind.FrozenCan, ice, steel);
             items[ItemKind.WarmCan] = CreateCan(ItemKind.WarmCan, can, steel);
+            items[ItemKind.HandWarmer] = Create(ItemKind.HandWarmer, new Vector3(0.15f, -0.15f, 0.36f), new Vector3(-68f, -12f, 6f),
+                HandWarmerModel.Build, HandWarmerModel.Size);
             return items;
         }
 

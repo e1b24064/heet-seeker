@@ -56,6 +56,7 @@ namespace HeatSeeker.Development
             if (keys.f4Key.wasPressedThisFrame) ToggleGuest();
             if (keys.f5Key.wasPressedThisFrame) CallGuest();
             if (keys.f6Key.wasPressedThisFrame) GoToColdPlace();
+            if (keys.f8Key.wasPressedThisFrame) BringWarmer();
         }
 
         // 死んだ後と、ポーズ中は使わない
@@ -91,6 +92,16 @@ namespace HeatSeeker.Development
             Vector3 place = cat.position + cat.right * PlayerFromCenter;
             if (NavMesh.SamplePosition(place, out NavMeshHit hit, 1f, NavMesh.AllAreas)) place = hit.position;
             MovePlayer(place, Quaternion.LookRotation(-cat.right));
+        }
+
+        // 増やさず、館に置いてある物を1つ持ってくる
+        private void BringWarmer()
+        {
+            WorldItem warmer = FindObjectsOfType<WorldItem>().FirstOrDefault(item => item.Kind == ItemKind.HandWarmer);
+            if (warmer == null) return;
+
+            warmer.transform.SetParent(null, true);
+            warmer.transform.position = _player.transform.position + _player.transform.forward * 0.6f;
         }
 
         // 押すたびに、割れた窓の部屋と廊下を順に回る
@@ -185,7 +196,7 @@ namespace HeatSeeker.Development
 
             if (_style == null) _style = new GUIStyle(GUI.skin.label) { fontSize = 18 };
             string guest = _guest != null && !_guest.gameObject.activeSelf ? "Guestを戻す" : "Guestを消す";
-            GUI.Label(new Rect(140f, 270f, 1000f, 40f), $"F1 ガレージ　F2 体温100%　F3 体温{ColdPercent:F0}%　F4 {guest}　F5 Guestを呼ぶ　F6 寒い場所　F7 この文字を隠す", _style);
+            GUI.Label(new Rect(140f, 270f, 1000f, 40f), $"F1 ガレージ　F2 体温100%　F3 体温{ColdPercent:F0}%　F4 {guest}　F5 Guestを呼ぶ　F6 寒い場所　F7 この文字を隠す　F8 カイロを足元に置く", _style);
         }
     }
 }

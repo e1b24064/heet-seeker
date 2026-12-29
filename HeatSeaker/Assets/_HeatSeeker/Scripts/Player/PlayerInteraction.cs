@@ -56,6 +56,8 @@ namespace HeatSeeker.Player
         {
             if (!canInteract && _drinking.CanDrink)
                 return new InteractionFocus(TextKeys.Drink, canInteract: true, isHold: true, isInHand: true, progress: _drinking.Progress);
+            if (!canInteract && _items.CanUseWarmer)
+                return new InteractionFocus(TextKeys.UseWarmer, canInteract: true, isHold: false, isInHand: true);
             if (target == null) return default;
 
             float progress = target is ITimedWork work ? work.GetProgress(_items) : 0f;

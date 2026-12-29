@@ -3,6 +3,7 @@ using HeatSeeker.Audio;
 using HeatSeeker.Fire;
 using HeatSeeker.Interaction;
 using HeatSeeker.Items;
+using HeatSeeker.Temperature;
 using UnityEngine;
 
 namespace HeatSeeker.Player
@@ -23,12 +24,16 @@ namespace HeatSeeker.Player
 
         private PlayerInputReader _input;
         private PlayerCapture _capture;
+        private PlayerTemperature _temperature;
 
         public Inventory Inventory { get; } = new Inventory();
 
         public ItemData Held => Inventory.Selected;
 
         public Vector3 Position => transform.position;
+
+        /// <summary>カイロを手に持っていて、使えるか。</summary>
+        public bool CanUseWarmer => IsHolding(ItemKind.HandWarmer);
 
         public bool HasFire => IsHoldingLighter && _lighter.IsLit;
 
@@ -38,6 +43,7 @@ namespace HeatSeeker.Player
         {
             _input = GetComponent<PlayerInputReader>();
             _capture = GetComponent<PlayerCapture>();
+            _temperature = GetComponent<PlayerTemperature>();
             for (int i = 0; i < _startItems.Length && i < Inventory.SlotCount; i++)
             {
                 Inventory.Select(i);
@@ -81,6 +87,15 @@ namespace HeatSeeker.Player
         public void UseInHand()
         {
             if (IsHoldingLighter) _lighter.Toggle();
+            else if (CanUseWarmer) UseWarmer();
+        }
+
+        // 袋を開けて、服の中に入れる。手からはなくなる
+        private void UseWarmer()
+        {
+            _temperature.UseWarmer();
+            SoundPlayer.Play(SoundNames.NoteOpen);
+            Consume();
         }
 
         public bool IsHolding(ItemKind kind) => Inventory.Selected != null && Inventory.Selected.Kind == kind;

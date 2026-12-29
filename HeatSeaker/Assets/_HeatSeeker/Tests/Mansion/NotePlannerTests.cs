@@ -18,7 +18,7 @@ namespace HeatSeeker.Tests.Mansion
         [SetUp]
         public void SetUp()
         {
-            _items = Enumerable.Range(0, 1000).Select(seed => ItemPlanner.Create(seed, RoomKind.SunRoom, 4, 1)).ToArray();
+            _items = Enumerable.Range(0, 1000).Select(seed => ItemPlanner.Create(seed, RoomKind.SunRoom, 4, 1, 2)).ToArray();
             _notes = _items.Select((items, seed) => NotePlanner.Create(seed, Unread, Count, items)).ToArray();
         }
 

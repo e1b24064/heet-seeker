@@ -477,9 +477,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 9df6660a18fb0bc45a14e261dbc07de7, type: 2}
     - {fileID: 11400000, guid: 55a02f615f2ed754eb03b57eec0cbeca, type: 2}
     - {fileID: 11400000, guid: 4f46158e0de7e774c9b493925de633ee, type: 2}
+    - {fileID: 11400000, guid: 7bd0aa9fca145784883480bfd2a9d7e6, type: 2}
     Note: {fileID: 7357832040928973253, guid: 667c315f06579ae4683db16e193c2641, type: 3}
   _firewoodCount: 4
   _canCount: 1
+  _warmerCount: 2
   _coldRoomLoss: 0.5
   _coldCorridorLoss: 1.2
   _notes: {fileID: 4900000, guid: cb473aca89c6acf4e985563dde2921cb, type: 3}
@@ -1503,6 +1505,8 @@ MonoBehaviour:
   _lighter: {fileID: 728966788}
   _lossPerMinute: 8
   _lossPerMinuteWithLighter: 6.5
+  _warmerPerSecond: 4
+  _warmerSeconds: 15
   _debugSpeed: 1
   _currentPercent: 100
 --- !u!114 &437575706

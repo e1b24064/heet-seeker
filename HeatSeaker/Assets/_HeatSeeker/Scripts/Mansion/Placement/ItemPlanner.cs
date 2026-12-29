@@ -37,7 +37,8 @@ namespace HeatSeeker.Mansion
         /// <param name="coldRoom">早く冷える部屋。必ず部品を1つ置いて、寒さを我慢して入る理由を作る</param>
         /// <param name="firewoodCount">薪の数</param>
         /// <param name="canCount">凍った缶コーヒーの数</param>
-        public static List<PlannedItem> Create(int seed, RoomKind coldRoom, int firewoodCount, int canCount)
+        /// <param name="warmerCount">カイロの数</param>
+        public static List<PlannedItem> Create(int seed, RoomKind coldRoom, int firewoodCount, int canCount, int warmerCount)
         {
             var planner = new ItemPlanner(seed);
             planner.PlaceParts(coldRoom);
@@ -47,6 +48,7 @@ namespace HeatSeeker.Mansion
             planner.Place(ItemKind.Firewood, firewoodCount,
                 AllRooms.Where(room => !RoomCatalog.HasFireplace(room) && planner.HasSpace(room)));
             planner.Place(ItemKind.FrozenCan, canCount, AllRooms.Where(room => CanHide(room) && planner.HasSpace(room)));
+            planner.Place(ItemKind.HandWarmer, warmerCount, AllRooms.Where(room => CanHide(room) && planner.HasSpace(room)));
             return planner._items;
         }
 

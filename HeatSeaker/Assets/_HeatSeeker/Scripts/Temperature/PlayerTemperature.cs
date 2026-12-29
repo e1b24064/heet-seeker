@@ -16,6 +16,10 @@ namespace HeatSeeker.Temperature
         [SerializeField, Min(0f)] private float _lossPerMinute = 8f;
         [SerializeField, Min(0f)] private float _lossPerMinuteWithLighter = 6.5f;
 
+        [Header("カイロ")]
+        [SerializeField, Min(0f), Tooltip("1秒で戻る体温（%）")] private float _warmerPerSecond = 4f;
+        [SerializeField, Min(0f), Tooltip("1つで暖かい秒数")] private float _warmerSeconds = 15f;
+
         [Header("確認用")]
         [SerializeField, Min(0f), Tooltip("減る速さの倍率。確認が終わったら必ず1に戻す")]
         private float _debugSpeed = 1f;
@@ -25,6 +29,7 @@ namespace HeatSeeker.Temperature
 #pragma warning restore 0414
 
         private BodyTemperature _temperature;
+        private HandWarmer _warmer;
 
         /// <summary>今の体温。0〜100。</summary>
         public float Percent => _temperature.Percent;
@@ -42,6 +47,7 @@ namespace HeatSeeker.Temperature
         {
             _temperature = new BodyTemperature(_lossPerMinute, _lossPerMinuteWithLighter);
             _temperature.Frozen += OnFrozen;
+            _warmer = new HandWarmer(_warmerPerSecond, _warmerSeconds);
         }
 
         private void Update()
@@ -49,11 +55,15 @@ namespace HeatSeeker.Temperature
             float deltaTime = Time.deltaTime * _debugSpeed;
             _temperature.Tick(_lighter.IsLit, deltaTime);
             _temperature.Change(-ColdAir.LossPerSecondAt(transform.position) * deltaTime);
+            _temperature.Change(_warmer.Tick(Time.deltaTime));
             _currentPercent = _temperature.Percent;
         }
 
         /// <summary>外から増減する（%）。暖炉や缶は正、Guestや屋外は負の値を渡す。</summary>
         public void Change(float amount) => _temperature.Change(amount);
+
+        /// <summary>カイロを1つ使う。体温は、しばらくの間、少しずつ戻る。</summary>
+        public void UseWarmer() => _warmer.Use();
 
         private void OnFrozen()
         {

@@ -213,3 +213,9 @@ MonoBehaviour:
     Text: BODY HEAT
   - Key: door.unlocking
     Text: Unlocking
+  - Key: item.HandWarmer
+    Text: Hand Warmer
+  - Key: item.HandWarmer.about
+    Text: Good for one use. Warms me little by little.
+  - Key: warmer.use
+    Text: Use

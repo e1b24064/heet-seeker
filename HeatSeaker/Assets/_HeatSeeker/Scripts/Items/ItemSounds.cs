@@ -14,6 +14,7 @@ namespace HeatSeeker.Items
                 case ItemKind.WarmCan: return SoundNames.Can;
                 case ItemKind.Antifreeze: return SoundNames.Bottle;
                 case ItemKind.DriveBelt: return SoundNames.Rubber;
+                case ItemKind.HandWarmer: return SoundNames.NoteClose;
                 default: return SoundNames.Metal;
             }
         }

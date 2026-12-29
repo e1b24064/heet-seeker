@@ -16,6 +16,7 @@ namespace HeatSeeker.Core
         public const string NeedsFirewood = "fireplace.needsFirewood";
         public const string HeatItem = "fireplace.heat";
         public const string Drink = "can.drink";
+        public const string UseWarmer = "warmer.use";
         public const string OpenDoor = "door.open";
         public const string CloseDoor = "door.close";
         public const string Locked = "door.locked";

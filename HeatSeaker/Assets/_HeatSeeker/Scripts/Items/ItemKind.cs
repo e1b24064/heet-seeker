@@ -13,5 +13,6 @@ namespace HeatSeeker.Items
         GlowPlug,
         Antifreeze,
         DriveBelt,
+        HandWarmer,
     }
 }
