@@ -15,6 +15,7 @@ namespace HeatSeeker.Core
         public const string LighterAboutHunted = "item.Lighter.about.hunted";
 
         public const string AddFirewood = "fireplace.addFirewood";
+        public const string Fireplace = "fireplace.name";
         public const string NeedsFirewood = "fireplace.needsFirewood";
         public const string HeatItem = "fireplace.heat";
         public const string Drink = "can.drink";
@@ -71,6 +72,7 @@ namespace HeatSeeker.Core
         public const string FeelsNothing = "cold.nothing";
         public const string Flashlight = "entrance.flashlight";
         public const string LightSwitch = "entrance.lightSwitch";
+        public const string MurmurFireplace = "murmur.fireplace";
         public const string MurmurFlashlight = "murmur.flashlight";
         public const string MurmurLightSwitch = "murmur.lightSwitch";
         public const string MurmurSnowcat = "murmur.snowcat";

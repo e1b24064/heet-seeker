@@ -14,6 +14,11 @@ namespace HeatSeeker.Mansion
         private const int Margin = 8;
         // 1マス離れるごとに増やす値
         private const int DistanceStep = 16;
+        // rの中で、屋根の高さが始まる桁。下の2桁は階の数
+        private const int RoofShift = 2;
+        // 屋根が高くなるのを止める、軒からのマス。1階だけの所は、2階の窓を塞がないように低くする
+        private const int LowRoofCells = 1;
+        private const int HighRoofCells = 3;
 
         // 窓の外側の向きと、値の中の位置。西、東、南、北の順
         private static readonly Vector2Int[] Sides =
@@ -26,7 +31,8 @@ namespace HeatSeeker.Mansion
 
         /// <summary>
         /// 南西の角から、東へ順に並ぶ。
-        /// r：高さ（0で何もない、1で1階だけ、2で2階まで）　g：館までの距離　b：1階の窓　a：2階の窓
+        /// r：階の数（0で何もない、1で1階だけ、2で2階まで）＋マスの南西の角の、屋根の高さ×4
+        /// g：館までの距離　b：1階の窓　a：2階の窓
         /// </summary>
         public Color32[] Pixels { get; }
 
@@ -44,12 +50,27 @@ namespace HeatSeeker.Mansion
                 float distance = Mathf.Sqrt(cells.Min(cell => SquareDistance(cell, here)));
                 Pixels[i].g = (byte)Mathf.Min(Mathf.RoundToInt(distance * DistanceStep), 255);
             }
-            foreach (Vector2Int cell in cells) Pixels[IndexOf(cell)].r = (byte)(upper.Contains(cell) ? 2 : 1);
+            var floors = cells.ToDictionary(cell => cell, cell => upper.Contains(cell) ? 2 : 1);
+            foreach (Vector2Int cell in cells) Pixels[IndexOf(cell)].r = (byte)(floors[cell] | FindRoofHeight(floors, cell) << RoofShift);
             foreach (PlacedWindow window in windows.Ground.Windows) Pixels[IndexOf(window.Cell)].b |= SideOf(window);
             foreach (PlacedWindow window in windows.Upper.Windows) Pixels[IndexOf(window.Cell)].a |= SideOf(window);
         }
 
         public int IndexOf(Vector2Int cell) => cell.x - Area.xMin + (cell.y - Area.yMin) * Area.width;
+
+        // 角が、軒から何マス入った所か。0が軒で、奥ほど高い。階の数が変わる所も軒になる
+        private static int FindRoofHeight(IReadOnlyDictionary<Vector2Int, int> floors, Vector2Int cell)
+        {
+            int here = floors[cell];
+            int limit = here == 1 ? LowRoofCells : HighRoofCells;
+            for (int height = 0; height < limit; height++)
+            {
+                for (int x = -height - 1; x <= height; x++)
+                    for (int y = -height - 1; y <= height; y++)
+                        if (!floors.TryGetValue(cell + new Vector2Int(x, y), out int there) || there != here) return height;
+            }
+            return limit;
+        }
 
         private static byte SideOf(in PlacedWindow window)
         {

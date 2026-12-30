@@ -35,6 +35,7 @@ namespace HeatSeeker.Editor
             { TextKeys.ItemPrefix + ItemKind.HandWarmer + TextKeys.AboutSuffix, "カイロか。使えるのは1回だけだが、しばらく温かい。" },
 
             { TextKeys.AddFirewood, "薪をくべる" },
+            { TextKeys.Fireplace, "暖炉" },
             { TextKeys.NeedsFirewood, "薪がいる" },
             { TextKeys.HeatItem, "温める" },
             { TextKeys.Drink, "飲む" },
@@ -55,6 +56,7 @@ namespace HeatSeeker.Editor
             { TextKeys.Flashlight, "懐中電灯" },
             { TextKeys.LightSwitch, "電気のスイッチ" },
             { TextKeys.MurmurSnowcat, "除雪車だ。足りない部品をそろえれば、これで山を下りられる。" },
+            { TextKeys.MurmurFireplace, "ここに薪を持ってきたら、暖まれそうだ。" },
             { TextKeys.MurmurLightSwitch, "つかない。停電してるんだ。" },
             { TextKeys.MurmurFlashlight, "これが備え付けの懐中電灯か……。粉々だ。もう使えない。" },
             { TextKeys.ListSeparator, "、" },

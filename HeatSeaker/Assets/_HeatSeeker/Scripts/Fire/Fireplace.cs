@@ -70,13 +70,17 @@ namespace HeatSeeker.Fire
         // 薪をくべるのは1回押すだけ、温めるのは押し続ける
         public bool IsHold => IsBurning;
 
+        // 何に使うかを知るまでは、薪がなくても調べられる。知った後は、Eで手のライターを点けられるように譲る
+        private static bool CanExamine => !Murmur.Knows(TextKeys.MurmurFireplace);
+
         public bool CanInteract(IHand hand) =>
-            IsBurning ? hand.Held != null && hand.Held.Heated != null : hand.IsHolding(ItemKind.Firewood);
+            IsBurning ? hand.Held != null && hand.Held.Heated != null : hand.IsHolding(ItemKind.Firewood) || CanExamine;
 
         public string GetTextKey(IHand hand)
         {
             if (IsBurning) return CanInteract(hand) ? TextKeys.HeatItem : null;
-            return CanInteract(hand) ? TextKeys.AddFirewood : TextKeys.NeedsFirewood;
+            if (hand.IsHolding(ItemKind.Firewood)) return TextKeys.AddFirewood;
+            return CanExamine ? TextKeys.Fireplace : TextKeys.NeedsFirewood;
         }
 
         public float GetProgress(IHand hand) => IsBurning && CanInteract(hand) ? _heating.Progress : 0f;
@@ -84,13 +88,15 @@ namespace HeatSeeker.Fire
         public void Interact(IHand hand, float deltaTime)
         {
             if (IsBurning) Heat(hand, deltaTime);
-            else AddWood(hand);
+            else if (hand.IsHolding(ItemKind.Firewood)) AddWood(hand);
+            else Murmur.Say(TextKeys.MurmurFireplace);
         }
 
         private void AddWood(IHand hand)
         {
             hand.Consume();
             _fire.AddWood();
+            Murmur.Learn(TextKeys.MurmurFireplace);
             SoundPlayer.PlayAt(SoundNames.Wood, transform.position);
             SoundPlayer.PlayAt(SoundNames.FireIgnite, transform.position);
         }

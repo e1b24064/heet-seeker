@@ -32,6 +32,8 @@ MonoBehaviour:
     Text: Hot Coffee
   - Key: fireplace.addFirewood
     Text: Add Firewood
+  - Key: fireplace.name
+    Text: Fireplace
   - Key: fireplace.needsFirewood
     Text: Needs Firewood
   - Key: door.open
@@ -226,6 +228,8 @@ MonoBehaviour:
     Text: English
   - Key: list.separator
     Text: ", "
+  - Key: murmur.fireplace
+    Text: If I bring some firewood here, I could warm myself up.
   - Key: murmur.flashlight
     Text: "So this is the flashlight they keep here... Smashed to pieces. It's useless."
   - Key: murmur.lightSwitch

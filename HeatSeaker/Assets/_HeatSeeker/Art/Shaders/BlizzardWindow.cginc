@@ -12,6 +12,15 @@
 // これより遠い館の壁は、吹雪で見えない
 #define FOOTPRINT_STEPS 40
 #define NOTHING 1000.0
+// 屋根が、軒から1マス入るごとに高くなる長さ（m）。1階だけの所は、緩くする
+#define LOW_ROOF_RISE 1.2
+#define HIGH_ROOF_RISE 1.9
+// 1マスの中で、屋根に当たる所を探す回数
+#define ROOF_STEPS 4
+// 壁の上に垂れた、軒先の瓦の高さ（m）
+#define EAVE_HEIGHT 0.6
+// 雪明かりの色
+#define SNOW_LIGHT float3(0.80, 0.92, 1.15)
 // 高さ5mの木を、512ピクセルで描いてある
 #define TREE_PIXELS_PER_METER 102.0
 
@@ -82,7 +91,54 @@ float2 TreeSprite(float2 at, float random, float height, float blur)
 float4 FootprintAt(float2 cell)
 {
     float4 read = tex2Dlod(_Footprint, float4((cell + 0.5) / _FootprintArea.zw, 0.0, 0.0)) * 255.0;
-    return float4(read.x, read.y / 16.0 * CELL, read.z, read.w);
+    // rには、階の数と一緒に、屋根の高さも入っている
+    return float4(read.x - 4.0 * floor((read.x + 0.5) / 4.0), read.y / 16.0 * CELL, read.z, read.w);
+}
+
+// マスの南西の角の、屋根の高さ（軒から何マス入ったか）
+float RoofCornerAt(float2 cell)
+{
+    return floor((tex2Dlod(_Footprint, float4((cell + 0.5) / _FootprintArea.zw, 0.0, 0.0)).x * 255.0 + 0.5) / 4.0);
+}
+
+// マスの中の場所の、屋根の高さと傾き。xが高さ、yzが東と北への傾き
+// cornersは、南西、南東、北西、北東の角。高さの差が大きい方の対角線で折ると、寄棟の形になる
+float3 RoofAt(float4 corners, float2 at)
+{
+    bool isFlipped = abs(corners.x - corners.w) < abs(corners.y - corners.z);
+    if (isFlipped)
+    {
+        corners = corners.yxwz;
+        at.x = 1.0 - at.x;
+    }
+    float2 slope = at.x > at.y
+        ? float2(corners.y - corners.x, corners.w - corners.y)
+        : float2(corners.w - corners.z, corners.z - corners.x);
+    float height = corners.x + dot(slope, at);
+    return float3(height, isFlipped ? -slope.x : slope.x, slope.y);
+}
+
+// 赤い瓦。雪が、所々に積もっている。acrossは軒に沿った場所、upは軒から屋根に沿って上った長さ（m）
+float3 Tiles(float across, float up)
+{
+    float row = floor(up / 0.27);
+    float column = across / 0.3 + frac(row * 0.5);
+    float shade = 0.7 + 0.5 * Hash(float2(floor(column), row));
+    // 瓦の下の端の影と、隣との境目
+    if (frac(up / 0.27) < 0.2) shade *= 0.35;
+    if (frac(column) < 0.1) shade *= 0.55;
+
+    float cover = Noise(float2(across * 0.55, up * 1.1) + 11.0) * 0.6 + Noise(float2(across * 1.9, up * 3.1)) * 0.4;
+    return lerp(float3(0.105, 0.0085, 0.0072) * shade, SNOW_LIGHT * 0.085, smoothstep(0.6, 0.66, cover));
+}
+
+// 傾いた屋根の色。placeは真上から見た場所（m）
+float3 RoofColor(float3 roof, float2 place, float rise)
+{
+    // 棟の上の平らな所には、雪が残る
+    if (max(abs(roof.y), abs(roof.z)) < 0.5) return SNOW_LIGHT * 0.092 * (0.75 + 0.5 * Noise(place * 0.6));
+
+    return Tiles(abs(roof.y) > abs(roof.z) ? place.y : place.x, EAVE_HEIGHT + roof.x * length(float2(rise, CELL)));
 }
 
 // その場所から館まで、どれだけ離れているか（m）
@@ -104,7 +160,7 @@ float Masonry(float across, float h)
 }
 
 // 館の外壁の明るさ。acrossは壁に沿った場所（m）、yは高さ、sideは壁の向き（窓の値の中の位置）
-float HouseWall(float4 cell, float across, float y, float top, float side)
+float HouseWall(float4 cell, float across, float y, float side)
 {
     float isUpper = step(STOREY, y);
     float h = y - STOREY * isUpper;
@@ -122,9 +178,9 @@ float HouseWall(float4 cell, float across, float y, float top, float side)
         // 窓の下の枠に積もった雪
         if (pane.x < 0.68 && abs(pane.y - 0.78) < 0.05) tone = 0.08;
     }
-    // 軒に積もった雪と、吹きだまり
+    // 吹きだまり
     float drift = GROUND_HEIGHT + 0.15 + 0.6 * Noise(float2(across * 0.8, side * 9.0));
-    if (y > top - 0.2 - 0.15 * Noise(float2(across * 2.0, 1.0)) || y < drift) tone = 0.085;
+    if (y < drift) tone = 0.085;
     return tone;
 }
 
@@ -157,14 +213,31 @@ float4 House(float3 position, float3 view, float3 inward)
             if (y < top)
             {
                 float2 from = at * CELL + view.xz * away;
-                return float4(float3(0.80, 0.92, 1.15) * HouseWall(here, side < 1.5 ? from.y : from.x, y, top, side), away);
+                float across = side < 1.5 ? from.y : from.x;
+                float up = y - top + EAVE_HEIGHT;
+                if (up < 0.0) return float4(SNOW_LIGHT * HouseWall(here, across, y, side) * (up > -0.25 ? 0.4 : 1.0), away);
+                // 軒先の瓦と、その縁に積もった雪
+                bool isSnow = up > EAVE_HEIGHT - 0.06 - 0.12 * Noise(float2(across * 2.0, 1.0));
+                return float4(isSnow ? SNOW_LIGHT * 0.085 : Tiles(across, up), away);
             }
-            // 低い屋根を、上から見下ろす
-            float roof = (top - position.y) / min(view.y, -0.0001);
-            if (view.y < 0.0 && roof < leave)
+            // 傾いた屋根。少しずつ進んで、視線が屋根の下に入った所を探す
+            float rise = here.x > 1.5 ? HIGH_ROOF_RISE : LOW_ROOF_RISE;
+            float4 corners = float4(RoofCornerAt(cell), RoofCornerAt(cell + float2(1.0, 0.0)),
+                RoofCornerAt(cell + float2(0.0, 1.0)), RoofCornerAt(cell + 1.0));
+            float before = away;
+            float gapBefore = y - top - RoofAt(corners, saturate(at + view.xz * away / CELL - cell)).x * rise;
+            for (int j = 1; j <= ROOF_STEPS; j++)
             {
-                float2 place = position.xz + view.xz * roof;
-                return float4(float3(0.80, 0.92, 1.15) * 0.092 * (0.75 + 0.5 * Noise(place * 0.6)), roof);
+                float reach = lerp(away, leave, float(j) / float(ROOF_STEPS));
+                float gap = position.y + view.y * reach - top - RoofAt(corners, saturate(at + view.xz * reach / CELL - cell)).x * rise;
+                if (gap < 0.0)
+                {
+                    float hit = lerp(before, reach, saturate(gapBefore / max(gapBefore - gap, 0.0001)));
+                    float2 inCell = saturate(at + view.xz * hit / CELL - cell);
+                    return float4(RoofColor(RoofAt(corners, inCell), (cell + inCell) * CELL, rise), hit);
+                }
+                before = reach;
+                gapBefore = gap;
             }
         }
 
@@ -233,20 +306,19 @@ float3 Outside(float3 position, float3 view, float3 inward, float pixel, float t
     float2 horizon = start + slope * 9.0;
     float haze = Noise(horizon * float2(0.16, 0.3) - float2(time * 0.9, -time * 0.25) * wind)
         * 0.6 + 0.4 * Noise(horizon * float2(0.45, 0.8) - float2(time * 2.1, -time * 0.5) * wind);
-    float3 snowLight = float3(0.80, 0.92, 1.15);
     float3 mist = float3(0.017, 0.022, 0.033) * (0.45 + 1.5 * haze * gust);
 
     float2 mountain = Mountain(view);
     float clear = saturate(1.3 - gust * 0.7 - haze * 0.5);
     // 空は、山より少しだけ明るい
-    float3 color = lerp(mist * 1.3 + float3(0.012, 0.016, 0.024), mist * 0.35 + snowLight * mountain.x * mountain.x * 0.19, mountain.y * (0.3 + 0.7 * clear));
+    float3 color = lerp(mist * 1.3 + float3(0.012, 0.016, 0.024), mist * 0.35 + SNOW_LIGHT * mountain.x * mountain.x * 0.19, mountain.y * (0.3 + 0.7 * clear));
 
     // 張り出した自分の館があれば、その向こうの山と空を隠す
     float4 house = House(position, view, inward);
     float houseAway = house.w * depth;
     if (house.w < NOTHING)
     {
-        float3 surface = position.y + view.y * house.w < GROUND_HEIGHT ? snowLight * 0.08 : house.xyz;
+        float3 surface = position.y + view.y * house.w < GROUND_HEIGHT ? SNOW_LIGHT * 0.08 : house.xyz;
         color = lerp(mist, surface, exp(-houseAway * 0.03) * (1.0 - 0.6 * haze * gust * saturate(houseAway / 14.0)));
     }
 
@@ -263,12 +335,12 @@ float3 Outside(float3 position, float3 view, float3 inward, float pixel, float t
         float blur = log2(max(pixel * away * TREE_PIXELS_PER_METER, 1.0));
 
         float bank = 0.75 + 0.5 * Noise(float2(at.x * 0.5, at.y * 2.0 + away));
-        float3 snow = snowLight * 0.092 * bank * exp(-max(ground - at.y, 0.0) * 0.12);
+        float3 snow = SNOW_LIGHT * 0.092 * bank * exp(-max(ground - at.y, 0.0) * 0.12);
         color = lerp(color, lerp(mist, snow, seen), smoothstep(0.0, 0.05 + 0.006 * away, ground - at.y));
 
         float2 tree = Forest(at, away, 1.5 + away * 0.035, j == HILLS - 1 ? 0.6 : 0.43, blur,
             -inward.xz * (away - dot(position, inward)) - right.xz * dot(inward, float3(131.0, 0.0, 57.0)), right.xz);
-        float3 needles = snowLight * (0.0025 + 0.27 * tree.x * tree.x);
+        float3 needles = SNOW_LIGHT * (0.0025 + 0.27 * tree.x * tree.x);
         color = lerp(color, lerp(mist, needles, seen), tree.y);
     }
 
@@ -277,7 +349,7 @@ float3 Outside(float3 position, float3 view, float3 inward, float pixel, float t
     {
         float reach = (GROUND_HEIGHT - position.y) / view.y * depth;
         float close = step(0.0, reach) * step(reach, houseAway) * (1.0 - smoothstep(1.5, 3.5, reach));
-        color = lerp(color, snowLight * 0.115 * (0.8 + 0.4 * Noise(float2(start.x + slope.x * reach, reach) * 0.9)), close);
+        color = lerp(color, SNOW_LIGHT * 0.115 * (0.8 + 0.4 * Noise(float2(start.x + slope.x * reach, reach) * 0.9)), close);
     }
 
     for (int i = 0; i < SNOW_LAYERS; i++)
