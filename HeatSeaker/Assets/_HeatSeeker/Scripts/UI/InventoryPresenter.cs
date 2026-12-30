@@ -19,6 +19,13 @@ namespace HeatSeeker.UI
 
         private int _percent = -1;
 
+        private void OnEnable() => GameSettings.LanguageChanged += ForgetTemperature;
+
+        private void OnDisable() => GameSettings.LanguageChanged -= ForgetTemperature;
+
+        // 次に開いた時に、新しい言語で書き直す
+        private void ForgetTemperature() => _percent = -1;
+
         // Playerが持ち替えた後に読む
         private void LateUpdate()
         {

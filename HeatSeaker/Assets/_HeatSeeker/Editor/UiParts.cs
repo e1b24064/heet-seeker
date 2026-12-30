@@ -9,7 +9,7 @@ namespace HeatSeeker.Editor
     /// <summary>画面の文字、ボタン、つまみを作る。位置は、どれも親の真ん中から測る。</summary>
     internal static class UiParts
     {
-        private const string DotFontPath = "Assets/_HeatSeeker/Art/Fonts/PressStart2P-Regular.ttf";
+        private const string DotFontPath = "Assets/_HeatSeeker/Art/Fonts/HeatSeekerDot-Regular.ttf";
 
         public static readonly Color Pale = new Color(0.8f, 0.82f, 0.85f);
         private static readonly Color Dim = new Color(0.5f, 0.52f, 0.56f);
@@ -41,7 +41,7 @@ namespace HeatSeeker.Editor
         }
 
         /// <summary>
-        /// 画面の文字に使う、ドット文字の書体。8ドット四方なので、大きさは8の倍数にすると形が崩れない。
+        /// 画面の文字に使う、ドット文字の書体。英数字と日本語の両方が入っている。8ドット四方なので、大きさは8の倍数にすると形が崩れない。
         /// 1文字の幅は、大きさと同じになる。
         /// </summary>
         public static Font LoadDotFont()
@@ -91,10 +91,7 @@ namespace HeatSeeker.Editor
 
         public static Slider AddSlider(Transform parent, TextTable texts, string key, float y)
         {
-            Text label = AddText(parent, texts, key, 24, new Vector2(-260f, y), Pale);
-            label.rectTransform.sizeDelta = new Vector2(440f, 60f);
-            label.alignment = TextAnchor.MiddleRight;
-
+            AddSettingName(parent, texts, key, y);
             RectTransform root = CreateRect(parent, key + "Slider", new Vector2(220f, y), new Vector2(400f, 40f));
             // 線は細いので、周りを押しても動かせるように見えない板を敷く
             root.gameObject.AddComponent<Image>().color = Color.clear;
@@ -112,6 +109,23 @@ namespace HeatSeeker.Editor
             slider.targetGraphic = image;
             slider.colors = CreateColors();
             return slider;
+        }
+
+        /// <summary>押すたびに、次の値に替わる項目。</summary>
+        /// <param name="valueKey">今の値の文章の名前</param>
+        public static Button AddChoice(Transform parent, TextTable texts, string key, string valueKey, float y)
+        {
+            AddSettingName(parent, texts, key, y);
+            Text value = AddText(parent, texts, valueKey, 24, new Vector2(220f, y), Color.white);
+            value.rectTransform.sizeDelta = new Vector2(400f, 60f);
+            return MakeButton(value);
+        }
+
+        private static void AddSettingName(Transform parent, TextTable texts, string key, float y)
+        {
+            Text label = AddText(parent, texts, key, 24, new Vector2(-260f, y), Pale);
+            label.rectTransform.sizeDelta = new Vector2(440f, 60f);
+            label.alignment = TextAnchor.MiddleRight;
         }
 
         public static RectTransform CreateRect(Transform parent, string name, Vector2 position, Vector2 size)

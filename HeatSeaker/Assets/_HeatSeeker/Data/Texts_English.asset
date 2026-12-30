@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 375777ce35302054381318723e9b73f5, type: 3}
   m_Name: Texts_English
   m_EditorClassIdentifier: 
+  _japanese: {fileID: 11400000, guid: f1aceb04970d1f846948c1a489107688, type: 2}
   _entries:
   - Key: prompt.press
     Text: '[E] {0}'
@@ -158,7 +159,7 @@ MonoBehaviour:
   - Key: intro.line.14
     Text: No.
   - Key: intro.line.15
-    Text: People go up there. Guests. Caretakers. Not all of them come back down.
+    Text: They say nobody who gets invited up there ever comes back. Even the caretakers go missing.
   - Key: intro.line.16
     Text: People get lost in the snow.
   - Key: intro.line.17
@@ -176,7 +177,7 @@ MonoBehaviour:
   - Key: intro.line.23
     Text: You're not coming in?
   - Key: intro.line.24
-    Text: Road's closing behind me. Nobody can get up here till morning.
+    Text: You're the one they hired, not me. If I don't head back now, the road's gone. Nobody can get up here till morning.
   - Key: intro.line.25
     Text: Try to stay warm, Cole.
   - Key: entrance.flashlight
@@ -219,3 +220,7 @@ MonoBehaviour:
     Text: Good for one use. Warms me little by little.
   - Key: warmer.use
     Text: Use
+  - Key: settings.language
+    Text: Language
+  - Key: settings.languageName
+    Text: English

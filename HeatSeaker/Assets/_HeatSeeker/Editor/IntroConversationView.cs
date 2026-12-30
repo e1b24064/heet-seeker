@@ -25,10 +25,28 @@ namespace HeatSeeker.Editor
             UiParts.Assign(view, "_speaker", speaker);
             UiParts.Assign(view, "_body", body);
             UiParts.Assign(view, "_marker", marker);
+            AddPlate(view);
             AddSkip(root, texts, out CanvasGroup skip, out RectTransform gauge);
             UiParts.Assign(view, "_skip", skip);
             UiParts.Assign(view, "_skipGauge", gauge);
             return view;
+        }
+
+        /// <summary>文字の後ろに、半透明の黒い板を敷く。もうあれば何もしない。</summary>
+        internal static void AddPlate(ConversationView view)
+        {
+            const string PlateName = "Plate";
+            if (view.transform.Find(PlateName) != null) return;
+
+            // 画面の横幅が変わっても、端まで届くようにする
+            RectTransform plate = UiParts.CreateRect(view.transform, PlateName, new Vector2(0f, -360f), new Vector2(4000f, 360f));
+            plate.SetAsFirstSibling();
+            var image = plate.gameObject.AddComponent<Image>();
+            image.color = new Color(0f, 0f, 0f, 0.55f);
+            image.raycastTarget = false;
+            var group = plate.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            UiParts.Assign(view, "_plate", group);
         }
 
         /// <summary>右上に、長押しで飛ばせることを知らせる案内を作る。</summary>

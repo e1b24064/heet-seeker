@@ -36,6 +36,7 @@ namespace HeatSeeker.UI
             _view.VolumeChanged += value => GameSettings.Volume = value;
             _view.SensitivityChanged += value => GameSettings.Sensitivity = value;
             _view.BrightnessChanged += value => GameSettings.Brightness = value;
+            _view.LanguageClicked += SwitchLanguage;
             _noteView.CloseClicked += _menu.Back;
             if (!NoteFeature.IsOn) _view.RemoveNotes();
             _view.Show(PausePage.Closed, isAtTitle: false);
@@ -71,6 +72,9 @@ namespace HeatSeeker.UI
             Cursor.lockState = isPaused ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = isPaused;
         }
+
+        private static void SwitchLanguage() =>
+            GameSettings.Language = GameSettings.Language == GameLanguage.Japanese ? GameLanguage.English : GameLanguage.Japanese;
 
         private void StartGame()
         {

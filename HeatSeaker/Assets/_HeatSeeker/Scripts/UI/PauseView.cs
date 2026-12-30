@@ -39,6 +39,7 @@ namespace HeatSeeker.UI
         [SerializeField] private Slider _volume;
         [SerializeField] private Slider _sensitivity;
         [SerializeField] private Slider _brightness;
+        [SerializeField, Tooltip("押すたびに、次の言語に替わる")] private Button _language;
         [SerializeField] private Button _back;
 
         [Header("タイトルに戻る確認")]
@@ -67,6 +68,7 @@ namespace HeatSeeker.UI
         public event Action<float> VolumeChanged;
         public event Action<float> SensitivityChanged;
         public event Action<float> BrightnessChanged;
+        public event Action LanguageClicked;
 
         private void Awake()
         {
@@ -81,6 +83,8 @@ namespace HeatSeeker.UI
             Listen(_notes, () => NotesClicked?.Invoke());
             Listen(_settings, () => SettingsClicked?.Invoke());
             Listen(_title, () => TitleClicked?.Invoke());
+            // 言語の項目を足す前のプレハブでは、空になっている
+            if (_language != null) Listen(_language, () => LanguageClicked?.Invoke());
             Listen(_back, () => BackClicked?.Invoke());
             Listen(_cancel, () => BackClicked?.Invoke());
             Listen(_confirm, () => ConfirmClicked?.Invoke());

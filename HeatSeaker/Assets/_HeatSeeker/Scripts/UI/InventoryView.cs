@@ -20,7 +20,12 @@ namespace HeatSeeker.UI
         /// <summary>出すか。後ろの景色と一緒に切り替わるように、すぐに出して、すぐに消す。</summary>
         public bool IsVisible { set => _group.alpha = value ? 1f : 0f; }
 
-        private void Awake() => IsVisible = false;
+        private void Awake()
+        {
+            IsVisible = false;
+            LanguageSize.Attach(_feeling);
+            LanguageSize.Attach(_itemAbout);
+        }
 
         public void SetFeeling(string feeling) => _feeling.text = feeling;
 

@@ -19,6 +19,12 @@ namespace HeatSeeker.UI
 
         private void Start() => Show(default);
 
+        private void OnEnable() => GameSettings.LanguageChanged += Refresh;
+
+        private void OnDisable() => GameSettings.LanguageChanged -= Refresh;
+
+        private void Refresh() => Show(_shown);
+
         // Playerが見ている物を調べた後に読む
         private void LateUpdate()
         {

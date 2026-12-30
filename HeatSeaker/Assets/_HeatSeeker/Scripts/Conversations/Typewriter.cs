@@ -4,6 +4,9 @@ namespace HeatSeeker.Conversations
     public sealed class Typewriter
     {
         private const float SecondsPerLetter = 0.032f;
+        // かなと漢字は、1文字に入る意味が多いので、ゆっくり出す
+        private const float SecondsPerJapaneseLetter = 0.055f;
+        private const char FirstJapaneseLetter = '\u3040';
         private const float SecondsAfterComma = 0.14f;
         private const float SecondsAfterStop = 0.3f;
 
@@ -39,11 +42,16 @@ namespace HeatSeeker.Conversations
         {
             switch (letter)
             {
-                case ',': return SecondsAfterComma;
+                case ',':
+                case '、':
+                case '…': return SecondsAfterComma;
                 case '.':
                 case '?':
-                case '!': return SecondsAfterStop;
-                default: return SecondsPerLetter;
+                case '!':
+                case '。':
+                case '？':
+                case '！': return SecondsAfterStop;
+                default: return letter >= FirstJapaneseLetter ? SecondsPerJapaneseLetter : SecondsPerLetter;
             }
         }
     }

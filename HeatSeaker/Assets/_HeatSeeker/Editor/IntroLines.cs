@@ -44,7 +44,7 @@ namespace HeatSeeker.Editor
             new Line(Bob, "That's what I said. But she swears Voss was talking the whole time."),
             new Line(Bob, "You know what they say about that house?"),
             new Line(Daniel, "No."),
-            new Line(Bob, "People go up there. Guests. Caretakers. Not all of them come back down."),
+            new Line(Bob, "They say nobody who gets invited up there ever comes back. Even the caretakers go missing."),
             new Line(Daniel, "People get lost in the snow."),
             new Line(Bob, "Yeah. That's probably all it is."),
             new Line(Bob, "Still wouldn't catch me spending the night up there.", ConversationCue.LookAtRoad, 4f),
@@ -58,7 +58,7 @@ namespace HeatSeeker.Editor
             new Line(Daniel, "No lights."),
             new Line(Bob, "Power's out, then. They keep a flashlight inside the front door."),
             new Line(Daniel, "You're not coming in?"),
-            new Line(Bob, "Road's closing behind me. Nobody can get up here till morning."),
+            new Line(Bob, "You're the one they hired, not me. If I don't head back now, the road's gone. Nobody can get up here till morning."),
             new Line(Bob, "Try to stay warm, Cole.", pause: 1.4f),
         };
 

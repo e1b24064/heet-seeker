@@ -66,8 +66,12 @@ UncleSigmund    Vurca
 
 
 ## FONT
+Heat Seeker Dot
+Made for this game from two fonts:
 Press Start 2P
-The Press Start 2P Project Authors
+by The Press Start 2P Project Authors
+DotGothic16
+by The DotGothic16 Project Authors
 SIL Open Font License 1.1
 
 

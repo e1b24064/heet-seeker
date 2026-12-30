@@ -12,6 +12,7 @@ namespace HeatSeeker.Editor
         private const string GameName = "HEAT SEEKER";
         private const string IconPath = "Assets/_HeatSeeker/Art/Icon/Icon.png";
         private const string HeadPath = "Assets/_HeatSeeker/Art/Guest/Meshy_AI_The_Hollow_Gentleman_20261227_texture_remesh_tri_fbx/Meshy_AI_The_Hollow_Gentleman_20261227_texture_remesh_tri.fbx";
+        private const string FontFolder = "Assets/_HeatSeeker/Art/Fonts";
         // リポジトリには入らない場所
         private const string OutputFolder = "Builds";
 
@@ -53,6 +54,7 @@ namespace HeatSeeker.Editor
             }
 
             RemoveUnshippable(folder);
+            CopyFontLicenses(folder);
             Debug.Log($"ビルドを作った。このフォルダを、丸ごとzipにして渡す：{Path.GetFullPath(folder)}");
             EditorUtility.RevealInFinder(folder);
         }
@@ -81,6 +83,15 @@ namespace HeatSeeker.Editor
 
             importer.isReadable = true;
             importer.SaveAndReimport();
+        }
+
+        // 書体は、許可の文章を一緒に配る決まりになっている
+        private static void CopyFontLicenses(string folder)
+        {
+            string target = Path.Combine(folder, "Licenses");
+            Directory.CreateDirectory(target);
+            foreach (string license in Directory.GetFiles(FontFolder, "*-OFL.txt"))
+                File.Copy(license, Path.Combine(target, Path.GetFileName(license)), true);
         }
 
         // Unityが作る、渡してはいけない調査用のフォルダを取り除く

@@ -79,6 +79,8 @@ namespace HeatSeeker.Editor
             { TextKeys.Volume, "Volume" },
             { TextKeys.Sensitivity, "Mouse Sensitivity" },
             { TextKeys.Brightness, "Brightness" },
+            { TextKeys.Language, "Language" },
+            { TextKeys.LanguageName, "English" },
             { TextKeys.Back, "Back" },
             { TextKeys.StartGame, "Start" },
             { TextKeys.Notes, "Notes" },

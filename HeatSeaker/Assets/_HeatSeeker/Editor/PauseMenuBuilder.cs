@@ -166,6 +166,21 @@ namespace HeatSeeker.Editor
             UiParts.Assign(view, "_sensitivity", UiParts.AddSlider(page, texts, TextKeys.Sensitivity, 0f));
             UiParts.Assign(view, "_brightness", UiParts.AddSlider(page, texts, TextKeys.Brightness, -80f));
             UiParts.Assign(view, "_back", UiParts.AddButton(page, texts, TextKeys.Back, -200f));
+            AddLanguage(view, texts);
+        }
+
+        /// <summary>設定の画面に、言語の項目を足す。「戻る」は、その分だけ下げる。</summary>
+        /// <returns>足したか。もうあればfalse</returns>
+        internal static bool AddLanguage(PauseView view, TextTable texts)
+        {
+            var serialized = new SerializedObject(view);
+            if (serialized.FindProperty("_language").objectReferenceValue != null) return false;
+
+            Transform page = ((GameObject)serialized.FindProperty("_settingsPage").objectReferenceValue).transform;
+            UiParts.Assign(view, "_language", UiParts.AddChoice(page, texts, TextKeys.Language, TextKeys.LanguageName, -160f));
+            var back = (RectTransform)((Button)serialized.FindProperty("_back").objectReferenceValue).transform;
+            back.anchoredPosition = new Vector2(back.anchoredPosition.x, -280f);
+            return true;
         }
 
         private static void BuildConfirm(Transform board, PauseView view, TextTable texts)

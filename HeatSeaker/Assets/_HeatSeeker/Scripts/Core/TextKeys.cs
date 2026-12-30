@@ -48,6 +48,9 @@ namespace HeatSeeker.Core
         public const string Volume = "settings.volume";
         public const string Sensitivity = "settings.sensitivity";
         public const string Brightness = "settings.brightness";
+        public const string Language = "settings.language";
+        /// <summary>今の言語の、その言語での呼び名。</summary>
+        public const string LanguageName = "settings.languageName";
         public const string Back = "settings.back";
         public const string StartGame = "menu.start";
         public const string Notes = "menu.notes";
