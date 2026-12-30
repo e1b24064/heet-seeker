@@ -1,6 +1,7 @@
 using System.Collections;
 using HeatSeeker.Audio;
 using HeatSeeker.Core;
+using HeatSeeker.Records;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -127,7 +128,12 @@ namespace HeatSeeker.Flow
 
             _gameOver.SetActive(phase == GamePhase.Frozen);
             PlaySoundOf(phase);
-            if (phase == GamePhase.Intro) Murmur.Forget();
+            if (phase == GamePhase.Intro)
+            {
+                // 別の人が、続けて遊び始めることがある
+                Murmur.Forget();
+                RecordFile.StartNew();
+            }
             if (phase == GamePhase.Frozen)
             {
                 SoundPlayer.Play(SoundNames.GameOver);

@@ -103,7 +103,7 @@ namespace HeatSeeker.Guest
             if (_struggle.IsFree)
             {
                 _body.GrabSound.PlayRip();
-                _captive.Recoil(1f);
+                _captive.BreakFree();
                 _memory.IsGrabbingPlayer = false;
                 _memory.IsStunned = true;
                 return NodeStatus.Success;

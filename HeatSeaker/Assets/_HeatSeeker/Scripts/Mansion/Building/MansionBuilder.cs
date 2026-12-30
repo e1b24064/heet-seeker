@@ -108,12 +108,8 @@ namespace HeatSeeker.Mansion
             if (!DebugOverlay.IsVisible) return;
 
             if (_style == null) _style = new GUIStyle(GUI.skin.label) { fontSize = 24 };
-            Vector3 position = transform.InverseTransformPoint(_player.position);
-            bool isUpper = position.y > RoomCatalog.FloorHeight / 2f;
-            var cell = new Vector2Int(Mathf.FloorToInt(position.x / RoomCatalog.CellSize),
-                Mathf.FloorToInt(position.z / RoomCatalog.CellSize));
-            RoomKind room = (isUpper ? Plan.Upper : Plan.Ground).SpaceAt(cell);
-            GUI.Label(new Rect(140f, 232f, 800f, 50f), $"{(isUpper ? 2 : 1)}階 {room}　シード値：{Plan.Seed}", _style);
+            RoomKind room = Plan.FindRoom(transform.InverseTransformPoint(_player.position), out int floor);
+            GUI.Label(new Rect(140f, 232f, 800f, 50f), $"{floor}階 {room}　シード値：{Plan.Seed}", _style);
         }
 #endif
     }

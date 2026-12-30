@@ -1,6 +1,7 @@
 using System.Collections;
 using HeatSeeker.Escape;
 using HeatSeeker.Player;
+using HeatSeeker.Records;
 using HeatSeeker.Temperature;
 using UnityEngine;
 
@@ -21,6 +22,7 @@ namespace HeatSeeker.Flow
         {
             // ポーズ中は時刻も止まるので、遊んでいた時間だけが数えられる。死んで遊び直すと、0から数え直す
             _startTime = Time.time;
+            gameObject.AddComponent<PlayRecorder>().Begin(_temperature);
             _temperature.Frozen += OnFrozen;
             foreach (Snowcat snowcat in Snowcat.All) snowcat.Departed += OnDeparted;
         }

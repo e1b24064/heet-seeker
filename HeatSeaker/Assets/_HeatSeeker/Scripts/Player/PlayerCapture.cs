@@ -57,6 +57,12 @@ namespace HeatSeeker.Player
         /// <summary>払いが届いた時。飛びつかれている間や、力尽きた後に押しても起きない。</summary>
         public event Action Swatted;
 
+        /// <summary>捕まった時。</summary>
+        public event Action Caught;
+
+        /// <summary>振り払って、自由になった時。死んだ時や、脱出した時は呼ばれない。</summary>
+        public event Action BrokeFree;
+
         /// <summary>捕まっているか。</summary>
         public bool IsCaught { get; private set; }
 
@@ -99,6 +105,14 @@ namespace HeatSeeker.Player
             _movement.StandUp();
             _turnedAway = Vector2.zero;
             _pressure = 0f;
+            Caught?.Invoke();
+        }
+
+        /// <summary>振り払った。剥がれた勢いで、頭が後ろへ跳ねる。</summary>
+        public void BreakFree()
+        {
+            Recoil(1f);
+            BrokeFree?.Invoke();
         }
 
         public void End()

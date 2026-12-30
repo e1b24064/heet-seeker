@@ -29,6 +29,12 @@ namespace HeatSeeker.Player
 
         public Inventory Inventory { get; } = new Inventory();
 
+        /// <summary>拾った時。</summary>
+        public event Action<ItemKind> PickedUp;
+
+        /// <summary>使って、手からなくなった時。置いただけの時は呼ばれない。</summary>
+        public event Action<ItemKind> Used;
+
         public ItemData Held => Inventory.Selected;
 
         /// <summary>カイロを手に持っていて、使えるか。</summary>
@@ -122,9 +128,17 @@ namespace HeatSeeker.Player
                 _hand.Release();
             }
             RefreshHand();
+            PickedUp?.Invoke(item.Kind);
         }
 
         public void Consume()
+        {
+            ItemKind used = Held.Kind;
+            RemoveHeld();
+            Used?.Invoke(used);
+        }
+
+        private void RemoveHeld()
         {
             Inventory.RemoveSelected();
             _hand.Release();
@@ -145,7 +159,7 @@ namespace HeatSeeker.Player
 
             Instantiate(Inventory.Selected.Placed, point, FacingRotation());
             SoundPlayer.PlayAt(ItemSounds.Of(Inventory.Selected.Kind), point);
-            Consume();
+            RemoveHeld();
         }
 
         private void RefreshHand()
