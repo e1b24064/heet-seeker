@@ -1,6 +1,7 @@
 using System.Collections;
 using HeatSeeker.Audio;
 using HeatSeeker.Conversations;
+using HeatSeeker.Core;
 using HeatSeeker.Flow;
 using HeatSeeker.UI;
 using UnityEngine;
@@ -95,7 +96,7 @@ namespace HeatSeeker.Ending
             _clearTime.SetActive(true);
             // 飛ばすために押していたキーで、そのまま閉じてしまわないようにする
             yield return null;
-            while (Keyboard.current == null || !Keyboard.current.anyKey.wasPressedThisFrame) yield return null;
+            while (!AnyPress.WasPressedThisFrame) yield return null;
             SoundPlayer.Play(SoundNames.Submit);
         }
 

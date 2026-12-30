@@ -2,7 +2,6 @@ using System.Collections;
 using HeatSeeker.Audio;
 using HeatSeeker.Core;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -25,6 +24,8 @@ namespace HeatSeeker.Flow
         [Header("画面")]
         [SerializeField, Tooltip("画面全体を覆う1枚")] private Image _cover;
         [SerializeField, Tooltip("GAME OVERの表示")] private GameObject _gameOver;
+        [SerializeField, Tooltip("GAME OVERの「どれかのキーを押す」。押せるようになってから出す")] private GameObject _gameOverHint;
+        [SerializeField, Min(0f), Tooltip("GAME OVERを出してから、押せるようになるまで。死ぬ直前の連打で、すぐ閉じないようにする")] private float _gameOverSeconds = 1f;
         [SerializeField, Min(0.01f)] private float _fadeSeconds = 0.8f;
 
         private bool _isChanging;
@@ -94,7 +95,7 @@ namespace HeatSeeker.Flow
         {
             // タイトル、導入、エンディングは、それぞれの画面が自分で進める
             if (_isChanging || Flow.Phase != GamePhase.Frozen) return;
-            if (Keyboard.current == null || !Keyboard.current.anyKey.wasPressedThisFrame) return;
+            if (!AnyPress.WasPressedThisFrame) return;
 
             SoundPlayer.Play(SoundNames.Submit);
             Flow.Advance();
@@ -119,9 +120,15 @@ namespace HeatSeeker.Flow
             if (!_gameOver.activeSelf) yield return Fade(0f, 1f);
 
             _gameOver.SetActive(phase == GamePhase.Frozen);
-            if (phase == GamePhase.Frozen) SoundPlayer.Play(SoundNames.GameOver);
             PlaySoundOf(phase);
-            if (phase != GamePhase.Frozen)
+            if (phase == GamePhase.Frozen)
+            {
+                SoundPlayer.Play(SoundNames.GameOver);
+                _gameOverHint.SetActive(false);
+                yield return new WaitForSecondsRealtime(_gameOverSeconds);
+                _gameOverHint.SetActive(true);
+            }
+            else
             {
                 yield return SceneManager.LoadSceneAsync(SceneOf(phase));
                 // ポーズからタイトルに戻る時は、止めたまま暗くして、次のシーンで動かし始める

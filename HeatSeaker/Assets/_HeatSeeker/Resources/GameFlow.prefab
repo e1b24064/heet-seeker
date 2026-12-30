@@ -2648,6 +2648,8 @@ MonoBehaviour:
   _endingScene: Ending
   _cover: {fileID: 774518710514800184}
   _gameOver: {fileID: 206007383453363258}
+  _gameOverHint: {fileID: 5071040794589982996}
+  _gameOverSeconds: 1
   _fadeSeconds: 0.8
 --- !u!114 &7509007229430271264
 MonoBehaviour:

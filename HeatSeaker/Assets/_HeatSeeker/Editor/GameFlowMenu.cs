@@ -87,11 +87,12 @@ namespace HeatSeeker.Editor
             RectTransform gameOver = CreateRect(root.transform, "GameOver");
             Stretch(gameOver);
             AddText(gameOver, "Title", texts, TextKeys.GameOver, 72, 40f, Blood);
-            AddText(gameOver, "Hint", texts, TextKeys.PressAnyKey, 24, -80f, Pale);
+            GameObject hint = AddText(gameOver, "Hint", texts, TextKeys.PressAnyKey, 24, -80f, Pale);
 
             var runner = root.AddComponent<GameFlowRunner>();
             Assign(runner, "_cover", cover);
             Assign(runner, "_gameOver", gameOver.gameObject);
+            Assign(runner, "_gameOverHint", hint);
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
         }
@@ -128,7 +129,7 @@ namespace HeatSeeker.Editor
             return root;
         }
 
-        private static void AddText(Transform parent, string name, TextTable texts, string key, int size, float y, Color color)
+        private static GameObject AddText(Transform parent, string name, TextTable texts, string key, int size, float y, Color color)
         {
             RectTransform rect = CreateRect(parent, name);
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
@@ -147,6 +148,7 @@ namespace HeatSeeker.Editor
             serialized.FindProperty("_texts").objectReferenceValue = texts;
             serialized.FindProperty("_key").stringValue = key;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            return rect.gameObject;
         }
 
         private static RectTransform CreateRect(Transform parent, string name)
