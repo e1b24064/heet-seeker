@@ -22,6 +22,7 @@ namespace HeatSeeker.Editor
             { TextKeys.ItemPrefix + ItemKind.FrozenCan, "凍ったコーヒー" },
             { TextKeys.ItemPrefix + ItemKind.WarmCan, "熱いコーヒー" },
             { TextKeys.ItemPrefix + ItemKind.HandWarmer, "カイロ" },
+            { TextKeys.ItemPrefix + ItemKind.Brandy, "ブランデー" },
             { TextKeys.ItemPrefix + ItemKind.Lighter + TextKeys.AboutSuffix, "こいつは俺の相棒だ。これで周りがよく見える。" },
             { TextKeys.LighterAboutHunted, "明かりになる。しかしあいつは熱に反応する。使い時を考えないといけない。" },
             { TextKeys.ItemPrefix + ItemKind.Firewood + TextKeys.AboutSuffix, "暖炉にくべれば、しばらく暖まれそうだ。" },
@@ -33,6 +34,7 @@ namespace HeatSeeker.Editor
             { TextKeys.ItemPrefix + ItemKind.FrozenCan + TextKeys.AboutSuffix, "かちかちに凍ってる。暖炉で温めれば、飲めそうだ。" },
             { TextKeys.ItemPrefix + ItemKind.WarmCan + TextKeys.AboutSuffix, "まだ熱い。飲めば、体が温まる。" },
             { TextKeys.ItemPrefix + ItemKind.HandWarmer + TextKeys.AboutSuffix, "カイロか。使えるのは1回だけだが、しばらく温かい。" },
+            { TextKeys.ItemPrefix + ItemKind.Brandy + TextKeys.AboutSuffix, "ブランデーか。しばらく走っても疲れないが、飲んだ後は寒くなる。" },
 
             { TextKeys.AddFirewood, "薪をくべる" },
             { TextKeys.Fireplace, "暖炉" },

@@ -9,6 +9,7 @@ using HeatSeeker.Guest;
 using HeatSeeker.Items;
 using HeatSeeker.Mansion;
 using HeatSeeker.Player;
+using HeatSeeker.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -89,6 +90,30 @@ namespace HeatSeeker.Editor
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Debug.Log("ヴォスの遺体を用意した。再生するたびに、どこかの部屋に1体倒れている");
+        }
+
+        [MenuItem("HeatSeeker/ブランデーを足す")]
+        private static void AddBrandy()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            Scene scene = EditorSceneManager.OpenScene(MansionScene);
+            var builder = Object.FindObjectOfType<MansionBuilder>();
+            if (builder == null)
+            {
+                Debug.LogError($"{MansionScene}に、館を組み立てる物がない");
+                return;
+            }
+
+            AssignItems(builder, ItemSetupMenu.EnsureItems().Values);
+            SoundMenu.UpdateCatalog();
+            var stamina = Object.FindObjectOfType<StaminaView>(true);
+            if (stamina != null) StatusMenu.AddBrandy(stamina);
+            else Debug.LogError("館のシーンに、スタミナゲージがない");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("ブランデーを足した。再生するたびに、どこかの部屋に1つ置かれる");
         }
 
         private static void AssignVoss(MansionBuilder builder)

@@ -26,6 +26,13 @@ namespace HeatSeeker.Mansion
         };
         private static readonly RoomKind[] AllRooms = GroundRooms.Concat(UpperRooms).ToArray();
 
+        // 酒があっても、おかしくない部屋
+        private static readonly RoomKind[] LiquorRooms =
+        {
+            RoomKind.DiningRoom, RoomKind.Kitchen, RoomKind.DrawingRoom, RoomKind.SmokingRoom,
+            RoomKind.Study, RoomKind.MasterBedroom, RoomKind.GuestRoom, RoomKind.Library,
+        };
+
         private readonly Random _random;
         private readonly List<PlannedItem> _items = new List<PlannedItem>();
 
@@ -38,7 +45,8 @@ namespace HeatSeeker.Mansion
         /// <param name="firewoodCount">薪の数</param>
         /// <param name="canCount">凍った缶コーヒーの数</param>
         /// <param name="warmerCount">カイロの数</param>
-        public static List<PlannedItem> Create(int seed, RoomKind coldRoom, int firewoodCount, int canCount, int warmerCount)
+        /// <param name="brandyCount">ブランデーの数</param>
+        public static List<PlannedItem> Create(int seed, RoomKind coldRoom, int firewoodCount, int canCount, int warmerCount, int brandyCount)
         {
             var planner = new ItemPlanner(seed);
             planner.PlaceParts(coldRoom);
@@ -49,6 +57,7 @@ namespace HeatSeeker.Mansion
                 AllRooms.Where(room => !RoomCatalog.HasFireplace(room) && planner.HasSpace(room)));
             planner.Place(ItemKind.FrozenCan, canCount, AllRooms.Where(room => CanHide(room) && planner.HasSpace(room)));
             planner.Place(ItemKind.HandWarmer, warmerCount, AllRooms.Where(room => CanHide(room) && planner.HasSpace(room)));
+            planner.Place(ItemKind.Brandy, brandyCount, LiquorRooms.Where(planner.HasSpace));
             return planner._items;
         }
 

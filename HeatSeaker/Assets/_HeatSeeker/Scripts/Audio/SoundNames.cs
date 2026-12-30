@@ -45,6 +45,8 @@ namespace HeatSeeker.Audio
         public const string Rubber = "Item_Rubber";
         public const string SwapItem = "Item_Swap";
         public const string Drink = "Item_Drink";
+        /// <summary>栓を抜いて、ブランデーを一気に飲む。</summary>
+        public const string DrinkBrandy = "Item_Brandy";
         public const string NoteOpen = "Note_Open";
         public const string NoteClose = "Note_Close";
 

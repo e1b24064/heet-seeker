@@ -148,6 +148,8 @@ Item_Swap_1
     持ち替える：Kenney
 Item_Drink
     缶コーヒーを飲む：Freesound（SGAK, timgormly, odditonic）
+Item_Brandy
+    ブランデーを飲む：Freesound（SGAK, timgormly, odditonic） ＋ プログラムで合成
 Note_Open
     メモを拾う：Kenney
 Note_Close

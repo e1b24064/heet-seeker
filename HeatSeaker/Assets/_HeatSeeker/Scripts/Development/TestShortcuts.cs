@@ -56,7 +56,7 @@ namespace HeatSeeker.Development
             if (keys.f4Key.wasPressedThisFrame) ToggleGuest();
             if (keys.f5Key.wasPressedThisFrame) CallGuest();
             if (keys.f6Key.wasPressedThisFrame) GoToColdPlace();
-            if (keys.f8Key.wasPressedThisFrame) BringWarmer();
+            if (keys.f8Key.wasPressedThisFrame) BringBoosts();
             if (keys.f9Key.wasPressedThisFrame) _temperature.Change(-BodyTemperature.MaxPercent);
         }
 
@@ -96,13 +96,21 @@ namespace HeatSeeker.Development
         }
 
         // 増やさず、館に置いてある物を1つ持ってくる
-        private void BringWarmer()
+        private void BringBoosts()
         {
-            WorldItem warmer = FindObjectsOfType<WorldItem>().FirstOrDefault(item => item.Kind == ItemKind.HandWarmer);
-            if (warmer == null) return;
+            Bring(ItemKind.HandWarmer, -0.2f);
+            Bring(ItemKind.Brandy, 0.2f);
+        }
 
-            warmer.transform.SetParent(null, true);
-            warmer.transform.position = _player.transform.position + _player.transform.forward * 0.6f;
+        /// <param name="side">右にずらす距離（m）</param>
+        private void Bring(ItemKind kind, float side)
+        {
+            WorldItem item = FindObjectsOfType<WorldItem>().FirstOrDefault(found => found.Kind == kind);
+            if (item == null) return;
+
+            Transform player = _player.transform;
+            item.transform.SetParent(null, true);
+            item.transform.position = player.position + player.forward * 0.6f + player.right * side;
         }
 
         // 押すたびに、割れた窓の部屋と廊下を順に回る

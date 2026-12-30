@@ -18,6 +18,9 @@ namespace HeatSeeker.Player
         /// <summary>使い切って、まだ走れるところまで戻っていない。</summary>
         public bool IsExhausted { get; private set; }
 
+        /// <summary>走っても減らない、残りの秒数。</summary>
+        public float KeptSeconds { get; private set; }
+
         /// <param name="secondsToEmpty">満タンから走り続けて空になるまでの秒数</param>
         /// <param name="secondsToFull">空から満タンに戻るまでの秒数</param>
         /// <param name="resumeRatio">使い切った後、また走れるようになる残り（0〜1）</param>
@@ -32,14 +35,25 @@ namespace HeatSeeker.Player
             _resumeRatio = resumeRatio;
         }
 
+        /// <summary>満タンに戻し、しばらく走っても減らないようにする。効いている間に使うと、その分だけ長く続く。</summary>
+        public void Keep(float seconds)
+        {
+            Ratio = 1f;
+            IsExhausted = false;
+            KeptSeconds += seconds;
+        }
+
         /// <summary>時間を進める。走りたいかどうかを渡すと、実際に走れるかどうかを返す。</summary>
         public bool Tick(bool wantsToRun, float deltaTime)
         {
             bool isRunning = wantsToRun && !IsExhausted;
 
+            // 効き目が切れる時は、切れた後の分だけ減らす
+            float drainTime = Math.Max(0f, deltaTime - KeptSeconds);
+            KeptSeconds = Math.Max(0f, KeptSeconds - deltaTime);
             if (isRunning)
             {
-                Ratio = Math.Max(0f, Ratio - _drainPerSecond * deltaTime);
+                Ratio = Math.Max(0f, Ratio - _drainPerSecond * drainTime);
                 if (Ratio <= 0f) IsExhausted = true;
             }
             else

@@ -12,6 +12,7 @@ namespace HeatSeeker.Tests.Mansion
         private const int FirewoodCount = 4;
         private const int CanCount = 1;
         private const int WarmerCount = 2;
+        private const int BrandyCount = 2;
 
         private static readonly ItemKind[] Parts =
         {
@@ -22,7 +23,7 @@ namespace HeatSeeker.Tests.Mansion
 
         [SetUp]
         public void SetUp() => _plans = Enumerable.Range(0, 1000)
-            .Select(seed => ItemPlanner.Create(seed, ColdRoomOf(seed), FirewoodCount, CanCount, WarmerCount)).ToArray();
+            .Select(seed => ItemPlanner.Create(seed, ColdRoomOf(seed), FirewoodCount, CanCount, WarmerCount, BrandyCount)).ToArray();
 
         private static RoomKind ColdRoomOf(int seed) => seed % 2 == 0 ? RoomKind.SunRoom : RoomKind.Library;
 
@@ -56,11 +57,12 @@ namespace HeatSeeker.Tests.Mansion
         }
 
         [Test]
-        public void 薪と缶とカイロは決めた数だけある()
+        public void 薪と缶とカイロとブランデーは決めた数だけある()
         {
             Assert.That(_plans.All(items => items.Count(item => item.Kind == ItemKind.Firewood) == FirewoodCount
                 && items.Count(item => item.Kind == ItemKind.FrozenCan) == CanCount
-                && items.Count(item => item.Kind == ItemKind.HandWarmer) == WarmerCount), Is.True);
+                && items.Count(item => item.Kind == ItemKind.HandWarmer) == WarmerCount
+                && items.Count(item => item.Kind == ItemKind.Brandy) == BrandyCount), Is.True);
         }
 
         [Test]

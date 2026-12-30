@@ -659,3 +659,24 @@ MonoBehaviour:
     _volume: 1
     _pitchRange: 0
     _farDistance: 0
+  - _name: Grab_Freeze
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: f11cc1f6b0c1ae745a86070ae687e3f8, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Grab_Shatter
+    _kind: 4
+    _clips:
+    - {fileID: 8300000, guid: cc9a2680a7fd4144f958f0452713f572, type: 3}
+    _volume: 1
+    _pitchRange: 0
+    _farDistance: 0
+  - _name: Item_Brandy
+    _kind: 3
+    _clips:
+    - {fileID: 8300000, guid: 11c6c5894b430ca4080e296d9c8a62a9, type: 3}
+    _volume: 0.7
+    _pitchRange: 0
+    _farDistance: 0

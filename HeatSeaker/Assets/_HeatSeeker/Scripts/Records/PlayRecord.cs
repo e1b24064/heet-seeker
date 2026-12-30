@@ -64,7 +64,7 @@ namespace HeatSeeker.Records
             yield return $"結果：{RecordWords.Of(outcome)}";
             yield return $"場所：{place}";
             yield return $"かかった時間：{ClearTime.Format(seconds)}（やり直した分も合わせて {ClearTime.Format(totalSeconds)}）";
-            yield return $"使った数：薪 {CountUsed(ItemKind.Firewood)}、缶コーヒー {CountUsed(ItemKind.WarmCan)}、カイロ {CountUsed(ItemKind.HandWarmer)}";
+            yield return $"使った数：薪 {CountUsed(ItemKind.Firewood)}、缶コーヒー {CountUsed(ItemKind.WarmCan)}、カイロ {CountUsed(ItemKind.HandWarmer)}、ブランデー {CountUsed(ItemKind.Brandy)}";
             yield return $"捕まった回数：{_caughtCount}（振り払ったのは {_freedCount}）";
             yield return $"拾った部品：{_partTimes.Count}/{Parts.Length}{ListPartTimes()}";
         }

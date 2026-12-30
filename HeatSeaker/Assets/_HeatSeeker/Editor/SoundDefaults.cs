@@ -43,7 +43,8 @@ namespace HeatSeeker.Editor
                 case SoundNames.SnowcatStart: return New(name, SoundKind.Action, 0.8f, 0f, 30f);
                 case SoundNames.SnowcatReady: return New(name, SoundKind.Action, 1f, 0f, 45f);
                 case SoundNames.SnowcatDepart: return New(name, SoundKind.Action, 1f);
-                case SoundNames.Drink: return New(name, SoundKind.Body, 0.7f);
+                case SoundNames.Drink:
+                case SoundNames.DrinkBrandy: return New(name, SoundKind.Body, 0.7f);
                 case SoundNames.NoteOpen:
                 case SoundNames.NoteClose: return New(name, SoundKind.Action, 0.7f, 0.04f);
 

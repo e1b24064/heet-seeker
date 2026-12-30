@@ -53,6 +53,11 @@ namespace HeatSeeker.Editor
                 HandWarmerModel.Build(root);
                 return;
             }
+            if (kind == ItemKind.Brandy)
+            {
+                BrandyModel.Build(root);
+                return;
+            }
             AddPart(root, "Model", $"{kind}", Build(kind));
             if (kind == ItemKind.Lighter) AddLidAndFlame(root);
         }

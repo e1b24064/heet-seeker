@@ -25,6 +25,7 @@ namespace HeatSeeker.Mansion
         [SerializeField, Range(0, 6)] private int _firewoodCount = 4;
         [SerializeField, Range(0, 6), Tooltip("体温が満タンまで戻るので、めったに見つからない数にする")] private int _canCount = 1;
         [SerializeField, Range(0, 6), Tooltip("カイロ。違う部屋に1つずつ置く")] private int _warmerCount = 2;
+        [SerializeField, Range(0, 6), Tooltip("ブランデーの瓶。違う部屋に1つずつ、酒があってもおかしくない部屋に置く")] private int _bottleCount = 2;
         [Header("割れた窓の寒さ（1秒に減る体温。%。ガレージは0.8）")]
         [SerializeField, Min(0f), Tooltip("部屋。中で部品を探す")] private float _coldRoomLoss = 0.5f;
         [SerializeField, Min(0f), Tooltip("廊下。通り抜けるだけなので、部屋より厳しくする")] private float _coldCorridorLoss = 1.2f;
@@ -61,7 +62,7 @@ namespace HeatSeeker.Mansion
                 new BodyPlanner.Floor(Plan.Upper, windows.Upper.Windows, upperFurniture));
             if (body != null) (body.IsUpper ? upper : ground).PlaceBody(body);
 
-            List<PlannedItem> items = ItemPlanner.Create(Plan.Seed, windows.ColdRoom, _firewoodCount, _canCount, _warmerCount);
+            List<PlannedItem> items = ItemPlanner.Create(Plan.Seed, windows.ColdRoom, _firewoodCount, _canCount, _warmerCount, _bottleCount);
             List<PlannedNote> notes = PlanNotes(items);
             var placer = new ItemPlacer(_parts, Plan.Seed);
             placer.Place(items, notes, groundSpots);

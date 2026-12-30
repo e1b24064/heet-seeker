@@ -13,6 +13,8 @@ namespace HeatSeeker.Editor
     public static class StatusMenu
     {
         private const string RootName = "StatusHUD";
+        private const string BrandyFillName = "BrandyFill";
+        private const string BrandyIconName = "BrandyIcon";
         private const string ArtFolder = "Assets/_HeatSeeker/Art/UI/";
         private const int DigitCount = 3;
 
@@ -21,6 +23,8 @@ namespace HeatSeeker.Editor
         private static readonly Vector2 ThermometerSize = new Vector2(440f, 58f);
         private static readonly Vector2 StaminaSize = new Vector2(54f, 345f);
         private static readonly Vector2 StaminaPosition = new Vector2(116f, 63f);
+        private static readonly Vector2 BrandyIconSize = new Vector2(54f, 96f);
+        private const float BrandyIconGap = 8f;
         // 体温計の左端から、丸い所の真ん中まで
         private const float BulbCenter = 29f;
 
@@ -123,6 +127,30 @@ namespace HeatSeeker.Editor
             UiParts.Assign(presenter, "_view", view);
             UiParts.Assign(presenter, "_movement", movement);
             UiParts.Assign(presenter, "_capture", capture);
+            // 導入の場面には、ブランデーがない
+            if (capture != null) AddBrandy(view);
+        }
+
+        /// <summary>スタミナゲージに、ブランデーが効いている間の液と、瓶の絵を付ける。もう付いていれば、作り直す。</summary>
+        internal static void AddBrandy(StaminaView view)
+        {
+            Transform gauge = view.transform;
+            foreach (string name in new[] { BrandyFillName, BrandyIconName })
+            {
+                Transform old = gauge.Find(name);
+                if (old != null) Object.DestroyImmediate(old.gameObject);
+            }
+
+            Image fill = AddImage(gauge, BrandyFillName, "StaminaFillBrandy");
+            MakeFilled(fill, Image.FillMethod.Vertical);
+            fill.enabled = false;
+
+            float height = (StaminaSize.y + BrandyIconSize.y) / 2f + BrandyIconGap;
+            Image icon = AddImage(UiParts.CreateRect(gauge, BrandyIconName, new Vector2(0f, height), BrandyIconSize), LoadSprite("BrandyIcon"));
+            icon.enabled = false;
+
+            UiParts.Assign(view, "_brandyFill", fill);
+            UiParts.Assign(view, "_brandyIcon", icon);
         }
 
         /// <param name="corner">測り始める画面の角。(0, 1)が左上、(0, 0)が左下</param>

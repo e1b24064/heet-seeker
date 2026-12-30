@@ -23,9 +23,12 @@ namespace HeatSeeker.Player
         private ItemData[] _startItems = Array.Empty<ItemData>();
         [SerializeField, Min(0f), Tooltip("物を置ける距離（m）")] private float _placeReach = 1.5f;
 
+        [SerializeField, Min(0f), Tooltip("ブランデーで、走ってもスタミナが減らない秒数")] private float _brandySeconds = 15f;
+
         private PlayerInputReader _input;
         private PlayerCapture _capture;
         private PlayerTemperature _temperature;
+        private PlayerMovement _movement;
 
         public Inventory Inventory { get; } = new Inventory();
 
@@ -40,6 +43,9 @@ namespace HeatSeeker.Player
         /// <summary>カイロを手に持っていて、使えるか。</summary>
         public bool CanUseWarmer => IsHolding(ItemKind.HandWarmer);
 
+        /// <summary>ブランデーを手に持っていて、飲めるか。</summary>
+        public bool CanDrinkBrandy => IsHolding(ItemKind.Brandy);
+
         public bool HasFire => IsHoldingLighter && _lighter.IsLit;
 
         private bool IsHoldingLighter => IsHolding(ItemKind.Lighter);
@@ -49,6 +55,7 @@ namespace HeatSeeker.Player
             _input = GetComponent<PlayerInputReader>();
             _capture = GetComponent<PlayerCapture>();
             _temperature = GetComponent<PlayerTemperature>();
+            _movement = GetComponent<PlayerMovement>();
             for (int i = 0; i < _startItems.Length && i < Inventory.SlotCount; i++)
             {
                 Inventory.Select(i);
@@ -105,6 +112,7 @@ namespace HeatSeeker.Player
         {
             if (IsHoldingLighter) _lighter.Toggle();
             else if (CanUseWarmer) UseWarmer();
+            else if (CanDrinkBrandy) DrinkBrandy();
         }
 
         // 袋を開けて、服の中に入れる。手からはなくなる
@@ -112,6 +120,15 @@ namespace HeatSeeker.Player
         {
             _temperature.UseWarmer();
             SoundPlayer.Play(SoundNames.NoteOpen);
+            Consume();
+        }
+
+        // 追われながらでも使えるように、一口で飲み干す
+        private void DrinkBrandy()
+        {
+            _movement.KeepStamina(_brandySeconds);
+            _temperature.DrinkBrandy(_brandySeconds);
+            SoundPlayer.Play(SoundNames.DrinkBrandy);
             Consume();
         }
 

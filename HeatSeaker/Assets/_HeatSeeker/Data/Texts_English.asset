@@ -237,3 +237,7 @@ MonoBehaviour:
     Text: "A snowcat. If I can find the missing parts, it'll get me out of here."
   - Key: item.Lighter.about.hunted
     Text: "Light, but heat draws that thing in. Pick my moments."
+  - Key: item.Brandy
+    Text: "Brandy"
+  - Key: item.Brandy.about
+    Text: "Brandy. I could run without tiring, but I'd get colder."

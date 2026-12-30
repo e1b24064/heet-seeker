@@ -65,5 +65,23 @@ namespace HeatSeeker.Tests.Player
 
             Assert.That(stamina.Tick(true, Frame), Is.True);
         }
+
+        [Test]
+        public void ブランデーを飲むと満タンに戻りしばらく減らない()
+        {
+            Stamina stamina = Create();
+            while (!stamina.IsExhausted) stamina.Tick(true, Frame);
+
+            stamina.Keep(15f);
+            Assert.That(stamina.IsExhausted, Is.False);
+            Advance(stamina, true, 14.9f);
+            Assert.That(stamina.Ratio, Is.EqualTo(1f));
+
+            // 切れた後は、いつも通り約5秒で走れなくなる
+            Advance(stamina, true, 4.9f);
+            Assert.That(stamina.IsExhausted, Is.False);
+            Advance(stamina, true, 0.4f);
+            Assert.That(stamina.IsExhausted, Is.True);
+        }
     }
 }

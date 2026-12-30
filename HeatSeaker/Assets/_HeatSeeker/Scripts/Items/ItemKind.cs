@@ -14,5 +14,6 @@ namespace HeatSeeker.Items
         Antifreeze,
         DriveBelt,
         HandWarmer,
+        Brandy,
     }
 }

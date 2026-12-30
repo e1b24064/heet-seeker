@@ -40,6 +40,9 @@ namespace HeatSeeker.Player
         /// <summary>スタミナを使い切って、まだ走れないか。</summary>
         public bool IsExhausted => _stamina.IsExhausted;
 
+        /// <summary>走ってもスタミナが減らない、残りの秒数。0なら、いつも通り減る。</summary>
+        public float StaminaKeptSeconds => _stamina.KeptSeconds;
+
         /// <summary>今、実際に走っているか。</summary>
         public bool IsRunning { get; private set; }
 
@@ -81,6 +84,9 @@ namespace HeatSeeker.Player
 
             _controller.Move(velocity * Time.deltaTime);
         }
+
+        /// <summary>スタミナを満タンに戻し、しばらく減らないようにする。</summary>
+        public void KeepStamina(float seconds) => _stamina.Keep(seconds);
 
         /// <summary>立ち上がる。</summary>
         public void StandUp() => IsCrouching = false;

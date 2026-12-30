@@ -19,6 +19,7 @@ namespace HeatSeeker.Records
             { ItemKind.Antifreeze, "不凍液" },
             { ItemKind.DriveBelt, "駆動ベルト" },
             { ItemKind.HandWarmer, "カイロ" },
+            { ItemKind.Brandy, "ブランデー" },
         };
 
         private static readonly Dictionary<RoomKind, string> Rooms = new Dictionary<RoomKind, string>
