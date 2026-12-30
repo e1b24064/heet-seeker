@@ -9,7 +9,6 @@ namespace HeatSeeker.Mansion
     {
         private const float WallGap = 0.07f;
         private const float DoorClearWidth = 1.3f;
-        // 扉は部屋の内側にも開くので、その分も空ける
         private const float DoorClearDepth = 1.4f;
         private const float FireplaceClearWidth = 2.4f;
         private const float FireplaceClearDepth = 2.2f;
@@ -30,6 +29,7 @@ namespace HeatSeeker.Mansion
 
         private readonly List<Rect> _clearAreas = new List<Rect>();
         private readonly List<Rect> _windowAreas = new List<Rect>();
+        private readonly List<Rect> _openDoors = new List<Rect>();
         private readonly List<Vector2> _entries = new List<Vector2>();
 
         public RoomKind Room { get; }
@@ -42,6 +42,9 @@ namespace HeatSeeker.Mansion
 
         /// <summary>窓の前。低い物だけを置ける。</summary>
         public IReadOnlyList<Rect> WindowAreas => _windowAreas;
+
+        /// <summary>この部屋の中へ開いた扉の板。開けたままでも、部屋の中を行き来できなければならない。</summary>
+        public IReadOnlyList<Rect> OpenDoors => _openDoors;
 
         /// <summary>互いに歩いて行き来できなければならない場所。扉の内側、暖炉の前、始まりの場所。</summary>
         public IReadOnlyList<Vector2> Entries => _entries;
@@ -58,6 +61,12 @@ namespace HeatSeeker.Mansion
                 cells.xMax * cell - WallGap, cells.yMax * cell - WallGap);
 
             foreach (Doorway door in floor.Doors.Where(door => door.Touches(room))) KeepDoorClear(door);
+            foreach (DoorSwing swing in floor.Swings.Where(swing => swing.Into == room))
+            {
+                _openDoors.Add(swing.OpenLeaf);
+                _clearAreas.Add(swing.OpenLeaf);
+                _clearAreas.Add(swing.Swept);
+            }
             foreach (PlacedWindow window in windows.Where(window => window.Space == room))
             {
                 if (window.IsBroken) _clearAreas.Add(InFrontOf(window.Center * cell, window.Inward, cell, BrokenWindowDepth));
@@ -91,14 +100,7 @@ namespace HeatSeeker.Mansion
 
         private void KeepDoorClear(Doorway door)
         {
-            bool isOwnSide = door.Room == Room;
-            Vector2Int inside = isOwnSide ? door.Cell : door.BeyondCell;
-            Vector2Int outside = isOwnSide ? door.BeyondCell : door.Cell;
-
-            var inward = new Vector2(inside.x - outside.x, inside.y - outside.y);
-            // 2マスの真ん中が、扉の場所になる
-            Vector2 center = new Vector2(inside.x + outside.x + 1f, inside.y + outside.y + 1f) * (RoomCatalog.CellSize / 2f);
-            KeepClear(center, inward, DoorClearWidth, DoorClearDepth, DoorClearDepth / 2f);
+            KeepClear(DoorSwing.CenterOf(door), DoorSwing.InwardOf(door, Room), DoorClearWidth, DoorClearDepth, DoorClearDepth / 2f);
         }
 
         /// <param name="wallPoint">壁の上の、真ん中の場所</param>

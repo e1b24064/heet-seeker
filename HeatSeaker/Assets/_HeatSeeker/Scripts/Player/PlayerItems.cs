@@ -30,8 +30,6 @@ namespace HeatSeeker.Player
 
         public ItemData Held => Inventory.Selected;
 
-        public Vector3 Position => transform.position;
-
         /// <summary>カイロを手に持っていて、使えるか。</summary>
         public bool CanUseWarmer => IsHolding(ItemKind.HandWarmer);
 

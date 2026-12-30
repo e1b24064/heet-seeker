@@ -12,6 +12,8 @@ namespace HeatSeeker.Mansion
         public IReadOnlyDictionary<RoomKind, RectInt> Rooms { get; }
         public IReadOnlyList<Vector2Int> Corridor { get; }
         public IReadOnlyList<Doorway> Doors { get; }
+        /// <summary>開け閉めする扉の、開き方。</summary>
+        public IReadOnlyList<DoorSwing> Swings { get; }
 
         public FloorPlan(IReadOnlyDictionary<RoomKind, RectInt> rooms, IReadOnlyList<Vector2Int> corridor,
             IReadOnlyList<Doorway> doors)
@@ -23,6 +25,7 @@ namespace HeatSeeker.Mansion
             foreach (Vector2Int cell in corridor) _spaces[cell] = RoomKind.Corridor;
             foreach (KeyValuePair<RoomKind, RectInt> room in rooms)
                 foreach (Vector2Int cell in room.Value.EachCell()) _spaces[cell] = room.Key;
+            Swings = DoorSwingPlanner.Plan(this);
         }
 
         /// <summary>床のある全部のマス。</summary>

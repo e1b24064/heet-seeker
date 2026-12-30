@@ -21,13 +21,30 @@ namespace HeatSeeker.Guest
 
         private NavMeshAgent _agent;
         private NavMeshPath _path;
+        private bool _isHeld;
 
         /// <summary>目的地に着いたか。歩ける場所にいない時も、着いたことにする。</summary>
         public bool HasArrived =>
             !_agent.isOnNavMesh || !_agent.pathPending && _agent.remainingDistance <= _agent.stoppingDistance + 0.05f;
 
-        /// <summary>今進もうとしている向きと速さ（m/秒）。止まっている時は0。</summary>
-        public Vector3 Heading => _agent.enabled && _agent.isOnNavMesh ? _agent.desiredVelocity : Vector3.zero;
+        /// <summary>目的地へ向かう速さ（m/秒）。</summary>
+        public float Speed => _agent.speed;
+
+        /// <summary>道の途中で待たせるか。扉が開くまで待つ時に使う。行き先は忘れない。</summary>
+        public bool IsHeld
+        {
+            get => _isHeld;
+            set
+            {
+                if (_isHeld == value) return;
+
+                _isHeld = value;
+                if (!_agent.enabled || !_agent.isOnNavMesh) return;
+
+                _agent.isStopped = value;
+                if (value) _agent.velocity = Vector3.zero;
+            }
+        }
 
         private void Awake()
         {
@@ -45,7 +62,7 @@ namespace HeatSeeker.Guest
 
             _agent.speed = speed;
             _agent.stoppingDistance = stopDistance;
-            _agent.isStopped = false;
+            _agent.isStopped = _isHeld;
 
             // 追う間は毎フレーム呼ばれるので、行き先がほとんど同じなら道順を探し直さない
             bool hasRoute = _agent.hasPath || _agent.pathPending;
@@ -62,6 +79,11 @@ namespace HeatSeeker.Guest
             _agent.ResetPath();
             _agent.velocity = Vector3.zero;
         }
+
+        /// <summary>これから歩く道の曲がり角を、今いる場所から順に書き込む。</summary>
+        /// <returns>曲がり角の数。行き先がなければ0</returns>
+        public int GetRoute(Vector3[] corners) =>
+            _agent.enabled && _agent.isOnNavMesh && _agent.hasPath ? _agent.path.GetCornersNonAlloc(corners) : 0;
 
         /// <summary>歩かずに、その場で向きだけを変える。毎フレーム呼ぶ。</summary>
         public void TurnTowards(Vector3 direction, float deltaTime) => TurnTowards(direction, deltaTime, _turnSpeed);

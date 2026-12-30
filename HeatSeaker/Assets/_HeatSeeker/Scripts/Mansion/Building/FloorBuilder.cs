@@ -70,6 +70,7 @@ namespace HeatSeeker.Mansion
             foreach (RectInt area in InteriorModel.FindStraightCorridors(_plan)) BuildSlabs("Corridor", area, _parts.Floor);
             foreach (WallRun wall in WallPlanner.FindWalls(_plan)) BuildWall(wall);
             foreach (Doorway door in _plan.Doors) BuildDoorway(door);
+            foreach (DoorSwing swing in _plan.Swings) PlaceDoor(swing);
             BuildInterior();
         }
 
@@ -176,13 +177,24 @@ namespace HeatSeeker.Mansion
                 BuildWallPart("DoorTop", edge, side, Cell - side, height, WallTop);
             }
 
-            GameObject prefab = _parts.DoorOf(door.Kind);
-            if (prefab == null) return;
+            if (door.Kind != DoorKind.Boarded) return;
 
             Vector2Int toRoom = door.Cell - door.BeyondCell;
-            Transform placed = Object.Instantiate(prefab, _parent).transform;
+            Transform placed = Object.Instantiate(_parts.DoorOf(door.Kind), _parent).transform;
             placed.localPosition = ToPoint(edge, Cell / 2f, 0f, 0f);
             placed.localRotation = Quaternion.LookRotation(new Vector3(toRoom.x, 0f, toRoom.y));
+        }
+
+        // 扉は、左の端が蝶番になっている
+        private void PlaceDoor(DoorSwing swing)
+        {
+            GameObject placed = Object.Instantiate(_parts.DoorOf(swing.Door.Kind), _parent);
+            Vector3 forward = Vector3.Cross(ToPoint(swing.Along), Vector3.up);
+            placed.transform.localPosition = ToPoint(swing.Center);
+            placed.transform.localRotation = Quaternion.LookRotation(forward);
+
+            bool opensForward = Vector3.Dot(ToPoint(swing.Inward), forward) > 0f;
+            placed.GetComponent<Door>().SetOpenAngle(opensForward ? -swing.Angle : swing.Angle);
         }
 
         /// <param name="from">境目の端から測った、始まりの位置（m）</param>

@@ -6,9 +6,6 @@ namespace HeatSeeker.Interaction
     /// <summary>調べられる物から見た、Playerの手。持ち物の仕組みそのものは見せない。</summary>
     public interface IHand
     {
-        /// <summary>手の持ち主がいる場所。</summary>
-        Vector3 Position { get; }
-
         /// <summary>火の点いたライターを持っているか。</summary>
         bool HasFire { get; }
 

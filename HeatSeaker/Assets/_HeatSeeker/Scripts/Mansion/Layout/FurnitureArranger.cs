@@ -28,7 +28,7 @@ namespace HeatSeeker.Mansion
 
         public bool TryArrange(IEnumerable<FurnitureKind> islands, IEnumerable<FurnitureKind> wallPieces) =>
             islands.All(TryPlaceIsland) && wallPieces.All(TryPlaceAtWall)
-            && WalkCheck.AreConnected(_space.Bounds, Placed.Select(piece => piece.Area).ToList(), _space.Entries);
+            && WalkCheck.AreConnected(_space.Bounds, Placed.Select(piece => piece.Area).Concat(_space.OpenDoors).ToList(), _space.Entries);
 
         private bool TryPlaceIsland(FurnitureKind kind)
         {

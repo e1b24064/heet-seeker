@@ -51,10 +51,10 @@ namespace HeatSeeker.Tests.Mansion
         }
 
         [Test]
-        public void 部屋のどの扉からもほかの扉と暖炉へ歩いて行ける()
+        public void 扉を全部開けたままでも_部屋のどの扉からもほかの扉と暖炉へ歩いて行ける()
         {
             Assert.That(_rooms.All(room => WalkCheck.AreConnected(room.Space.Bounds,
-                room.Furniture.Select(piece => piece.Area).ToList(), room.Space.Entries)), Is.True);
+                room.Furniture.Select(piece => piece.Area).Concat(room.Space.OpenDoors).ToList(), room.Space.Entries)), Is.True);
         }
 
         [Test]
