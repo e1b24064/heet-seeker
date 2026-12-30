@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace HeatSeeker.Interaction
 {
     /// <summary>今、使うキーでできることについて、画面に伝えること。</summary>
@@ -18,18 +20,23 @@ namespace HeatSeeker.Interaction
         /// <summary>時間のかかる作業の進み具合。0〜1。始まっていなければ0。</summary>
         public float Progress { get; }
 
-        public InteractionFocus(string textKey, bool canInteract, bool isHold, bool isInHand = false, float progress = 0f)
+        /// <summary>文章の下に並べる、足りない物の名前（TextKeys）。なければnull。</summary>
+        public IReadOnlyList<string> ListedKeys { get; }
+
+        public InteractionFocus(string textKey, bool canInteract, bool isHold, bool isInHand = false, float progress = 0f,
+            IReadOnlyList<string> listedKeys = null)
         {
             TextKey = textKey;
             CanInteract = canInteract;
             IsHold = isHold;
             IsInHand = isInHand;
             Progress = progress;
+            ListedKeys = listedKeys;
         }
 
         /// <summary>文章と点の見た目が同じか。進み具合は、毎フレーム変わるので比べない。</summary>
         public bool LooksSame(in InteractionFocus other) =>
             TextKey == other.TextKey && CanInteract == other.CanInteract && IsHold == other.IsHold
-            && IsInHand == other.IsInHand;
+            && IsInHand == other.IsInHand && ListedKeys == other.ListedKeys;
     }
 }

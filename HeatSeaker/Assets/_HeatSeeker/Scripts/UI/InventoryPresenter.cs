@@ -48,12 +48,15 @@ namespace HeatSeeker.UI
             _hand.SetTemperature(percent);
         }
 
+        private static string AboutKeyOf(ItemData item) =>
+            item.Kind == ItemKind.Lighter && Murmur.Knows(TextKeys.LighterAboutHunted) ? TextKeys.LighterAboutHunted : item.AboutKey;
+
         private void ShowItems(Inventory inventory)
         {
             ItemData held = inventory.Selected;
             _hand.Hold(held, inventory.SelectedIndex);
             if (held == null) _view.SetItem(_texts.Get(TextKeys.EmptySlot), string.Empty);
-            else _view.SetItem(_texts.Get(held.NameKey), _texts.Get(held.AboutKey));
+            else _view.SetItem(_texts.Get(held.NameKey), _texts.Get(AboutKeyOf(held)));
             for (int i = 0; i < Inventory.SlotCount; i++)
                 _view.SetSlot(i, i == inventory.SelectedIndex, inventory[i] != null);
         }

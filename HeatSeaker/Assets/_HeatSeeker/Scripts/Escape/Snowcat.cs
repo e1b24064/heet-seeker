@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HeatSeeker.Audio;
 using HeatSeeker.Core;
 using HeatSeeker.Interaction;
@@ -12,7 +13,7 @@ namespace HeatSeeker.Escape
     /// 除雪車。部品を手に持って取り付け、揃うと暖機が始まり、終わると乗って脱出できる。
     /// エンジンが動いている間は、その熱がGuestを呼び寄せる（どう感じるかはGuestPerceptionが決める）。
     /// </summary>
-    public sealed class Snowcat : MonoBehaviour, IInteractable, ITimedWork
+    public sealed class Snowcat : MonoBehaviour, IInteractable, ITimedWork, IListed, INoticeable
     {
         // ランプの並びと同じ順番
         private static readonly ItemKind[] Parts =
@@ -42,6 +43,7 @@ namespace HeatSeeker.Escape
         private Engine _engine;
         private Thaw _installing;
         private ItemKind _installingPart;
+        private string[] _missingKeys;
         private Vector3 _bodyPosition;
         private float _headlightIntensity;
         private MaterialPropertyBlock _block;
@@ -71,6 +73,7 @@ namespace HeatSeeker.Escape
             _lensBlock = new MaterialPropertyBlock();
             _lensBlock.SetTexture(EmissiveTexture, Texture2D.whiteTexture);
             ShowLamps();
+            ListMissing();
             ShowLenses(0f);
 
             _installSound = SoundPlayer.CreateLoop(SoundNames.SnowcatInstall, transform, isLoop: false);
@@ -106,6 +109,16 @@ namespace HeatSeeker.Escape
                 case EnginePhase.Ready: return TextKeys.Board;
                 default: return TextKeys.Escaped;
             }
+        }
+
+        // 取り付けられる部品を持っている時は、取り付けることだけを伝える
+        public IReadOnlyList<string> GetListedKeys(IHand hand) =>
+            _engine.Phase == EnginePhase.Broken && !CanInteract(hand) ? _missingKeys : null;
+
+        // 導入を飛ばした人にも、何を目指すかが分かるようにする
+        public void Notice()
+        {
+            if (_engine.Phase == EnginePhase.Broken) Murmur.SayOnce(TextKeys.MurmurSnowcat);
         }
 
         public float GetProgress(IHand hand)
@@ -145,7 +158,11 @@ namespace HeatSeeker.Escape
             _engine.Install(part);
             if (IsRunning) SoundPlayer.PlayAt(SoundNames.SnowcatStart, transform.position);
             ShowLamps();
+            ListMissing();
         }
+
+        private void ListMissing() =>
+            _missingKeys = Parts.Where(_engine.Needs).Select(part => TextKeys.ItemPrefix + part).ToArray();
 
         private void ShowLamps()
         {

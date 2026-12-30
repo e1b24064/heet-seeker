@@ -26,6 +26,7 @@ namespace HeatSeeker.Mansion
             _isUp = !_isUp;
             Tilt();
             SoundPlayer.Play(SoundNames.Switch);
+            Murmur.Say(TextKeys.MurmurLightSwitch);
         }
 
         private void Tilt() => _lever.localRotation = Quaternion.Euler(_isUp ? -_angle : _angle, 0f, 0f);

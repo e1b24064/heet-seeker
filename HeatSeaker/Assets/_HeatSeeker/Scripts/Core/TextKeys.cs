@@ -11,6 +11,8 @@ namespace HeatSeeker.Core
         public const string ItemPrefix = "item.";
         /// <summary>アイテムの説明。名前の後ろに付く。</summary>
         public const string AboutSuffix = ".about";
+        /// <summary>Guestに一度見つかった後の、ライターの説明。</summary>
+        public const string LighterAboutHunted = "item.Lighter.about.hunted";
 
         public const string AddFirewood = "fireplace.addFirewood";
         public const string NeedsFirewood = "fireplace.needsFirewood";
@@ -28,6 +30,8 @@ namespace HeatSeeker.Core
         public const string NeedsParts = "snowcat.needsParts";
         public const string WarmingUp = "snowcat.warmingUp";
         public const string Board = "snowcat.board";
+        /// <summary>足りない部品の名前を並べる時の、間の文字。</summary>
+        public const string ListSeparator = "list.separator";
         public const string Escaped = "snowcat.escaped";
         public const string ClearTime = "ending.clearTime";
         public const string GameTitle = "flow.title";
@@ -67,6 +71,9 @@ namespace HeatSeeker.Core
         public const string FeelsNothing = "cold.nothing";
         public const string Flashlight = "entrance.flashlight";
         public const string LightSwitch = "entrance.lightSwitch";
+        public const string MurmurFlashlight = "murmur.flashlight";
+        public const string MurmurLightSwitch = "murmur.lightSwitch";
+        public const string MurmurSnowcat = "murmur.snowcat";
         public const string Frozen = "ice.frozen";
         public const string Melt = "ice.melt";
     }

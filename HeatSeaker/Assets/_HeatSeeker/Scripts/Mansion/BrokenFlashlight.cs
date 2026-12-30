@@ -8,7 +8,7 @@ namespace HeatSeeker.Mansion
 {
     /// <summary>
     /// 玄関ホールの床に落ちている、割れた懐中電灯。調べると、拾い上げてスイッチを押すが、点かずに落とす。
-    /// 使えないことは、文字ではなく音と動きで伝える。
+    /// 1回調べると、もう調べられなくなる。直して使う物だと思わせないため。
     /// </summary>
     public sealed class BrokenFlashlight : MonoBehaviour, IInteractable
     {
@@ -23,6 +23,7 @@ namespace HeatSeeker.Mansion
         private Vector3 _position;
         private Quaternion _rotation;
         private bool _isBusy;
+        private bool _isDone;
 
         public bool IsHold => false;
 
@@ -33,9 +34,9 @@ namespace HeatSeeker.Mansion
         }
 
         // 動いている間に押しても、手のライターが点いたり消えたりしないように、いつでも受ける
-        public bool CanInteract(IHand hand) => true;
+        public bool CanInteract(IHand hand) => !_isDone;
 
-        public string GetTextKey(IHand hand) => _isBusy ? null : TextKeys.Flashlight;
+        public string GetTextKey(IHand hand) => _isBusy || _isDone ? null : TextKeys.Flashlight;
 
         public void Interact(IHand hand, float deltaTime)
         {
@@ -58,6 +59,8 @@ namespace HeatSeeker.Mansion
             SoundPlayer.PlayAt(SoundNames.Metal, transform.position, 0.8f);
             SoundPlayer.PlayAt(SoundNames.Bottle, transform.position, 0.35f);
             _isBusy = false;
+            _isDone = true;
+            Murmur.Say(TextKeys.MurmurFlashlight);
         }
 
         private IEnumerator Move(float from, float to, float seconds)

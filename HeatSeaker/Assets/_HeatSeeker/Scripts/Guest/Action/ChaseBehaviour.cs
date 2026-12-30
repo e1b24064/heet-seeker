@@ -1,3 +1,4 @@
+using HeatSeeker.Core;
 using HeatSeeker.Core.BehaviourTrees;
 using UnityEngine;
 
@@ -33,6 +34,8 @@ namespace HeatSeeker.Guest
         public void Enter()
         {
             _body.Head.LooksAtTarget = true;
+            // 熱で見つかると分かったので、ライターの説明が変わる
+            Murmur.Learn(TextKeys.LighterAboutHunted);
             _hasHit = false;
             _secondsToHit = 0f;
             _isRising = _body.Animation.Current == GuestPose.WarmHands;

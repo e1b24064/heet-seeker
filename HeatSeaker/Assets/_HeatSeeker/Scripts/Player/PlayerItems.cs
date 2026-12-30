@@ -1,5 +1,6 @@
 using System;
 using HeatSeeker.Audio;
+using HeatSeeker.Core;
 using HeatSeeker.Fire;
 using HeatSeeker.Interaction;
 using HeatSeeker.Items;
@@ -46,6 +47,7 @@ namespace HeatSeeker.Player
             {
                 Inventory.Select(i);
                 Inventory.PickUp(_startItems[i]);
+                Murmur.Learn(_startItems[i].AboutKey);
             }
             Inventory.Select(0);
             _hand.Show(Inventory.Selected);
@@ -110,6 +112,7 @@ namespace HeatSeeker.Player
         public void PickUp(ItemData item, Vector3 position)
         {
             SoundPlayer.PlayAt(ItemSounds.Of(item.Kind), position);
+            Murmur.SayOnce(item.AboutKey);
             ItemData released = Inventory.PickUp(item);
             if (released != null)
             {
@@ -129,6 +132,7 @@ namespace HeatSeeker.Player
         public void Replace(ItemData item)
         {
             Inventory.ReplaceSelected(item);
+            Murmur.SayOnce(item.AboutKey);
             _hand.ChangeInto(item);
         }
 

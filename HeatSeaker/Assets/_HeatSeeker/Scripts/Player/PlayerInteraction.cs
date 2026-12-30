@@ -36,6 +36,8 @@ namespace HeatSeeker.Player
             // メモや手のメニューを見ている間は何も使えないので、操作の表示も消す
             Focus = _input.IsLookingAtHands ? default : FindFocus(target, canInteract);
 
+            if (!_input.IsLookingAtHands && target is INoticeable noticeable) noticeable.Notice();
+
             // 缶を温め終わった時に、押したままのキーで続けて飲み始めないようにする
             if (!_input.IsUseHeld || canInteract) _isUsingHand = false;
             else if (_input.WasUsePressed) _isUsingHand = true;
@@ -61,7 +63,8 @@ namespace HeatSeeker.Player
             if (target == null) return default;
 
             float progress = target is ITimedWork work ? work.GetProgress(_items) : 0f;
-            return new InteractionFocus(target.GetTextKey(_items), canInteract, target.IsHold, progress: progress);
+            return new InteractionFocus(target.GetTextKey(_items), canInteract, target.IsHold, progress: progress,
+                listedKeys: (target as IListed)?.GetListedKeys(_items));
         }
 
         private HandMotion UseTarget(IInteractable target)

@@ -35,7 +35,14 @@ namespace HeatSeeker.UI
         /// <summary>作業の進み具合。0〜1。0の間は、輪を出さない。</summary>
         public float Progress { get; set; }
 
-        private void Awake() => LanguageSize.Attach(_label);
+        private void Awake()
+        {
+            // 足りない物の名前を並べると、枠より長くなる
+            _label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _label.verticalOverflow = VerticalWrapMode.Overflow;
+            _label.lineSpacing = 1.3f;
+            LanguageSize.Attach(_label);
+        }
 
         /// <summary>点の下の文章を変える。空なら何も出さない。</summary>
         public void SetText(string text) => _label.text = text;

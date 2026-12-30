@@ -121,6 +121,7 @@ namespace HeatSeeker.Flow
 
             _gameOver.SetActive(phase == GamePhase.Frozen);
             PlaySoundOf(phase);
+            if (phase == GamePhase.Intro) Murmur.Forget();
             if (phase == GamePhase.Frozen)
             {
                 SoundPlayer.Play(SoundNames.GameOver);

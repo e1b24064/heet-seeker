@@ -77,7 +77,7 @@ MonoBehaviour:
   - Key: flow.pressAnyKey
     Text: Press any key
   - Key: door.boardedUp
-    Text: Boarded Up
+    Text: "Nailed Shut for Good"
   - Key: pause.title
     Text: PAUSED
   - Key: pause.continue
@@ -189,23 +189,23 @@ MonoBehaviour:
   - Key: door.wontOpen
     Text: Won't Open
   - Key: item.Lighter.about
-    Text: Lets me see. Lets me be seen.
+    Text: "My trusty lighter. Lets me see what's around me."
   - Key: item.Firewood.about
-    Text: Burns for a while in a fireplace.
+    Text: "This would keep a fireplace burning for a while."
   - Key: item.Key.about
-    Text: Fits a locked door somewhere in here.
+    Text: "It must fit one of the locked doors in here."
   - Key: item.Battery.about
-    Text: For the snowcat. It still has a charge.
+    Text: "A battery for a snowcat. It still holds a charge."
   - Key: item.GlowPlug.about
-    Text: For the snowcat. Warms up a cold engine.
+    Text: "A glow plug. A snowcat won't start without one."
   - Key: item.Antifreeze.about
-    Text: For the snowcat. Do not drink.
+    Text: "Antifreeze for a snowcat. Not for drinking."
   - Key: item.DriveBelt.about
-    Text: For the snowcat. Worn, but in one piece.
+    Text: "A drive belt for a snowcat. Worn, but in one piece."
   - Key: item.FrozenCan.about
-    Text: Frozen solid. A fire would thaw it.
+    Text: "Frozen solid. A fireplace could make it drinkable."
   - Key: item.WarmCan.about
-    Text: Still hot. It would warm me right up.
+    Text: "Still hot. Drinking it would warm me right up."
   - Key: inventory.switch
     Text: Switch
   - Key: inventory.close
@@ -217,10 +217,20 @@ MonoBehaviour:
   - Key: item.HandWarmer
     Text: Hand Warmer
   - Key: item.HandWarmer.about
-    Text: Good for one use. Warms me little by little.
+    Text: "Good for one use. It would keep me warm for a while."
   - Key: warmer.use
     Text: Use
   - Key: settings.language
     Text: Language
   - Key: settings.languageName
     Text: English
+  - Key: list.separator
+    Text: ", "
+  - Key: murmur.flashlight
+    Text: "So this is the flashlight they keep here... Smashed to pieces. It's useless."
+  - Key: murmur.lightSwitch
+    Text: "Nothing. The power's out."
+  - Key: murmur.snowcat
+    Text: "A snowcat. If I can find the missing parts, it'll get me out of here."
+  - Key: item.Lighter.about.hunted
+    Text: "Light, but heat draws that thing in. Pick my moments."

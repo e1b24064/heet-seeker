@@ -1,3 +1,4 @@
+using System.Linq;
 using HeatSeeker.Core;
 using HeatSeeker.Interaction;
 using HeatSeeker.Player;
@@ -49,6 +50,8 @@ namespace HeatSeeker.UI
             if (focus.TextKey == null) return string.Empty;
 
             string text = _texts.Get(focus.TextKey);
+            if (focus.ListedKeys != null)
+                text += "\n" + string.Join(_texts.Get(TextKeys.ListSeparator), focus.ListedKeys.Select(_texts.Get));
             if (!focus.CanInteract) return text;
             return string.Format(_texts.Get(focus.IsHold ? TextKeys.HoldFormat : TextKeys.PressFormat), text);
         }
