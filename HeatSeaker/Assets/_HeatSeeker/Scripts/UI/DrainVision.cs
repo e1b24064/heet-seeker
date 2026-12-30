@@ -29,6 +29,9 @@ namespace HeatSeeker.UI
         private HeatLoss _loss;
         private Vector2 _mouth;
 
+        /// <summary>この見え方を、どれだけ混ぜるか。0〜1。普段は1。</summary>
+        public float Weight { get; set; } = 1f;
+
         private void Awake()
         {
             _camera = GetComponent<Camera>();
@@ -60,8 +63,8 @@ namespace HeatSeeker.UI
                 return;
             }
 
-            _material.SetFloat(Lost, _loss.Amount);
-            _material.SetFloat(Flow, _loss.Flow);
+            _material.SetFloat(Lost, _loss.Amount * Weight);
+            _material.SetFloat(Flow, _loss.Flow * Weight);
             _material.SetFloat(Travel, _loss.Travel);
             Graphics.Blit(source, destination, _material);
         }

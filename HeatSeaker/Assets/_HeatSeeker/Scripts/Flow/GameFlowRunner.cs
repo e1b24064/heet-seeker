@@ -30,6 +30,7 @@ namespace HeatSeeker.Flow
 
         private bool _isChanging;
         private float _coverAmount;
+        private float _silence;
         private SoundLoop _titleSound;
 
         /// <summary>今動いているもの。プレハブがない時はnull。</summary>
@@ -41,7 +42,10 @@ namespace HeatSeeker.Flow
         public bool IsChanging => _isChanging;
 
         /// <summary>遊んでいる途中で、止めてもよい時か。</summary>
-        public bool CanPause => Flow != null && Flow.Phase == GamePhase.Playing && !_isChanging;
+        public bool CanPause => Flow != null && Flow.Phase == GamePhase.Playing && !_isChanging && !IsDying;
+
+        /// <summary>死ぬ場面を見せている途中か。終わったら、自分で元に戻る。</summary>
+        public bool IsDying { get; set; }
 
         /// <summary>タイトルで、メニューを選べる時か。</summary>
         public bool IsAtTitle => Flow != null && Flow.Phase == GamePhase.Title && !_isChanging;
@@ -116,8 +120,10 @@ namespace HeatSeeker.Flow
         {
             _isChanging = true;
 
-            // GAME OVERの後は、もう真っ暗になっている
-            if (!_gameOver.activeSelf) yield return Fade(0f, 1f);
+            // GAME OVERの後と、死ぬ場面の後は、もう真っ暗になっている
+            if (!_gameOver.activeSelf && _coverAmount < 1f) yield return Fade(0f, 1f);
+            Cover(1f);
+            IsDying = false;
 
             _gameOver.SetActive(phase == GamePhase.Frozen);
             PlaySoundOf(phase);
@@ -166,15 +172,26 @@ namespace HeatSeeker.Flow
             Cover(to);
         }
 
+        /// <summary>場面の途中で、画面を暗くする。1を渡したままにすると、次の画面へそのまま続く。</summary>
+        /// <param name="amount">0で全部見えて、1で真っ暗</param>
+        /// <param name="silence">0で普段の音、1で無音</param>
+        public void Darken(float amount, float silence)
+        {
+            Cover(amount);
+            _silence = silence;
+            UpdateVolume();
+        }
+
         // 画面が見えなくなるのに合わせて、音も消す
         private void Cover(float amount)
         {
             _cover.color = new Color(0f, 0f, 0f, amount);
             _cover.enabled = amount > 0f;
             _coverAmount = amount;
+            _silence = amount;
             UpdateVolume();
         }
 
-        private void UpdateVolume() => AudioListener.volume = (1f - _coverAmount) * GameSettings.Volume;
+        private void UpdateVolume() => AudioListener.volume = (1f - _silence) * GameSettings.Volume;
     }
 }

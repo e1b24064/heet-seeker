@@ -14,7 +14,8 @@ namespace HeatSeeker.Temperature
 
         // 霜は、出始めた瞬間に端に見え、凍死する直前でも真ん中は残す。全部を覆うのは凍死した時だけ
         private const float FirstFrost = 0.16f;
-        private const float LastFrost = 0.64f;
+        /// <summary>凍死する直前の、霜の広がり。</summary>
+        public const float LastFrost = 0.64f;
 
         /// <summary>画面の青み。</summary>
         public float Tint { get; }

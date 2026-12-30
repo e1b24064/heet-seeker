@@ -82,6 +82,7 @@ namespace HeatSeeker.Guest
         private Quaternion _heldRotation = Quaternion.identity;
         private Quaternion _facing;
         private bool _isPressing;
+        private bool _isSnapped;
         private bool _isHeld;
         private float _wobblePhase;
         private float _frenzy;
@@ -107,8 +108,17 @@ namespace HeatSeeker.Guest
         /// <summary>首をブンブン振る激しさ。0〜1。0なら、小刻みに震えるだけ。</summary>
         public float Frenzy { get; set; }
 
+        /// <summary>震えと揺れを、どれだけ止めるか。0で普段通り、1でぴたりと止まる。</summary>
+        public float Stillness { get; set; }
+
+        /// <summary>今の、相手の頭の前への置き方。</summary>
+        public FaceHold Hold => _hold;
+
         /// <summary>裂けた口がある場所。</summary>
         public Vector3 MouthPosition => _tornHead.TransformPoint(_lips);
+
+        /// <summary>裂けた頭の全体。</summary>
+        public Transform TornRoot => _tornHead;
 
         /// <summary>裂けた頭を描いている部品。</summary>
         public IReadOnlyList<Renderer> TornRenderers => _tornRenderers;
@@ -147,8 +157,20 @@ namespace HeatSeeker.Guest
             _isPressing = true;
         }
 
+        /// <summary>伸びていく動きをせずに、初めから相手の頭の前に置く。</summary>
+        public void SnapBefore(Vector3 viewpoint, Quaternion view, in FaceHold hold)
+        {
+            HoldBefore(viewpoint, view, hold);
+            PressAmount = 1f;
+            _isSnapped = true;
+        }
+
         /// <summary>伸ばすのをやめる。頭は体へ戻る。</summary>
-        public void Release() => _isPressing = false;
+        public void Release()
+        {
+            _isPressing = false;
+            _isSnapped = false;
+        }
 
         private void Apply(bool isTorn)
         {
@@ -198,7 +220,7 @@ namespace HeatSeeker.Guest
         {
             Quaternion toward = _view * Quaternion.Euler(0f, 180f, 0f) * _hold.Tilt;
             Quaternion facing = toward
-                * Quaternion.Euler(Sway(1.3f) * _swayDegrees, Sway(4.3f) * _swayDegrees, _roll * 0.3f)
+                * Quaternion.Euler(Sway(1.3f) * _swayDegrees, Sway(4.3f) * _swayDegrees, _roll * 0.3f * (1f - Stillness))
                 * Quaternion.Euler(Tremble(0f), Tremble(10f), Tremble(20f));
             var center = new Vector3(_hold.Aside.x, _hold.Aside.y, _hold.Distance);
             var sway = new Vector3(Sway(7.3f), Sway(9.3f), Sway(12.3f)) * _swayDistance;
@@ -206,8 +228,8 @@ namespace HeatSeeker.Guest
                 - facing * Vector3.Lerp(_lips, _betweenEyes, _hold.Focus) * Size;
 
             // 相手が動いても、顔は少し遅れて付いてくる
-            float follow = 1f - Mathf.Exp(-_followSpeed * Time.deltaTime);
-            bool isFirst = !_isHeld;
+            float follow = _isSnapped ? 1f : 1f - Mathf.Exp(-_followSpeed * Time.deltaTime);
+            bool isFirst = !_isHeld && !_isSnapped;
             _isHeld = true;
             _heldPosition = isFirst ? position : Vector3.Lerp(_heldPosition, goal, follow);
             _heldRotation = isFirst ? rotation : Quaternion.Slerp(_heldRotation, facing, follow);
@@ -227,8 +249,8 @@ namespace HeatSeeker.Guest
             _wobblePhase += Time.deltaTime * 2f * Mathf.PI * Mathf.Lerp(_wobbleFrequency, _frenzyFrequency, _frenzy)
                 * Mathf.Lerp(0.75f, 1.25f, Mathf.PerlinNoise(15.3f, Time.time * 2f));
             float size = blend * Mathf.Lerp(Mathf.Lerp(0.45f, 0.7f, _frenzy), 1.2f, Mathf.PerlinNoise(17.3f, Time.time * 1.7f))
-                // 飲み込まれる時は顔が近すぎて、振ると中が見えてしまう
-                * Mathf.InverseLerp(0.06f, 0.16f, _hold.Distance);
+                // 噛みつく時は顔が近すぎて、振ると中が見えてしまう
+                * Mathf.InverseLerp(0.06f, 0.16f, _hold.Distance) * (1f - Stillness);
 
             Vector3 degrees = Vector3.Lerp(_wobbleDegrees, _frenzyDegrees, _frenzy) * size;
             Quaternion shaken = rotation * Quaternion.Euler(
@@ -241,7 +263,7 @@ namespace HeatSeeker.Guest
             rotation = shaken;
         }
 
-        private static float Sway(float seed) => Mathf.PerlinNoise(seed, Time.time * 1.1f) * 2f - 1f;
+        private float Sway(float seed) => (Mathf.PerlinNoise(seed, Time.time * 1.1f) * 2f - 1f) * (1f - Stillness);
 
         private void UpdateRoll()
         {
@@ -258,6 +280,6 @@ namespace HeatSeeker.Guest
 
         private float Tremble(float seed) =>
             (Mathf.PerlinNoise(seed, Time.time * _trembleSpeed) * 2f - 1f)
-            * _trembleDegrees * (IsLying ? _lyingTrembleScale : 1f);
+            * _trembleDegrees * (IsLying ? _lyingTrembleScale : 1f) * (1f - Stillness);
     }
 }

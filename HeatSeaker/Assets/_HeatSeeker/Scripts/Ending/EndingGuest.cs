@@ -40,7 +40,7 @@ namespace HeatSeeker.Ending
         [SerializeField, Min(0f), Tooltip("顎が動く幅（m）")] private float _jawDistance = 0.045f;
         [SerializeField, Min(0f), Tooltip("1秒に噛み鳴らす回数")] private float _bitesPerSecond = 9f;
 
-        private Shape[] _jaws;
+        private JawShape[] _jaws;
         private float _phase;
         private float _time;
         private bool _isHolding;
@@ -53,8 +53,8 @@ namespace HeatSeeker.Ending
             _isHolding = _facePoint != null;
             _head.LooksAtTarget = !(_isHolding && _facesDriver);
             _animator.Play((_isHolding ? GuestPose.Grab : _pose).ToString());
-            _jaws = new Shape[_shapes.Length];
-            for (int i = 0; i < _shapes.Length; i++) _jaws[i] = new Shape(_shapes[i], _tornHead, _jawHeights);
+            _jaws = new JawShape[_shapes.Length];
+            for (int i = 0; i < _shapes.Length; i++) _jaws[i] = new JawShape(_shapes[i], _tornHead, _jawHeights);
         }
 
         private void LateUpdate()
@@ -144,48 +144,13 @@ namespace HeatSeeker.Ending
             // 速さをむらにして、機械の動きに見えないようにする
             _phase += Time.deltaTime * _bitesPerSecond * Mathf.Lerp(0.7f, 1.3f, Mathf.PerlinNoise(3.1f, Time.time * 3f));
             float closed = Mathf.Abs(Mathf.Sin(_phase * Mathf.PI)) * _jawDistance;
-            foreach (Shape jaw in _jaws) jaw.Close(closed);
+            foreach (JawShape jaw in _jaws) jaw.Close(closed);
         }
 
         private void OnDestroy()
         {
             if (_jaws == null) return;
-            foreach (Shape jaw in _jaws) jaw.Clear();
-        }
-
-        /// <summary>顎のあたりの頂点だけを、上へ動かせるようにした形。</summary>
-        private sealed class Shape
-        {
-            private readonly Mesh _mesh;
-            private readonly Vector3[] _rest;
-            private readonly Vector3[] _moved;
-            private readonly float[] _weights;
-            private readonly Vector3 _up;
-
-            public Shape(MeshFilter filter, Transform head, Vector2 heights)
-            {
-                // 元の形を書き換えないように、写しを動かす
-                _mesh = Instantiate(filter.sharedMesh);
-                filter.sharedMesh = _mesh;
-                _rest = _mesh.vertices;
-                _moved = _mesh.vertices;
-                _weights = new float[_rest.Length];
-                Transform place = filter.transform;
-                for (int i = 0; i < _rest.Length; i++)
-                {
-                    float height = head.InverseTransformPoint(place.TransformPoint(_rest[i])).y;
-                    _weights[i] = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(heights.x, heights.y, height));
-                }
-                _up = place.InverseTransformVector(head.TransformVector(Vector3.up));
-            }
-
-            public void Close(float distance)
-            {
-                for (int i = 0; i < _rest.Length; i++) _moved[i] = _rest[i] + _up * (_weights[i] * distance);
-                _mesh.vertices = _moved;
-            }
-
-            public void Clear() => Destroy(_mesh);
+            foreach (JawShape jaw in _jaws) jaw.Clear();
         }
     }
 }

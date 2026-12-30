@@ -57,6 +57,7 @@ namespace HeatSeeker.Development
             if (keys.f5Key.wasPressedThisFrame) CallGuest();
             if (keys.f6Key.wasPressedThisFrame) GoToColdPlace();
             if (keys.f8Key.wasPressedThisFrame) BringWarmer();
+            if (keys.f9Key.wasPressedThisFrame) _temperature.Change(-BodyTemperature.MaxPercent);
         }
 
         // 死んだ後と、ポーズ中は使わない
@@ -196,7 +197,7 @@ namespace HeatSeeker.Development
 
             if (_style == null) _style = new GUIStyle(GUI.skin.label) { fontSize = 18 };
             string guest = _guest != null && !_guest.gameObject.activeSelf ? "Guestを戻す" : "Guestを消す";
-            GUI.Label(new Rect(140f, 270f, 1000f, 40f), $"F1 ガレージ　F2 体温100%　F3 体温{ColdPercent:F0}%　F4 {guest}　F5 Guestを呼ぶ　F6 寒い場所　F7 この文字を隠す　F8 カイロを足元に置く", _style);
+            GUI.Label(new Rect(140f, 270f, 1000f, 40f), $"F1 ガレージ　F2 体温100%　F3 体温{ColdPercent:F0}%　F4 {guest}　F5 Guestを呼ぶ　F6 寒い場所　F7 この文字を隠す　F8 カイロを足元に置く　F9 体温0%", _style);
         }
     }
 }

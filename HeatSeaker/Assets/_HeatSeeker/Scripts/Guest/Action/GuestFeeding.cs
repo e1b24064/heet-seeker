@@ -16,11 +16,11 @@ namespace HeatSeeker.Guest
         [Header("飲み込む音")]
         [SerializeField, Min(0.1f), Tooltip("口が遠い時の間隔（秒）")] private float _slowSeconds = 1.7f;
         [SerializeField, Min(0.1f), Tooltip("口がすぐ前にある時の間隔（秒）")] private float _fastSeconds = 0.95f;
-        [SerializeField, Min(0f), Tooltip("Playerが凍死して真っ暗になってから、最後に飲み込むまでの秒数")] private float _lastDelay = 0.4f;
 
         [Header("赤い光")]
         [SerializeField] private Color _color = new Color(1f, 0.16f, 0.05f);
         [SerializeField, Range(0f, 3f), Tooltip("吸っている間ずっと光る強さ")] private float _baseGlow = 0.35f;
+        [SerializeField, Range(0f, 3f), Tooltip("全部吸い尽くした後に、光り続ける強さ")] private float _flushGlow = 0.75f;
         [SerializeField, Range(0f, 3f), Tooltip("飲み込んだ瞬間に、足される強さ")] private float _gulpGlow = 0.9f;
         [SerializeField, Min(0.01f), Tooltip("飲み込んだ光が消えるまでの秒数")] private float _pulseSeconds = 0.7f;
         [SerializeField, Min(0.01f), Tooltip("剥がされてから、全部消えるまでの秒数")] private float _fadeSeconds = 0.8f;
@@ -31,6 +31,7 @@ namespace HeatSeeker.Guest
         private float _untilGulp;
         private float _pulse;
         private float _level;
+        private bool _isFlushed;
 
         private void Awake()
         {
@@ -57,14 +58,14 @@ namespace HeatSeeker.Guest
 
         public void Stop() => _strength = 0f;
 
-        /// <summary>全部吸い尽くした。静かになった後に、最後の1口を飲み込む。</summary>
-        public void Finish()
+        /// <summary>全部吸い尽くした。最後の1口を飲み込み、奪った熱で顔が赤く火照ったままになる。</summary>
+        public void Flush()
         {
-            Stop();
-            Invoke(nameof(Swallow), _lastDelay);
+            _strength = 1f;
+            _pulse = 1f;
+            _isFlushed = true;
+            SoundPlayer.Play(SoundNames.GrabGulp);
         }
-
-        private void Swallow() => SoundPlayer.Play(SoundNames.GrabGulp);
 
         private void LateUpdate()
         {
@@ -72,7 +73,7 @@ namespace HeatSeeker.Guest
 
             _level = Mathf.MoveTowards(_level, _strength, Time.deltaTime / _fadeSeconds);
             _pulse = Mathf.MoveTowards(_pulse, 0f, Time.deltaTime / _pulseSeconds);
-            Glow(_level * (_baseGlow + _gulpGlow * _pulse * _pulse));
+            Glow(_level * ((_isFlushed ? _flushGlow : _baseGlow) + _gulpGlow * _pulse * _pulse));
         }
 
         private void Glow(float strength)

@@ -62,7 +62,7 @@ Guest_Jaw_1〜5
     顎が鳴る音：プログラムで合成
 Tension_*
     見つかった時と、追われている時の音：プログラムで合成
-Grab_Lunge, Grab_Scare, Grab_Stick, Grab_Suction, Grab_Rip, Grab_Gulp_1〜3
+Grab_Lunge, Grab_Scare, Grab_Stick, Grab_Suction, Grab_Rip, Grab_Gulp_1〜3, Grab_Freeze, Grab_Shatter
     捕まった時の音：プログラムで合成
 Grab_Swat, Grab_Swat_2〜5
     手で払う音：制作者本人の録音 ＋ Kenney ＋ プログラムで合成

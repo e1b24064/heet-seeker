@@ -30,9 +30,6 @@ namespace HeatSeeker.Guest
         /// <summary>手で払う。続けて鳴っても同じ音に聞こえないように、毎回大きさを変える。</summary>
         public void PlaySwat() => SoundPlayer.Play(SoundNames.GrabSwat, Random.Range(0.6f, 1f));
 
-        /// <summary>肌が張り付く。</summary>
-        public void PlayStick() => SoundPlayer.Play(SoundNames.GrabStick);
-
         public void PlayRip() => SoundPlayer.Play(SoundNames.GrabRip);
     }
 }

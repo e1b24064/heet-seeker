@@ -14,12 +14,23 @@ namespace HeatSeeker.UI
         private static readonly int Tint = Shader.PropertyToID("_Tint");
         private static readonly int Narrowing = Shader.PropertyToID("_Narrowing");
         private static readonly int Frost = Shader.PropertyToID("_Frost");
+        private static readonly int HeatAmount = Shader.PropertyToID("_Heat");
+        private static readonly int CrackAmount = Shader.PropertyToID("_Crack");
 
         [SerializeField] private PlayerChill _chill;
         [SerializeField] private Shader _shader;
         [SerializeField] private Texture2D _frost;
 
         private Material _material;
+
+        /// <summary>霜の広がり。入れると、体温に関係なくこの通りに見せる。1で画面の全部を覆う。</summary>
+        public float? FixedFrost { get; set; }
+
+        /// <summary>視界を覆う氷の割れ具合。0〜1。</summary>
+        public float Crack { get; set; }
+
+        /// <summary>赤く火照った所だけ、青くせずに残す強さ。0〜1。</summary>
+        public float Heat { get; set; }
 
         private void Awake()
         {
@@ -34,7 +45,9 @@ namespace HeatSeeker.UI
             ColdSymptoms symptoms = _chill.Current;
             _material.SetFloat(Tint, symptoms.Tint);
             _material.SetFloat(Narrowing, symptoms.Narrowing);
-            _material.SetFloat(Frost, symptoms.Frost);
+            _material.SetFloat(Frost, FixedFrost ?? symptoms.Frost);
+            _material.SetFloat(HeatAmount, Heat);
+            _material.SetFloat(CrackAmount, Crack);
             Graphics.Blit(source, destination, _material);
         }
     }

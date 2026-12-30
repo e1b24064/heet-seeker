@@ -14,8 +14,6 @@ namespace HeatSeeker.Flow
     {
         [SerializeField] private PlayerTemperature _temperature;
         [SerializeField] private PlayerInputReader _input;
-        [SerializeField, Min(0f), Tooltip("凍死してから、画面が暗くなり始めるまでの秒数。飲み込まれる演出が終わるまで待つ")]
-        private float _freezeSeconds = 1.8f;
 
         private float _startTime;
 
@@ -31,9 +29,7 @@ namespace HeatSeeker.Flow
 
         private IEnumerator Freeze()
         {
-            // 体が動かなくなる
-            _input.IsLocked = true;
-            yield return new WaitForSeconds(_freezeSeconds);
+            yield return gameObject.AddComponent<DeathScene>().Play(_temperature.GetComponent<PlayerCapture>(), _input);
             if (GameFlowRunner.Current != null) GameFlowRunner.Current.Flow.Freeze();
         }
 

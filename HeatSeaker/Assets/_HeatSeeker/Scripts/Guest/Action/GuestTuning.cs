@@ -31,7 +31,6 @@ namespace HeatSeeker.Guest
         [Header("捕まえる")]
         [Min(0.05f), Tooltip("顔が飛んでくる秒数")] public float LungeSeconds = 0.4f;
         [Min(0.1f), Tooltip("顔のドアップで、目を合わせている秒数")] public float StareSeconds = 1.5f;
-        [Min(0.1f), Tooltip("体温がなくなった時に、飲み込まれるまでの秒数")] public float SwallowSeconds = 1.6f;
         [Min(0f), Tooltip("口を遠ざけている時に、吸われる速さ（%/秒）")] public float DrainPerSecondFar = 5f;
         [Min(0f), Tooltip("口がすぐ前にある時に、吸われる速さ（%/秒）")] public float DrainPerSecondNear = 11f;
         [Min(0.1f), Tooltip("手を止めてから、口がすぐ前に来るまでの秒数")] public float ApproachSeconds = 1.2f;

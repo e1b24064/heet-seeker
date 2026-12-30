@@ -29,8 +29,8 @@ namespace HeatSeeker.UI
         // Playerが見ている物を調べた後に読む
         private void LateUpdate()
         {
-            // 捕まっている間は、Guestの顔だけを見せる
-            _view.IsVisible = !_capture.IsCaught;
+            // 捕まっている間と、死ぬ場面では、Guestの顔だけを見せる
+            _view.IsVisible = !_capture.IsCaught && !_capture.IsFrozen;
 
             InteractionFocus focus = _interaction.Focus;
             _view.Progress = focus.Progress;

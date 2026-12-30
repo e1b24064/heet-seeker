@@ -76,6 +76,10 @@ namespace HeatSeeker.Audio
         public const string GrabSwat = "Grab_Swat";
         public const string GrabRip = "Grab_Rip";
         public const string GrabGulp = "Grab_Gulp";
+        /// <summary>視界が、端から凍っていく。</summary>
+        public const string GrabFreeze = "Grab_Freeze";
+        /// <summary>噛みつかれて、視界の氷が割れる。</summary>
+        public const string GrabShatter = "Grab_Shatter";
 
         public const string CarInterior = "Intro_Car";
         /// <summary>車のドアを閉める音から始まり、そのまま走り去る。</summary>

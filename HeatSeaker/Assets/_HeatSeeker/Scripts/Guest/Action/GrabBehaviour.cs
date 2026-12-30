@@ -7,7 +7,7 @@ namespace HeatSeeker.Guest
     /// <summary>
     /// 捕まえる。真横に倒した顔を目の前まで飛ばし、目を合わせてから、口を近づけて体温を吸う。
     /// 手で払われるたびに横へそれるが、放っておくとまた口が迫ってくる。
-    /// 払い続けられると怯む。体温がなくなったら、そのまま飲み込む。
+    /// 払い続けられると怯む。体温がなくなった後は、顔を止めて、死ぬ場面（DeathScene）に任せる。
     /// </summary>
     public sealed class GrabBehaviour : IBehaviour
     {
@@ -20,18 +20,16 @@ namespace HeatSeeker.Guest
         private const float StareCloseDistance = 0.18f;
         private const float NearestDistance = 0.16f;
         private const float AlmostFreeDistance = 0.34f;
-        // 真っ黒な口の中だけで、画面が埋まる距離
-        private const float SwallowedDistance = 0.06f;
 
         // 画面の真ん中に置く所。0が口、1が目
-        private const float StareFocus = 0.64f;
+        public const float StareFocus = 0.64f;
         private const float NearestFocus = 0.15f;
 
         // 目を合わせている間の、のけぞり具合
         private const float StarePressure = 0.35f;
 
         // 顔の向き。頭が左、口が右に来るように、真横へ倒す
-        private static readonly Quaternion Sideways = Quaternion.Euler(4f, 5f, -80f);
+        public static readonly Quaternion Sideways = Quaternion.Euler(4f, 5f, -80f);
 
         private readonly GuestBody _body;
         private readonly GuestMemory _memory;
@@ -39,12 +37,9 @@ namespace HeatSeeker.Guest
         private readonly PlayerCapture _captive;
         private Struggle _struggle;
         private float _seconds;
-        private float _swallowed;
         private float _swatSide;
         private bool _isSucking;
         private bool _hasHit;
-        private float _lastDistance;
-        private float _lastFocus;
 
         public GrabBehaviour(GuestBody body, GuestMemory memory, GuestTuning tuning, PlayerCapture captive)
         {
@@ -60,7 +55,6 @@ namespace HeatSeeker.Guest
             float required = Random.Range(_tuning.StruggleSecondsMin, _tuning.StruggleSecondsMax);
             _struggle = new Struggle(required, _tuning.PushSeconds, _tuning.SlipRate, _tuning.ApproachSeconds);
             _seconds = 0f;
-            _swallowed = 0f;
             _swatSide = 1f;
             _isSucking = false;
             _hasHit = false;
@@ -86,11 +80,7 @@ namespace HeatSeeker.Guest
                 return NodeStatus.Running;
             }
 
-            if (_captive.IsFrozen)
-            {
-                Swallow(deltaTime);
-                return NodeStatus.Running;
-            }
+            if (_captive.IsFrozen) return NodeStatus.Running;
 
             if (!_isSucking)
             {
@@ -184,39 +174,8 @@ namespace HeatSeeker.Guest
             ShowFace(distance + 0.05f * swat, focus, turned * Sideways, aside);
         }
 
-        private void ShowFace(float distance, float focus, Quaternion tilt, Vector2 aside)
-        {
-            _lastDistance = distance;
-            _lastFocus = focus;
-            _body.Head.HoldBefore(_captive.HeadPosition, _captive.HeadRotation,
-                new FaceHold(distance, focus, tilt, aside));
-        }
-
-        // 体温がなくなった。もう払えず、口がゆっくり来て、目の前が真っ暗になる
-        private void Swallow(float deltaTime)
-        {
-            if (_swallowed >= 1f) return;
-            if (_swallowed <= 0f)
-            {
-                _body.GrabSound.PlayStick();
-                _body.Feeding.Stop();
-                _body.Head.Frenzy = 0f;
-                _captive.StopDrain();
-            }
-            _swallowed = Mathf.MoveTowards(_swallowed, 1f, deltaTime / _tuning.SwallowSeconds);
-
-            float amount = Mathf.SmoothStep(0f, 1f, _swallowed);
-            float distance = Mathf.Lerp(_lastDistance, SwallowedDistance, amount);
-            _body.Head.HoldBefore(_captive.HeadPosition, _captive.HeadRotation,
-                new FaceHold(distance, _lastFocus * (1f - amount), Sideways, Vector2.zero));
-            _captive.SetPressure(1f - amount);
-            if (_swallowed < 1f) return;
-
-            // 真っ暗になった瞬間に、全部の音がなくなる
-            _body.GrabSound.StopSuction();
-            _body.Tension.Silence();
-            _body.Feeding.Finish();
-        }
+        private void ShowFace(float distance, float focus, Quaternion tilt, Vector2 aside) =>
+            _body.Head.HoldBefore(_captive.HeadPosition, _captive.HeadRotation, new FaceHold(distance, focus, tilt, aside));
 
         private void HoldBody(float deltaTime)
         {

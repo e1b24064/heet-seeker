@@ -57,7 +57,9 @@ namespace HeatSeeker.Player
         {
             // 捕まっている間は、両手で払っている
             // 手のメニューでは、同じ物をメニューの手が持つ
-            _hand.IsHidden = _capture.IsCaught || _input.IsBrowsing;
+            // 凍えて倒れる時は、手から力が抜ける
+            _hand.IsHidden = _capture.IsCaught || _input.IsBrowsing || _capture.IsFrozen;
+            if (_capture.IsFrozen && !_capture.IsCaught) _lighter.Extinguish();
 
             if (_input.TryGetSelectedSlot(out int slot)) Select(slot);
             else if (_input.WheelStep != 0) SelectNextFilled(_input.WheelStep);
