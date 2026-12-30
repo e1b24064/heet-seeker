@@ -26,14 +26,19 @@ namespace HeatSeeker.Fire
             if (_lid != null) _lid.localRotation = Quaternion.Euler(0f, 0f, _openAngle * LidSwing.At(opening));
         }
 
+        /// <summary>炎を出すか消す。演出で、自分で動かす時に使う。</summary>
+        public void ShowFlame(bool isVisible)
+        {
+            if (_flame.activeSelf != isVisible) _flame.SetActive(isVisible);
+        }
+
         private void LateUpdate() => Refresh();
 
         private void Refresh()
         {
             if (_lighter == null) return;
 
-            bool isVisible = _lighter.IsFlameVisible;
-            if (_flame.activeSelf != isVisible) _flame.SetActive(isVisible);
+            ShowFlame(_lighter.IsFlameVisible);
             SetLid(_lighter.LidOpening);
         }
     }

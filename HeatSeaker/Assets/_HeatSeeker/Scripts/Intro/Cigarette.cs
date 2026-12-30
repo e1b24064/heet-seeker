@@ -13,7 +13,6 @@ namespace HeatSeeker.Intro
         [SerializeField, Tooltip("くわえているたばこ")] private Transform _stick;
         [SerializeField, Tooltip("たばこの先の火")] private Renderer _ember;
         [SerializeField] private Transform _lighter;
-        [SerializeField, Tooltip("ライターの炎")] private GameObject _flame;
         [SerializeField, Tooltip("炎の明かり")] private Light _light;
         [SerializeField] private ParticleSystem _smoke;
         [SerializeField, Tooltip("吸う間隔（秒）")] private Vector2 _gap = new Vector2(9f, 15f);
@@ -25,20 +24,21 @@ namespace HeatSeeker.Intro
         private Vector3 _lighterRest;
         private float _lightRest;
         private Material _emberMaterial;
-        private LighterFlame _lid;
+        private LighterFlame _lighterParts;
 
         private void Awake()
         {
             _stickRest = _stick.localPosition;
             _lighterRest = _lighter.localPosition;
             _lightRest = _light.intensity;
-            _lid = _lighter.GetComponentInChildren<LighterFlame>(true);
+            // ふたと炎は、ライターの見た目を作り直すと入れ替わるので、シーンに覚えさせずに探す
+            _lighterParts = _lighter.GetComponentInChildren<LighterFlame>(true);
             _emberMaterial = _ember.material;
             _emberMaterial.color = DimEmber;
             _ember.gameObject.SetActive(false);
             _stick.gameObject.SetActive(false);
             _lighter.gameObject.SetActive(false);
-            _flame.SetActive(false);
+            ShowFlame(false);
             _light.enabled = false;
         }
 
@@ -56,7 +56,7 @@ namespace HeatSeeker.Intro
             yield return Raise(_lighter, _lighterRest, 0f, 0.35f);
             yield return SwingLid(0f, 1f);
 
-            _flame.SetActive(true);
+            ShowFlame(true);
             _light.enabled = true;
             for (float time = 0f; time < 1.25f; time += Time.deltaTime)
             {
@@ -65,7 +65,7 @@ namespace HeatSeeker.Intro
                 _emberMaterial.color = Color.Lerp(DimEmber, BrightEmber, (time - 0.6f) * 2f);
                 yield return null;
             }
-            _flame.SetActive(false);
+            ShowFlame(false);
             _light.enabled = false;
             yield return SwingLid(1f, 0f);
             yield return Raise(_lighter, _lighterRest, 1f, 0.3f);
@@ -80,17 +80,22 @@ namespace HeatSeeker.Intro
             }
         }
 
+        private void ShowFlame(bool isVisible)
+        {
+            if (_lighterParts != null) _lighterParts.ShowFlame(isVisible);
+        }
+
         private IEnumerator SwingLid(float from, float to)
         {
             const float Seconds = 0.15f;
-            if (_lid == null) yield break;
+            if (_lighterParts == null) yield break;
 
             for (float time = 0f; time < Seconds; time += Time.deltaTime)
             {
-                _lid.SetLid(Mathf.Lerp(from, to, time / Seconds));
+                _lighterParts.SetLid(Mathf.Lerp(from, to, time / Seconds));
                 yield return null;
             }
-            _lid.SetLid(to);
+            _lighterParts.SetLid(to);
         }
 
         private IEnumerator Exhale()

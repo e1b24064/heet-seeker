@@ -128,20 +128,11 @@ namespace HeatSeeker.Editor
             lighter.SetParent(root, false);
             lighter.localPosition = new Vector3(0.05f, -0.18f, 0.25f);
             lighter.localRotation = Quaternion.Euler(0f, 200f, 0f);
-            GameObject flame = null;
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(LighterPath);
             if (prefab != null)
             {
-                var model = (GameObject)PrefabUtility.InstantiatePrefab(prefab, lighter);
-                // 館で使う時の、火の点き方に合わせるスクリプトはいらない
-                foreach (MonoBehaviour script in model.GetComponentsInChildren<MonoBehaviour>()) script.enabled = false;
-                Transform found = model.transform.Find("Flame");
-                if (found != null) flame = found.gameObject;
-            }
-            if (flame == null)
-            {
-                flame = new GameObject("Flame");
-                flame.transform.SetParent(lighter, false);
+                // 炎とふたは、たばこが自分で動かす
+                PrefabUtility.InstantiatePrefab(prefab, lighter);
             }
             Light light = AddLight(lighter, "FlameLight", new Vector3(0f, 0.09f, 0f), new Color(1f, 0.62f, 0.28f), 1.5f, 1.3f);
 
@@ -149,7 +140,6 @@ namespace HeatSeeker.Editor
             UiParts.Assign(cigarette, "_stick", stick);
             UiParts.Assign(cigarette, "_ember", ember.GetComponent<Renderer>());
             UiParts.Assign(cigarette, "_lighter", lighter);
-            UiParts.Assign(cigarette, "_flame", flame);
             UiParts.Assign(cigarette, "_light", light);
             UiParts.Assign(cigarette, "_smoke", AddSmoke(root));
             return cigarette;
