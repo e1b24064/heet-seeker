@@ -9,7 +9,7 @@ using UnityEngine;
 namespace HeatSeeker.Player
 {
     /// <summary>
-    /// 持ち物の操作。1、2、3で持ち替え、Qで置く。
+    /// 持ち物の操作。1、2、3かマウスホイールで持ち替え、Qで置く。
     /// 「使う」キーの行き先はPlayerInteractionが決め、こちらは手としての動きだけを受け持つ。
     /// </summary>
     [RequireComponent(typeof(PlayerInputReader), typeof(PlayerCapture))]
@@ -58,6 +58,7 @@ namespace HeatSeeker.Player
             _hand.IsHidden = _capture.IsCaught || _input.IsBrowsing;
 
             if (_input.TryGetSelectedSlot(out int slot)) Select(slot);
+            else if (_input.WheelStep != 0) SelectNextFilled(_input.WheelStep);
             else if (_input.WasPlacePressed) Place();
         }
 
@@ -74,6 +75,14 @@ namespace HeatSeeker.Player
         public void SelectNext(int step)
         {
             Inventory.SelectNext(step);
+            SoundPlayer.Play(SoundNames.SwapItem);
+            RefreshHand();
+        }
+
+        private void SelectNextFilled(int step)
+        {
+            if (!Inventory.TrySelectNextFilled(step)) return;
+
             SoundPlayer.Play(SoundNames.SwapItem);
             RefreshHand();
         }

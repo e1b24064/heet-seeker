@@ -116,6 +116,29 @@ namespace HeatSeeker.Tests.Items
             Assert.That(_inventory.SelectedIndex, Is.EqualTo(0));
         }
 
+        [Test]
+        public void ホイールで持ち替えると空の枠を飛ばす()
+        {
+            Fill();
+            _inventory.Select(1);
+            _inventory.RemoveSelected();
+            _inventory.Select(0);
+
+            Assert.That(_inventory.TrySelectNextFilled(1), Is.True);
+            Assert.That(_inventory.SelectedIndex, Is.EqualTo(2));
+            Assert.That(_inventory.TrySelectNextFilled(-1), Is.True);
+            Assert.That(_inventory.SelectedIndex, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void ほかに物がなければホイールで持ち替わらない()
+        {
+            _inventory.PickUp(_lighter);
+
+            Assert.That(_inventory.TrySelectNextFilled(1), Is.False);
+            Assert.That(_inventory.SelectedIndex, Is.EqualTo(0));
+        }
+
         private void Fill()
         {
             _inventory.PickUp(_lighter);

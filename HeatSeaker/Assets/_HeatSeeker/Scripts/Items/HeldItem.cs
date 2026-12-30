@@ -9,6 +9,8 @@ namespace HeatSeeker.Items
     /// </summary>
     public sealed class HeldItem : MonoBehaviour
     {
+        private static readonly int SelfGlow = Shader.PropertyToID("_SelfGlow");
+
         [SerializeField, Tooltip("Main Cameraの子にしたLighterを入れる。手のライターの炎を合わせる")]
         private Lighter _lighter;
         [SerializeField, Min(0.01f), Tooltip("上げる、下げるのそれぞれにかかる秒数")]
@@ -21,6 +23,9 @@ namespace HeatSeeker.Items
         private Vector3 _drinkAngles = new Vector3(-60f, 0f, 0f);
         [SerializeField, Tooltip("氷に火を当てる時などに、手を伸ばす向きと距離（m）")]
         private Vector3 _reachOffset = new Vector3(-0.09f, 0.05f, 0.14f);
+
+        [SerializeField, Range(0f, 1f), Tooltip("ライター以外の物が、暗闇でうっすら見える明るさ。周りは照らさない")]
+        private float _glow = 0.2f;
 
         private ItemData _wanted;
         private ItemData _shown;
@@ -77,10 +82,20 @@ namespace HeatSeeker.Items
             // 目の前にある物の影が、部屋いっぱいに伸びないようにする
             foreach (Renderer part in _model.GetComponentsInChildren<Renderer>(true))
                 part.shadowCastingMode = ShadowCastingMode.Off;
+            // ライターは、火を点ければ見える
+            if (item.Kind != ItemKind.Lighter) LightUp();
 
             var flame = _model.GetComponent<LighterFlame>();
             if (flame != null) flame.Follow(_lighter);
             Pose();
+        }
+
+        // 熱ではないので、Guestは気づかない
+        private void LightUp()
+        {
+            var block = new MaterialPropertyBlock();
+            block.SetFloat(SelfGlow, _glow);
+            foreach (Renderer part in _model.GetComponentsInChildren<Renderer>(true)) part.SetPropertyBlock(block);
         }
 
         private void Pose()

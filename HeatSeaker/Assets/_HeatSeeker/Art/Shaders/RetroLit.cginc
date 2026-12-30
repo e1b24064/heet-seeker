@@ -19,6 +19,7 @@ fixed4 _Color;
 sampler2D _EmissiveTex;
 fixed4 _EmissionColor;
 float _TextureWarp;
+float _SelfGlow;
 float _Cutoff;
 
 struct appdata
@@ -136,6 +137,14 @@ float3 Albedo(float2 uv)
     return color.rgb * _Color.rgb;
 }
 
+// 物の絵のままの色で、うっすら光る。黒っぽい物も埋もれないように暗い色を持ち上げ、
+// 形が分かるように、横を向いた面は暗くする
+float3 SelfGlow(float3 albedo, v2f i)
+{
+    float facing = saturate(dot(normalize(i.worldNormal), normalize(_WorldSpaceCameraPos - i.worldPos)));
+    return pow(max(albedo, 0.0001), 0.6) * _SelfGlow * (0.5 + 0.5 * facing);
+}
+
 // 環境光と、一番強いDirectional Light、自分で光る色
 fixed4 fragBase(v2f i) : SV_Target
 {
@@ -146,7 +155,8 @@ fixed4 fragBase(v2f i) : SV_Target
     light += DirectLight(i);
 #endif
 
-    float3 color = Albedo(uv) * light;
+    float3 albedo = Albedo(uv);
+    float3 color = albedo * light + SelfGlow(albedo, i);
     color += tex2D(_EmissiveTex, uv).rgb * _EmissionColor.rgb * _EmissionColor.a;
     UNITY_APPLY_FOG(i.fogCoord, color);
     return Finish(color, i);

@@ -7,9 +7,13 @@ namespace HeatSeeker.Player
     /// プレイヤーの入力を読む。キーの割り当てを知っているのはInput Actionsだけで、
     /// 他のクラスは「移動」「走る」といった意味だけを受け取る。
     /// </summary>
+    // ホイールの向きを、ほかのクラスより先に読んでおく
+    [DefaultExecutionOrder(-50)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
         private const string MapName = "Gameplay";
+        // 勢いよく回しても、1つずつ持ち替わるようにする（秒）
+        private const float WheelInterval = 0.15f;
 
         [SerializeField, Tooltip("HeatSeekerControls を入れる")]
         private InputActionAsset _controls;
@@ -27,6 +31,8 @@ namespace HeatSeeker.Player
         private InputAction _previousItem;
         private InputAction _nextItem;
         private InputAction _walkAway;
+        private InputAction _itemWheel;
+        private float _nextWheelTime;
 
         /// <summary>trueの間は、もがく以外の操作を受け付けない。</summary>
         public bool IsLocked { get; set; }
@@ -45,6 +51,9 @@ namespace HeatSeeker.Player
 
         /// <summary>このフレームで、手のメニューのまま前か後ろへ歩こうとしたか。左右は持ち替えに使う。</summary>
         public bool WasWalkAwayPressed => _walkAway.WasPressedThisFrame();
+
+        /// <summary>このフレームで、ホイールで持ち替える向き。手前に回すと1で次、奥に回すと-1で前、0なら回していない。</summary>
+        public int WheelStep { get; private set; }
 
         /// <summary>このフレームで、手のメニューで持ち替える向き。1で次、-1で前、0なら押していない。</summary>
         public int ItemStep => _nextItem.WasPressedThisFrame() ? 1 : _previousItem.WasPressedThisFrame() ? -1 : 0;
@@ -101,6 +110,19 @@ namespace HeatSeeker.Player
             _previousItem = _map.FindAction("PreviousItem", throwIfNotFound: true);
             _nextItem = _map.FindAction("NextItem", throwIfNotFound: true);
             _walkAway = _map.FindAction("WalkAway", throwIfNotFound: true);
+            _itemWheel = _map.FindAction("ItemWheel", throwIfNotFound: true);
+        }
+
+        private void Update() => WheelStep = ReadWheel();
+
+        // ポーズ中は持ち替えない。手のメニューの中では使える
+        private int ReadWheel()
+        {
+            float turned = _itemWheel.ReadValue<float>();
+            if (turned == 0f || IsLocked || IsReading || Time.timeScale <= 0f || Time.time < _nextWheelTime) return 0;
+
+            _nextWheelTime = Time.time + WheelInterval;
+            return turned < 0f ? 1 : -1;
         }
 
         /// <summary>このフレームで枠の番号キーを押したか。手のメニューの中でも使える。</summary>

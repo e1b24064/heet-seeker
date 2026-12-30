@@ -25,6 +25,22 @@ namespace HeatSeeker.Items
         /// <param name="step">1で次、-1で前</param>
         public void SelectNext(int step) => SelectedIndex = (SelectedIndex + step + SlotCount) % SlotCount;
 
+        /// <summary>隣から順に見て、物の入っている枠を選ぶ。空の枠は飛ばす。</summary>
+        /// <param name="step">1で次、-1で前</param>
+        /// <returns>別の枠に替わったか。ほかに物がなければfalse</returns>
+        public bool TrySelectNextFilled(int step)
+        {
+            for (int i = 1; i < SlotCount; i++)
+            {
+                int index = (SelectedIndex + step * i + SlotCount * i) % SlotCount;
+                if (_slots[index] == null) continue;
+
+                SelectedIndex = index;
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>
         /// 拾う。手ぶらなら手に持ち、そうでなければ空いている一番小さい番号の枠に入れる。
         /// 満杯なら、手に持っている物と入れ替える。

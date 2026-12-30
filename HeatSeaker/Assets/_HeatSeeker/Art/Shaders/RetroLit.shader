@@ -9,6 +9,7 @@ Shader "HeatSeeker/Retro Lit"
         _MainTex("Texture", 2D) = "white" {}
         [HDR] _EmissionColor("Emission Color", Color) = (0, 0, 0, 0)
         _EmissiveTex("Emissive", 2D) = "black" {}
+        _SelfGlow("Self Glow", Range(0, 1)) = 0     // 暗闇でも、物の絵がうっすら見えるようにする
         _TextureWarp("Texture Warp", Range(0, 1)) = 1
         _Cutoff("Alpha Cutoff", Range(0, 1)) = 0    // 木の絵など、透ける所を切り抜く時だけ上げる
     }
