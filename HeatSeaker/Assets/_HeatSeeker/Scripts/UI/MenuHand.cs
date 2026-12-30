@@ -46,12 +46,27 @@ namespace HeatSeeker.UI
         private int _wantedSlot;
         private int _shownSlot = -1;
         private GameObject _model;
+        private bool _isOpen;
         private float _raised;
         private float _gripped;
         private int _percent = -1;
 
-        /// <summary>手を出しておくか。</summary>
-        public bool IsOpen { get; set; }
+        /// <summary>手を出しておくか。閉じる時は、すぐに消す。下げながら消すと、戻ってきた景色を手の明かりが照らしてしまう。</summary>
+        public bool IsOpen
+        {
+            get => _isOpen;
+            set
+            {
+                if (_isOpen == value) return;
+
+                _isOpen = value;
+                if (value) return;
+
+                _raised = 0f;
+                _gripped = 0f;
+                _mover.gameObject.SetActive(false);
+            }
+        }
 
         private void Awake()
         {
@@ -68,6 +83,8 @@ namespace HeatSeeker.UI
             var block = new MaterialPropertyBlock();
             block.SetTexture(MainTexture, _skinTexture);
             _skin.SetPropertyBlock(block);
+            // 手だけを照らし、周りの景色には届かないようにする
+            foreach (Light lamp in _mover.GetComponentsInChildren<Light>(true)) lamp.cullingMask = 1 << gameObject.layer;
             _mover.gameObject.SetActive(false);
         }
 
