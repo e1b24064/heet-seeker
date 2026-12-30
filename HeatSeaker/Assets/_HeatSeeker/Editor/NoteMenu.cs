@@ -7,25 +7,36 @@ namespace HeatSeeker.Editor
     /// <summary>館に置くメモの形を作る。確認のために、読んだ記録を消すこともできる。</summary>
     public static class NoteMenu
     {
-        private const string TextPath = "Assets/_HeatSeeker/Data/Notes_Japanese.txt";
+        private const string JapanesePath = "Assets/_HeatSeeker/Data/Notes_Japanese.txt";
+        private const string EnglishPath = "Assets/_HeatSeeker/Data/Notes_English.txt";
         private const string PrefabPath = "Assets/_HeatSeeker/Prefabs/Items/Note_Placed.prefab";
         private const string PaperName = "Paper";
 
         [MenuItem("HeatSeeker/メモを全部読んでいないことにする")]
         private static void Forget()
         {
-            TextAsset texts = LoadTexts();
+            TextAsset texts = LoadJapanese();
             if (texts == null) return;
 
             NoteRecord.Clear(NoteBook.Parse(texts.text).Count);
             Debug.Log("メモを、全部読んでいないことにした。次の館では1枚目から置かれる");
         }
 
-        /// <summary>今使う言語のメモ。</summary>
-        internal static TextAsset LoadTexts()
+        [MenuItem("HeatSeeker/一度脱出したことにする（最後のメモの確認用）")]
+        private static void PretendEscaped()
         {
-            var texts = AssetDatabase.LoadAssetAtPath<TextAsset>(TextPath);
-            if (texts == null) Debug.LogError($"{TextPath}がない");
+            NoteRecord.MarkEscaped();
+            Debug.Log("一度脱出したことにした。ほかのメモを読み終わると、最後のメモが置かれる。戻すには「メモを全部読んでいないことにする」を押す");
+        }
+
+        internal static TextAsset LoadJapanese() => Load(JapanesePath);
+
+        internal static TextAsset LoadEnglish() => Load(EnglishPath);
+
+        private static TextAsset Load(string path)
+        {
+            var texts = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
+            if (texts == null) Debug.LogError($"{path}がない");
             return texts;
         }
 

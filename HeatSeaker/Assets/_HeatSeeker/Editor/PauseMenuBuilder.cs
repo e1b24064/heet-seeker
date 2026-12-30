@@ -27,11 +27,50 @@ namespace HeatSeeker.Editor
             if (Build()) Debug.Log("タイトルとポーズの画面を作った。Titleシーンから再生すると確かめられる");
         }
 
+        [MenuItem("HeatSeeker/メモの画面を作り直す")]
+        private static void RebuildNotes()
+        {
+            TextAsset japanese = NoteMenu.LoadJapanese(), english = NoteMenu.LoadEnglish();
+            if (japanese == null || english == null) return;
+
+            int count = NoteBook.Parse(japanese.text).Count;
+            if (NoteBook.Parse(english.text).Count != count)
+            {
+                Debug.LogError("日本語と英語で、メモの枚数が違う");
+                return;
+            }
+
+            GameObject flow = PrefabUtility.LoadPrefabContents(FlowPrefab);
+            var view = flow.GetComponentInChildren<PauseView>(true);
+            var old = (GameObject)new SerializedObject(view).FindProperty("_notesPage").objectReferenceValue;
+            Transform board = old.transform.parent;
+            Object.DestroyImmediate(old);
+            TextTable texts = HudMenu.LoadOrCreateTexts();
+            BuildNotes(board, view, texts, count);
+
+            Object.DestroyImmediate(flow.GetComponentInChildren<NoteView>(true).gameObject);
+            NoteView noteView = NoteViewBuilder.Build(view.transform, texts);
+            var presenter = flow.GetComponentInChildren<NotePresenter>(true);
+            AssignTexts(presenter, japanese, english);
+            UiParts.Assign(presenter, "_view", noteView);
+            UiParts.Assign(flow.GetComponentInChildren<PausePresenter>(true), "_noteView", noteView);
+
+            PrefabUtility.SaveAsPrefabAsset(flow, FlowPrefab);
+            PrefabUtility.UnloadPrefabContents(flow);
+            Debug.Log($"メモの画面を、{count}枚分に作り直した");
+        }
+
+        private static void AssignTexts(NotePresenter presenter, TextAsset japanese, TextAsset english)
+        {
+            UiParts.Assign(presenter, "_japanese", japanese);
+            UiParts.Assign(presenter, "_english", english);
+        }
+
         /// <returns>作れたか。メモの文章がなければfalse</returns>
         internal static bool Build()
         {
-            TextAsset notes = NoteMenu.LoadTexts();
-            if (notes == null) return false;
+            TextAsset japanese = NoteMenu.LoadJapanese(), english = NoteMenu.LoadEnglish();
+            if (japanese == null || english == null) return false;
 
             TextTable texts = HudMenu.LoadOrCreateTexts();
             GameObject flow = PrefabUtility.LoadPrefabContents(FlowPrefab);
@@ -55,11 +94,11 @@ namespace HeatSeeker.Editor
             BuildMain(board, view, texts);
             BuildSettings(board, view, texts);
             BuildConfirm(board, view, texts);
-            BuildNotes(board, view, texts, NoteBook.Parse(notes.text).Count);
+            BuildNotes(board, view, texts, NoteBook.Parse(japanese.text).Count);
             NoteView noteView = NoteViewBuilder.Build(root, texts);
 
             var notePresenter = root.gameObject.AddComponent<NotePresenter>();
-            UiParts.Assign(notePresenter, "_texts", notes);
+            AssignTexts(notePresenter, japanese, english);
             UiParts.Assign(notePresenter, "_view", noteView);
             UiParts.Assign(notePresenter, "_runner", runner);
 
@@ -194,8 +233,8 @@ namespace HeatSeeker.Editor
 
         private static void BuildNotes(Transform board, PauseView view, TextTable texts, int count)
         {
-            const float Top = 240f;
-            const float Spacing = 66f;
+            const float Top = 275f;
+            const float Spacing = 64f;
 
             Transform page = UiParts.CreateFull(board, "Notes");
             UiParts.AddText(page, texts, TextKeys.Notes, 48, new Vector2(0f, 370f), UiParts.Pale);

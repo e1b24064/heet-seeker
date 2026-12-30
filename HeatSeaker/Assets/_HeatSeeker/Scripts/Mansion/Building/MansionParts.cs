@@ -43,6 +43,9 @@ namespace HeatSeeker.Mansion
         [Tooltip("サンルームの、床の近くから天井まである窓")] public MansionWindow TallWindow;
         public MansionWindow BrokenTallWindow;
 
+        [Header("遺体")]
+        [Tooltip("ヴォス。前（青い矢印）に足を向けて、仰向けに倒れている")] public GameObject Voss;
+
         [Header("アイテム")]
         public ItemData[] Items = Array.Empty<ItemData>();
         public WorldNote Note;

@@ -29,8 +29,8 @@ namespace HeatSeeker.Mansion
         [SerializeField, Min(0f), Tooltip("部屋。中で部品を探す")] private float _coldRoomLoss = 0.5f;
         [SerializeField, Min(0f), Tooltip("廊下。通り抜けるだけなので、部屋より厳しくする")] private float _coldCorridorLoss = 1.2f;
         [Header("メモ")]
-        [SerializeField, Tooltip("Data/Notes_（言語）を入れる")] private TextAsset _notes;
-        [SerializeField, Range(0, 8), Tooltip("1回に置く枚数。読んでいない物から置く")] private int _noteCount = 3;
+        [SerializeField, Tooltip("枚数を数えるために使う。どの言語も同じ枚数なので、Data/Notes_Japaneseを入れる")] private TextAsset _notes;
+        [SerializeField, Range(0, 10), Tooltip("1回に置く枚数。読んでいない物から置く。全部で10枚なので、5枚なら2回で読み終わる")] private int _notesPerRun = 5;
         [Space]
         [SerializeField] private Transform _player;
         [SerializeField] private Transform _guest;
@@ -52,10 +52,15 @@ namespace HeatSeeker.Mansion
             ground.PlaceWindows(windows.Ground, _coldRoomLoss, _coldCorridorLoss);
             upper.PlaceWindows(windows.Upper, _coldRoomLoss, _coldCorridorLoss);
 
-            ILookup<RoomKind, ItemSpot> groundSpots =
-                ground.PlaceFurniture(FurniturePlanner.Create(Plan.Ground, windows.Ground.Windows, Plan.Seed));
-            ILookup<RoomKind, ItemSpot> upperSpots =
-                upper.PlaceFurniture(FurniturePlanner.Create(Plan.Upper, windows.Upper.Windows, Plan.Seed));
+            List<PlacedFurniture> groundFurniture = FurniturePlanner.Create(Plan.Ground, windows.Ground.Windows, Plan.Seed);
+            List<PlacedFurniture> upperFurniture = FurniturePlanner.Create(Plan.Upper, windows.Upper.Windows, Plan.Seed);
+            ILookup<RoomKind, ItemSpot> groundSpots = ground.PlaceFurniture(groundFurniture);
+            ILookup<RoomKind, ItemSpot> upperSpots = upper.PlaceFurniture(upperFurniture);
+            PlacedBody body = BodyPlanner.Create(Plan.Seed,
+                new BodyPlanner.Floor(Plan.Ground, windows.Ground.Windows, groundFurniture),
+                new BodyPlanner.Floor(Plan.Upper, windows.Upper.Windows, upperFurniture));
+            if (body != null) (body.IsUpper ? upper : ground).PlaceBody(body);
+
             List<PlannedItem> items = ItemPlanner.Create(Plan.Seed, windows.ColdRoom, _firewoodCount, _canCount, _warmerCount);
             List<PlannedNote> notes = PlanNotes(items);
             var placer = new ItemPlacer(_parts, Plan.Seed);
@@ -71,7 +76,7 @@ namespace HeatSeeker.Mansion
             if (!NoteFeature.IsOn) return new List<PlannedNote>();
 
             List<int> unread = NoteRecord.FindUnread(NoteBook.Parse(_notes.text).Count);
-            return NotePlanner.Create(Plan.Seed, unread, _noteCount, items);
+            return NotePlanner.Create(Plan.Seed, unread, _notesPerRun, items);
         }
 
         private FloorBuilder BuildFloor(string floorName, FloorPlan plan, bool isGround)

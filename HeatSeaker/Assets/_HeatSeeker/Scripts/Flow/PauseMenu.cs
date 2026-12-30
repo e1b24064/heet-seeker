@@ -3,7 +3,7 @@ using System;
 namespace HeatSeeker.Flow
 {
     /// <summary>
-    /// タイトルとポーズの画面の行き来の決まり。設定とメモは、どちらからも開ける。
+    /// タイトルとポーズの画面の行き来の決まり。設定はどちらからも、メモはタイトルからだけ開ける。
     /// 見た目のことは知らないので、シーンがなくてもテストできる。
     /// </summary>
     public sealed class PauseMenu

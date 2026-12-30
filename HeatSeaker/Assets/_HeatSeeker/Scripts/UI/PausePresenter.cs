@@ -37,8 +37,10 @@ namespace HeatSeeker.UI
             _view.SensitivityChanged += value => GameSettings.Sensitivity = value;
             _view.BrightnessChanged += value => GameSettings.Brightness = value;
             _view.LanguageClicked += SwitchLanguage;
-            _noteView.CloseClicked += _menu.Back;
-            if (!NoteFeature.IsOn) _view.RemoveNotes();
+            _noteView.CloseClicked += CloseNote;
+            // 時間を止めて読めると、Guestが動く中で読む怖さがなくなる。遊んでいる途中は、拾った時にしか読めない
+            _view.RemoveNotesFromPause();
+            if (!NoteFeature.IsOn) _view.RemoveNotesFromTitle();
             _view.Show(PausePage.Closed, isAtTitle: false);
         }
 
@@ -47,6 +49,12 @@ namespace HeatSeeker.UI
             if (_runner.IsAtTitle && !_menu.IsOpen) _menu.OpenTitle();
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 _menu.Toggle(_runner.CanPause && !_notes.IsReading);
+        }
+
+        // 館で拾ったメモを閉じるのは、NotePresenterが受け持つ
+        private void CloseNote()
+        {
+            if (_menu.IsOpen) _menu.Back();
         }
 
         private void OnPageChanged(PausePage page)

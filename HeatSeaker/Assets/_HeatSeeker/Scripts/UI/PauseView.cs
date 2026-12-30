@@ -101,12 +101,11 @@ namespace HeatSeeker.UI
             SetUpSlider(_brightness, GameSettings.MinBrightness, GameSettings.MaxBrightness, value => BrightnessChanged?.Invoke(value));
         }
 
-        /// <summary>メモを開く項目をなくす。空いた所は、下の項目を繰り上げて詰める。</summary>
-        public void RemoveNotes()
-        {
-            Remove(_titleNotes, _titleSettings, _quit);
-            Remove(_notes, _settings, _title);
-        }
+        /// <summary>タイトルから、メモを開く項目をなくす。空いた所は、下の項目を繰り上げて詰める。</summary>
+        public void RemoveNotesFromTitle() => Remove(_titleNotes, _titleSettings, _quit);
+
+        /// <summary>ポーズから、メモを開く項目をなくす。</summary>
+        public void RemoveNotesFromPause() => Remove(_notes, _settings, _title);
 
         /// <param name="below">消す項目の下にある項目。上から順に渡す</param>
         private static void Remove(Button removed, params Button[] below)

@@ -467,6 +467,7 @@ MonoBehaviour:
     BrokenWindow: {fileID: 5518026381725822735, guid: 9400535c7c4d2844687437dc15f9fbb5, type: 3}
     TallWindow: {fileID: 5709405259030457916, guid: 315999bc62b6ab4459aff75099535ba1, type: 3}
     BrokenTallWindow: {fileID: 4465841235258813957, guid: a5542e5d3f685be45898e859123eefc5, type: 3}
+    Voss: {fileID: 6602381989015171791, guid: d1e5e92bfccc848488bb714121793978, type: 3}
     Items:
     - {fileID: 11400000, guid: 59fc19a36e00ec648bfe2d86a4f0bc91, type: 2}
     - {fileID: 11400000, guid: 99673c54bfeb3e74b95ff07d1d9f3af8, type: 2}
@@ -485,7 +486,7 @@ MonoBehaviour:
   _coldRoomLoss: 0.5
   _coldCorridorLoss: 1.2
   _notes: {fileID: 4900000, guid: cb473aca89c6acf4e985563dde2921cb, type: 3}
-  _noteCount: 3
+  _notesPerRun: 5
   _player: {fileID: 437575703}
   _guest: {fileID: 1154102630}
 --- !u!114 &57473211
@@ -1898,7 +1899,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _temperature: {fileID: 437575705}
   _input: {fileID: 437575701}
-  _freezeSeconds: 1.8
 --- !u!4 &666143005
 Transform:
   m_ObjectHideFlags: 0
@@ -3307,7 +3307,6 @@ MonoBehaviour:
     CircleFeintChance: 0.35
     LungeSeconds: 0.2
     StareSeconds: 1
-    SwallowSeconds: 0.7
     DrainPerSecondFar: 5
     DrainPerSecondNear: 11
     ApproachSeconds: 1.2
@@ -3492,9 +3491,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _slowSeconds: 1.7
   _fastSeconds: 0.95
-  _lastDelay: 0.4
   _color: {r: 1, g: 0.16, b: 0.05, a: 1}
   _baseGlow: 0.35
+  _flushGlow: 0.75
   _gulpGlow: 0.9
   _pulseSeconds: 0.7
   _fadeSeconds: 0.8

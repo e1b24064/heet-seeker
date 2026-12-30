@@ -101,7 +101,7 @@ namespace HeatSeeker.Editor
             { TextKeys.FeelsNumb, "I can't feel my fingers." },
             { TextKeys.FeelsSleepy, "So sleepy..." },
             { TextKeys.FeelsNothing, "....." },
-            { TextKeys.NoteHint, "[Wheel] Scroll    [Esc] Close" },
+            { TextKeys.NoteHint, "[W / S] Scroll    [Esc] Close" },
         };
 
         [MenuItem("HeatSeeker/照準と操作の表示を付ける")]

@@ -111,6 +111,30 @@ namespace HeatSeeker.Editor
             return slider;
         }
 
+        /// <summary>長い文章を送る、縦のつまみ。上の端が0、下の端が1。</summary>
+        public static Scrollbar AddScrollbar(Transform parent, Vector2 position, float height)
+        {
+            // 見た目は細くして、周りを押しても動かせるように見えない板を敷く
+            RectTransform root = CreateRect(parent, "Scrollbar", position, new Vector2(40f, height));
+            root.gameObject.AddComponent<Image>().color = Color.clear;
+            RectTransform line = CreateRect(root, "Line", Vector2.zero, new Vector2(4f, height));
+            Image lineImage = line.gameObject.AddComponent<Image>();
+            lineImage.color = Faint;
+            lineImage.raycastTarget = false;
+
+            RectTransform area = CreateFull(root, "HandleArea");
+            area.sizeDelta = new Vector2(-26f, 0f);
+            RectTransform handle = CreateFull(area, "Handle");
+            var image = handle.gameObject.AddComponent<Image>();
+
+            var scrollbar = root.gameObject.AddComponent<Scrollbar>();
+            scrollbar.direction = Scrollbar.Direction.TopToBottom;
+            scrollbar.handleRect = handle;
+            scrollbar.targetGraphic = image;
+            scrollbar.colors = CreateColors();
+            return scrollbar;
+        }
+
         /// <summary>押すたびに、次の値に替わる項目。</summary>
         /// <param name="valueKey">今の値の文章の名前</param>
         public static Button AddChoice(Transform parent, TextTable texts, string key, string valueKey, float y)

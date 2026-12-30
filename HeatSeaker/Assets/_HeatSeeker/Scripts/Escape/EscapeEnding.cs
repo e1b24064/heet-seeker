@@ -1,3 +1,4 @@
+using HeatSeeker.Notes;
 using HeatSeeker.Player;
 using HeatSeeker.Temperature;
 using UnityEngine;
@@ -31,6 +32,7 @@ namespace HeatSeeker.Escape
             _guest.SetActive(false);
             _temperature.enabled = false;
             _input.IsLocked = true;
+            NoteRecord.MarkEscaped();
             Debug.Log("脱出した", this);
         }
     }

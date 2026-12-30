@@ -109,7 +109,7 @@ MonoBehaviour:
   - Key: note.read
     Text: Read
   - Key: note.hint
-    Text: '[Wheel] Scroll    [Esc] Close'
+    Text: '[W / S] Scroll    [Esc] Close'
   - Key: inventory.empty
     Text: Empty
   - Key: inventory.hint
@@ -139,12 +139,11 @@ MonoBehaviour:
   - Key: intro.line.04
     Text: Ten minutes. If there's still a road.
   - Key: intro.line.05
-    Text: Midnight, in this. All for one old man who won't pick up his phone.
+    Text: "Midnight, in a blizzard. All for one old man who won't pick up his phone."
   - Key: intro.line.06
     Text: Voss.
   - Key: intro.line.07
-    Text: The great Mr. Voss. Called the office this afternoon. Line went dead halfway
-      through.
+    Text: "The great Mr. Voss. Called the office earlier tonight. Line went dead halfway through."
   - Key: intro.line.08
     Text: Storm took the line down.
   - Key: intro.line.09
@@ -161,7 +160,7 @@ MonoBehaviour:
   - Key: intro.line.14
     Text: No.
   - Key: intro.line.15
-    Text: They say nobody who gets invited up there ever comes back. Even the caretakers go missing.
+    Text: "They say a few people went up there and never came back. Two years ago, even the caretaker went missing."
   - Key: intro.line.16
     Text: People get lost in the snow.
   - Key: intro.line.17
@@ -171,15 +170,15 @@ MonoBehaviour:
   - Key: intro.line.19
     Text: Thanks, Bob.
   - Key: intro.line.20
-    Text: There she is.
+    Text: "Here we are."
   - Key: intro.line.21
     Text: No lights.
   - Key: intro.line.22
-    Text: Power's out, then. They keep a flashlight inside the front door.
+    Text: "Power's out, then. There should be a flashlight just inside the front door."
   - Key: intro.line.23
     Text: You're not coming in?
   - Key: intro.line.24
-    Text: You're the one they hired, not me. If I don't head back now, the road's gone. Nobody can get up here till morning.
+    Text: "Hey, I said I'd give you a ride. If I don't head back now, I'll get snowed in. Nobody's getting up here till morning."
   - Key: intro.line.25
     Text: Try to stay warm, Cole.
   - Key: entrance.flashlight

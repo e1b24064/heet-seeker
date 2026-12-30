@@ -71,6 +71,32 @@ namespace HeatSeeker.Editor
             Debug.Log("館のシーンができた。再生するたびに間取りが変わる");
         }
 
+        [MenuItem("HeatSeeker/ヴォスの遺体を置く")]
+        private static void AddVoss()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            Scene scene = EditorSceneManager.OpenScene(MansionScene);
+            var builder = Object.FindObjectOfType<MansionBuilder>();
+            if (builder == null)
+            {
+                Debug.LogError($"{MansionScene}に、館を組み立てる物がない");
+                return;
+            }
+
+            AssignVoss(builder);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("ヴォスの遺体を用意した。再生するたびに、どこかの部屋に1体倒れている");
+        }
+
+        private static void AssignVoss(MansionBuilder builder)
+        {
+            Assign(builder, "_parts.Voss", LoadOrCreatePrefab("Voss", VossModel.Build));
+            Redress("Voss", VossModel.Dress);
+        }
+
         private static GameObject CreateRoot()
         {
             var root = new GameObject(RootName);
@@ -113,9 +139,10 @@ namespace HeatSeeker.Editor
             AssignWindow(builder, "BrokenTallWindow", isTall: true, isBroken: true);
             AddFlameReflection(player);
             AssignFurniture(builder);
+            AssignVoss(builder);
             AssignItems(builder, items.Values);
             Assign(builder, "_parts.Note", NoteMenu.LoadOrCreatePrefab());
-            Assign(builder, "_notes", NoteMenu.LoadTexts());
+            Assign(builder, "_notes", NoteMenu.LoadJapanese());
         }
 
         private static void AssignWindow(MansionBuilder builder, string name, bool isTall, bool isBroken)

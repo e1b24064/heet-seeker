@@ -57,6 +57,17 @@ namespace HeatSeeker.Mansion
             return spots.ToLookup(spot => spot.Key, spot => spot.Value);
         }
 
+        /// <summary>ヴォスの遺体を、床に倒しておく。</summary>
+        public void PlaceBody(PlacedBody body)
+        {
+            // メニューで作り直すまでは、まだプレハブがない
+            if (_parts.Voss == null) return;
+
+            Transform placed = Object.Instantiate(_parts.Voss, _parent).transform;
+            placed.localPosition = ToPoint(body.Area.center);
+            placed.localRotation = Quaternion.Euler(0f, body.Angle, 0f);
+        }
+
         public void Build()
         {
             foreach (KeyValuePair<RoomKind, RectInt> room in _plan.Rooms)

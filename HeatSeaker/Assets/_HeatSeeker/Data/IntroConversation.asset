@@ -64,7 +64,7 @@ MonoBehaviour:
   - SpeakerKey: speaker.bob
     TextKey: intro.line.13
     Cue: 0
-    Pause: 0
+    Pause: 3
   - SpeakerKey: speaker.daniel
     TextKey: intro.line.14
     Cue: 0

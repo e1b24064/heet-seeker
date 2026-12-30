@@ -37,7 +37,7 @@ namespace HeatSeeker.Player
         /// <summary>trueの間は、もがく以外の操作を受け付けない。</summary>
         public bool IsLocked { get; set; }
 
-        /// <summary>メモを読んでいるか。trueの間は、見回すことしかできない。</summary>
+        /// <summary>メモを読んでいるか。trueの間は、マウスを紙の操作に使うので、見回すこともできない。</summary>
         public bool IsReading { get; set; }
 
         /// <summary>手のメニューを開いているか。trueの間は、見回すことと持ち替えることしかできない。</summary>
@@ -58,8 +58,8 @@ namespace HeatSeeker.Player
         /// <summary>このフレームで、手のメニューで持ち替える向き。1で次、-1で前、0なら押していない。</summary>
         public int ItemStep => _nextItem.WasPressedThisFrame() ? 1 : _previousItem.WasPressedThisFrame() ? -1 : 0;
 
-        /// <summary>このフレームで、メモを閉じるキーを押したか。歩き出しても閉じるので、すぐに逃げられる。</summary>
-        public bool WasStopReadingPressed => _move.WasPressedThisFrame() || _use.WasPressedThisFrame();
+        /// <summary>このフレームで、メモを閉じるキーを押したか。走るキーでも閉じるので、すぐに逃げられる。</summary>
+        public bool WasStopReadingPressed => _run.WasPressedThisFrame() || _use.WasPressedThisFrame();
 
         private bool IsBusy => IsLocked || IsLookingAtHands;
 
@@ -67,7 +67,7 @@ namespace HeatSeeker.Player
         public Vector2 Move => IsBusy ? Vector2.zero : _move.ReadValue<Vector2>();
 
         /// <summary>このフレームでマウスが動いた量。</summary>
-        public Vector2 Look => IsLocked ? Vector2.zero : _look.ReadValue<Vector2>();
+        public Vector2 Look => IsLocked || IsReading ? Vector2.zero : _look.ReadValue<Vector2>();
 
         /// <summary>走るキーを押し続けているか。</summary>
         public bool IsRunHeld => !IsBusy && _run.IsPressed();

@@ -1,5 +1,6 @@
 using System;
 using HeatSeeker.Fire;
+using HeatSeeker.Player;
 using UnityEngine;
 
 namespace HeatSeeker.Temperature
@@ -30,6 +31,7 @@ namespace HeatSeeker.Temperature
 
         private BodyTemperature _temperature;
         private HandWarmer _warmer;
+        private PlayerInputReader _input;
 
         /// <summary>今の体温。0〜100。</summary>
         public float Percent => _temperature.Percent;
@@ -48,11 +50,13 @@ namespace HeatSeeker.Temperature
             _temperature = new BodyTemperature(_lossPerMinute, _lossPerMinuteWithLighter);
             _temperature.Frozen += OnFrozen;
             _warmer = new HandWarmer(_warmerPerSecond, _warmerSeconds);
+            _input = GetComponent<PlayerInputReader>();
         }
 
         private void Update()
         {
-            float deltaTime = Time.deltaTime * _debugSpeed;
+            // 長いメモも焦らずに読めるように、読んでいる間は寒さで減らさない。Guestに吸われる分は減る
+            float deltaTime = _input != null && _input.IsReading ? 0f : Time.deltaTime * _debugSpeed;
             _temperature.Tick(_lighter.IsLit, deltaTime);
             _temperature.Change(-ColdAir.LossPerSecondAt(transform.position) * deltaTime);
             _temperature.Change(_warmer.Tick(Time.deltaTime));

@@ -8,7 +8,7 @@ namespace HeatSeeker.Tests.Mansion
     /// <summary>1,000通り置いて、メモの決まりが守られているか確かめる。</summary>
     public sealed class NotePlannerTests
     {
-        private const int Count = 3;
+        private const int Count = 5;
 
         private static readonly int[] Unread = { 2, 3, 4, 5, 6, 7 };
 
@@ -25,7 +25,7 @@ namespace HeatSeeker.Tests.Mansion
         [Test]
         public void 読んでいない物を古い順に置く()
         {
-            Assert.That(_notes.All(notes => notes.Select(note => note.Number).SequenceEqual(new[] { 2, 3, 4 })), Is.True);
+            Assert.That(_notes.All(notes => notes.Select(note => note.Number).SequenceEqual(new[] { 2, 3, 4, 5, 6 })), Is.True);
         }
 
         [Test]
